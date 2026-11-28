@@ -614,6 +614,19 @@ class AppLocalizationsAr extends AppLocalizations {
       'تمت تجربة رموز خاطئة كثيرة. انتظر دقيقة ثم حاول مرة أخرى.';
 
   @override
+  String get connDemoServer =>
+      'هذا الإصدار من التطبيق غير متصل بالبوابة (تجريبي). رموز بوابة الطبيب لا تعمل هنا؛ يعمل فقط الرمز التجريبي DRK482.';
+
+  @override
+  String get connDemoCode =>
+      'إصدار تجريبي: هذا الرمز غير معروف. يحتاج رمز بوابة الطبيب إلى إصدار التطبيق المتصل بالبوابة.';
+
+  @override
+  String connServer(String server) {
+    return 'الخادم: $server';
+  }
+
+  @override
   String get connConfirm => 'الموافقة والاتصال';
 
   @override

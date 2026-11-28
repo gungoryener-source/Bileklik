@@ -41,7 +41,9 @@ class PortalClient {
     required this.baseUrl,
     required this.httpClient,
     required this.credentials,
-    this.timeout = const Duration(seconds: 15),
+    // Ücretsiz test sunucusu uykudan 30-50 sn'de uyanır; ilk istek
+    // erken kesilirse kullanıcı "sunucuya ulaşılamadı" görür.
+    this.timeout = const Duration(seconds: 60),
   });
 
   /// Sondaki `/` önemli: yollar buna göre çözülür.
@@ -216,6 +218,11 @@ class PortalConnectionService extends ConnectionService {
 
   @override
   List<DataConnection> get connections => _list;
+
+  @override
+  String get serverName => client.baseUrl.host.isEmpty
+      ? client.baseUrl.toString()
+      : client.baseUrl.host;
 
   /// Süren bağlantılardaki türlerin birleşimi; portala yalnızca bunlar
   /// yüklenir.

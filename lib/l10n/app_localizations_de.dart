@@ -621,6 +621,19 @@ class AppLocalizationsDe extends AppLocalizations {
       'Zu viele falsche Codes. Warten Sie eine Minute und versuchen Sie es erneut.';
 
   @override
+  String get connDemoServer =>
+      'Diese App-Version ist nicht mit dem Portal verbunden (Demo). Codes aus dem Arztportal funktionieren hier nicht; nur der Beispielcode DRK482.';
+
+  @override
+  String get connDemoCode =>
+      'Demoversion: Dieser Code ist unbekannt. Für einen Arztportal-Code wird die mit dem Portal verbundene App-Version benötigt.';
+
+  @override
+  String connServer(String server) {
+    return 'Server: $server';
+  }
+
+  @override
   String get connConfirm => 'Zustimmen und verbinden';
 
   @override

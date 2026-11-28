@@ -615,6 +615,19 @@ class AppLocalizationsEn extends AppLocalizations {
       'Too many wrong codes. Wait a minute and try again.';
 
   @override
+  String get connDemoServer =>
+      'This app version isn\'t connected to the portal (demo). Codes from the doctor portal don\'t work here; only the sample code DRK482 does.';
+
+  @override
+  String get connDemoCode =>
+      'Demo version: this code isn\'t recognised. A doctor portal code needs the app version connected to the portal.';
+
+  @override
+  String connServer(String server) {
+    return 'Server: $server';
+  }
+
+  @override
   String get connConfirm => 'Agree and connect';
 
   @override
