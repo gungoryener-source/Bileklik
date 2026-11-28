@@ -10,15 +10,98 @@ import '../widgets/cam/cam.dart';
 import 'diagnostics_screen.dart';
 import 'qr_scan_screen.dart';
 
-/// Ayrı sayfa olarak eşleştirme ("Başka bileklik eşleştir").
-/// Bağlanınca kendini kapatır.
-class PairingScreen extends StatelessWidget {
-  const PairingScreen({super.key});
+/// Eşleştirmenin ilk adımı (Ana Sayfa'daki bileklik çipinden, eşleşmiş
+/// bileklik yokken): bileklik çizimi, şarj notu ve "Aramayı başlat".
+/// Düğme arama ekranına geçer ve aramayı hemen başlatır.
+class PairingIntroScreen extends StatelessWidget {
+  const PairingIntroScreen({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    final l = context.l10n;
+    final colors = context.colors;
+    return CamScaffold(
+      appBar: AppBar(),
+      body: SafeArea(
+        top: false,
+        child: LayoutBuilder(
+          builder: (context, box) => SingleChildScrollView(
+            padding: const EdgeInsets.fromLTRB(20, 0, 20, 20),
+            child: ConstrainedBox(
+              constraints: BoxConstraints(minHeight: box.maxHeight - 20),
+              child: IntrinsicHeight(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    Semantics(
+                      header: true,
+                      child: Text(
+                        l.pairTitle,
+                        style: Theme.of(context).textTheme.headlineMedium
+                            ?.copyWith(fontWeight: FontWeight.w800),
+                      ),
+                    ),
+                    const SizedBox(height: 8),
+                    Text(l.pairSubtitle, style: TextStyle(color: colors.muted)),
+                    const Spacer(),
+                    const SizedBox(height: 24),
+                    const Center(child: BandLineArt(size: 220)),
+                    const SizedBox(height: 24),
+                    const Spacer(),
+                    Text(
+                      l.pairIntroNoteTitle,
+                      style: const TextStyle(fontWeight: FontWeight.w700),
+                    ),
+                    const SizedBox(height: 4),
+                    Text(
+                      l.pairIntroNote,
+                      style: TextStyle(color: colors.muted),
+                    ),
+                    const SizedBox(height: 20),
+                    GlowButton(
+                      icon: Icons.bluetooth_searching,
+                      label: l.pairScan,
+                      onTap: () => Navigator.of(context).pushReplacement(
+                        MaterialPageRoute<void>(
+                          builder: (_) => const PairingScreen(autoScan: true),
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// Ayrı sayfa olarak eşleştirme ("Başka bileklik eşleştir"). Sağ üstte
+/// QR okuma. Bağlanınca kendini kapatır.
+class PairingScreen extends StatefulWidget {
+  const PairingScreen({super.key, this.autoScan = false});
+
+  /// Açılır açılmaz aramayı başlatır (giriş ekranından gelince).
+  final bool autoScan;
+
+  @override
+  State<PairingScreen> createState() => _PairingScreenState();
+}
+
+class _PairingScreenState extends State<PairingScreen> {
+  final _view = GlobalKey<PairingViewState>();
 
   @override
   Widget build(BuildContext context) => CamScaffold(
     appBar: AppBar(
       actions: [
+        IconButton(
+          tooltip: context.l10n.pairQr,
+          icon: const Icon(Icons.qr_code_scanner),
+          onPressed: () => _view.currentState?.scanQr(),
+        ),
         IconButton(
           tooltip: context.l10n.diagOpen,
           icon: const Icon(Icons.troubleshoot),
@@ -30,7 +113,11 @@ class PairingScreen extends StatelessWidget {
     ),
     body: SafeArea(
       top: false,
-      child: PairingView(onConnected: () => Navigator.of(context).pop()),
+      child: PairingView(
+        key: _view,
+        autoScan: widget.autoScan,
+        onConnected: () => Navigator.of(context).pop(),
+      ),
     ),
   );
 }
@@ -38,17 +125,30 @@ class PairingScreen extends StatelessWidget {
 /// Bileklik arama, kamerayla QR okuma ya da QR'ın altındaki adresi elle
 /// girerek eşleştirme.
 class PairingView extends StatefulWidget {
-  const PairingView({super.key, this.onConnected});
+  const PairingView({super.key, this.onConnected, this.autoScan = false});
 
   final VoidCallback? onConnected;
 
+  /// Açılınca aramayı kendiliğinden başlatır.
+  final bool autoScan;
+
   @override
-  State<PairingView> createState() => _PairingViewState();
+  State<PairingView> createState() => PairingViewState();
 }
 
-class _PairingViewState extends State<PairingView> {
+class PairingViewState extends State<PairingView> {
   bool _searched = false;
   bool _connecting = false;
+
+  @override
+  void initState() {
+    super.initState();
+    if (widget.autoScan) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted && !DeviceScope.of(context).scanning) _scan();
+      });
+    }
+  }
 
   Future<void> _scan() async {
     HapticFeedback.selectionClick();
@@ -80,6 +180,9 @@ class _PairingViewState extends State<PairingView> {
     if (address == null || !mounted) return;
     await _connectAddress(address);
   }
+
+  /// Kamerayla QR okuyup bulunan adrese bağlanır.
+  Future<void> scanQr() => _scanQr();
 
   Future<void> _scanQr() async {
     final l = context.l10n;
@@ -135,7 +238,22 @@ class _PairingViewState extends State<PairingView> {
         const SizedBox(height: 8),
         Text(l.pairSubtitle, style: TextStyle(color: colors.muted)),
         const SizedBox(height: 24),
-        Center(child: _Radar(active: c.scanning)),
+        Center(
+          child: _Radar(
+            active: c.scanning,
+            count: _searched || c.scanning ? c.found.length : null,
+          ),
+        ),
+        if (_searched || c.scanning) ...[
+          const SizedBox(height: 8),
+          Text(
+            c.scanning
+                ? l.pairSearchingTitle
+                : l.pairFoundCount(c.found.length),
+            textAlign: TextAlign.center,
+            style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w600),
+          ),
+        ],
         const SizedBox(height: 24),
         if (_searched && !c.scanning) ...[
           if (scanProblemText(c.scanProblem) case final problem?)
@@ -187,7 +305,11 @@ class _PairingViewState extends State<PairingView> {
           onTap: busy ? null : _scan,
           loading: c.scanning,
           icon: Icons.bluetooth_searching,
-          label: c.scanning ? l.pairScanning : l.pairScan,
+          label: c.scanning
+              ? l.pairScanning
+              : _searched
+              ? l.pairScanAgain
+              : l.pairScan,
         ),
         const SizedBox(height: 12),
         OutlinedButton.icon(
@@ -213,8 +335,11 @@ class _PairingViewState extends State<PairingView> {
 /// Bileklik simgesi ve çevresinde halkalar; arama sürerken halkalar
 /// dışa doğru yayılır. "Hareketi azalt" açıksa durağan kalır.
 class _Radar extends StatefulWidget {
-  const _Radar({required this.active});
+  const _Radar({required this.active, this.count});
   final bool active;
+
+  /// Bulunan cihaz sayısı; verilirse ortada bileklik yerine sayı durur.
+  final int? count;
 
   @override
   State<_Radar> createState() => _RadarState();
@@ -275,7 +400,18 @@ class _RadarState extends State<_Radar> with SingleTickerProviderStateMixin {
                 color: colors.glow,
                 shape: BoxShape.circle,
               ),
-              child: Icon(Icons.watch, size: 40, color: colors.accent),
+              alignment: Alignment.center,
+              child: widget.count == null
+                  ? Icon(Icons.watch, size: 40, color: colors.accent)
+                  : Text(
+                      '${widget.count}',
+                      style: TextStyle(
+                        fontSize: 32,
+                        fontWeight: FontWeight.w800,
+                        color: colors.accent,
+                        fontFeatures: const [FontFeature.tabularFigures()],
+                      ),
+                    ),
             ),
           ),
         ),
@@ -372,4 +508,103 @@ class _AddressDialogState extends State<_AddressDialog> {
       ],
     );
   }
+}
+
+/// Şarj yuvasındaki bileklik, ince çizgi çizimi (kodla; resim yok).
+/// Süs amaçlıdır, anlamı çevredeki metin verir.
+class BandLineArt extends StatelessWidget {
+  const BandLineArt({super.key, this.size = 200});
+  final double size;
+
+  @override
+  Widget build(BuildContext context) => ExcludeSemantics(
+    child: SizedBox.square(
+      dimension: size,
+      child: CustomPaint(
+        painter: _BandArtPainter(
+          line: context.colors.text,
+          accent: context.colors.accent,
+        ),
+      ),
+    ),
+  );
+}
+
+class _BandArtPainter extends CustomPainter {
+  _BandArtPainter({required this.line, required this.accent});
+  final Color line;
+  final Color accent;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final w = size.width;
+    final stroke = Paint()
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = 1.6
+      ..strokeJoin = StrokeJoin.round
+      ..color = line.withValues(alpha: 0.85);
+    // Yerde yumuşak parıltı.
+    canvas.drawOval(
+      Rect.fromCenter(
+        center: Offset(w / 2, w * 0.86),
+        width: w * 0.8,
+        height: w * 0.14,
+      ),
+      Paint()
+        ..color = accent.withValues(alpha: 0.18)
+        ..maskFilter = MaskFilter.blur(BlurStyle.normal, w * 0.04),
+    );
+    // Şarj yuvası: yassı yuvarlak kutu.
+    final dock = RRect.fromRectAndRadius(
+      Rect.fromLTWH(w * 0.12, w * 0.62, w * 0.76, w * 0.2),
+      Radius.circular(w * 0.06),
+    );
+    canvas.drawRRect(dock, stroke);
+    canvas.drawLine(
+      Offset(w * 0.16, w * 0.7),
+      Offset(w * 0.84, w * 0.7),
+      stroke..color = line.withValues(alpha: 0.4),
+    );
+    stroke.color = line.withValues(alpha: 0.85);
+    // Bileklik kayışı: yuvanın üstünde duran halka (perspektifte elips).
+    final band = Rect.fromCenter(
+      center: Offset(w / 2, w * 0.42),
+      width: w * 0.62,
+      height: w * 0.46,
+    );
+    canvas.drawOval(band, stroke);
+    canvas.drawOval(
+      band.deflate(w * 0.05),
+      stroke..color = line.withValues(alpha: 0.4),
+    );
+    stroke.color = line.withValues(alpha: 0.85);
+    // Ekransız gövde (sensör modülü), kayışın önünde.
+    final pod = RRect.fromRectAndRadius(
+      Rect.fromCenter(
+        center: Offset(w / 2, w * 0.62),
+        width: w * 0.3,
+        height: w * 0.12,
+      ),
+      Radius.circular(w * 0.05),
+    );
+    canvas.drawRRect(pod, Paint()..color = line.withValues(alpha: 0.08));
+    canvas.drawRRect(pod, stroke);
+    // Şarj ışığı.
+    canvas.drawCircle(
+      Offset(w / 2, w * 0.62),
+      w * 0.012,
+      Paint()..color = accent,
+    );
+    canvas.drawCircle(
+      Offset(w / 2, w * 0.62),
+      w * 0.03,
+      Paint()
+        ..color = accent.withValues(alpha: 0.5)
+        ..maskFilter = MaskFilter.blur(BlurStyle.normal, w * 0.02),
+    );
+  }
+
+  @override
+  bool shouldRepaint(_BandArtPainter old) =>
+      old.line != line || old.accent != accent;
 }

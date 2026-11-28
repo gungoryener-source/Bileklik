@@ -1900,7 +1900,7 @@
       }
     }
   },
-  "homeStreakSemantics": "{days} gün üst üste veri",
+  "homeStreakSemantics": "{days} geçerli gün, kilometre taşları",
   "@homeStreakSemantics": {
     "placeholders": {
       "days": {
@@ -2460,5 +2460,119 @@
     }
   },
   "bedtimeTipTitle": "İstikrarlı bir yatma saati nasıl bulunur",
-  "bedtimeTipBody": "Her akşam aşağı yukarı aynı saatte yatmak iç saatinizin düzene girmesine yardım eder. İdeal aralıkta uyuduğunuz gecelerin ertesinde toparlanma genellikle daha iyidir. Düzeniniz birkaç gecedir kaydıysa yatış saatinizi her akşam 15-30 dakika öne alarak yavaş yavaş geri dönün."
+  "bedtimeTipBody": "Her akşam aşağı yukarı aynı saatte yatmak iç saatinizin düzene girmesine yardım eder. İdeal aralıkta uyuduğunuz gecelerin ertesinde toparlanma genellikle daha iyidir. Düzeniniz birkaç gecedir kaydıysa yatış saatinizi her akşam 15-30 dakika öne alarak yavaş yavaş geri dönün.",
+  "milestonesTitle": "Kilometre taşları",
+  "milestonesDaysWorn": "Takılan gün",
+  "milestonesKeepGoing": "Böyle devam edin, yeni rozet yolda.",
+  "milestonesStart": "Bilekliği gece takın; 4 saatlik ana uyku 1 gün sayılır.",
+  "milestonesThisMonth": "Bu ay",
+  "milestonesThisYear": "Bu yıl",
+  "milestonesProgress": "Geçerli gün: {done}. “{badge}” rozetine {left} gün kaldı.",
+  "@milestonesProgress": {
+    "placeholders": {
+      "done": {
+        "type": "int"
+      },
+      "left": {
+        "type": "int"
+      },
+      "badge": {
+        "type": "String"
+      }
+    }
+  },
+  "milestonesProgressHint": "Her gece takın, yeni rozetler açılsın.",
+  "milestonesAllDone": "Tüm rozetleri açtınız. Harika bir istikrar!",
+  "milestonesRun": "Üst üste {days} gün",
+  "@milestonesRun": {
+    "placeholders": {
+      "days": {
+        "type": "int"
+      }
+    }
+  },
+  "milestonesCalendar": "Takma takvimi",
+  "milestonesValid": "Sayıldı",
+  "milestonesInvalid": "Sayılmadı",
+  "milestonesDayValid": "{date}, sayıldı",
+  "@milestonesDayValid": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "milestonesDayInvalid": "{date}, sayılmadı",
+  "@milestonesDayInvalid": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "milestonesPrevMonth": "Önceki ay",
+  "milestonesNextMonth": "Sonraki ay",
+  "milestonesBadges": "Rozetler",
+  "milestonesBadgeDays": "{days} geçerli gün",
+  "@milestonesBadgeDays": {
+    "placeholders": {
+      "days": {
+        "type": "int"
+      }
+    }
+  },
+  "milestonesBadgeOpen": "{badge}, {days} geçerli gün, açıldı",
+  "@milestonesBadgeOpen": {
+    "placeholders": {
+      "badge": {
+        "type": "String"
+      },
+      "days": {
+        "type": "int"
+      }
+    }
+  },
+  "milestonesBadgeLocked": "{badge}, {days} geçerli gün, kilitli",
+  "@milestonesBadgeLocked": {
+    "placeholders": {
+      "badge": {
+        "type": "String"
+      },
+      "days": {
+        "type": "int"
+      }
+    }
+  },
+  "milestoneBadge3": "İlk adım",
+  "milestoneBadge7": "İlk hafta",
+  "milestoneBadge14": "Alışkanlık",
+  "milestoneBadge21": "Ritim",
+  "milestoneBadge30": "Bir ay",
+  "milestoneBadge60": "İstikrar",
+  "milestoneBadge75": "Kararlılık",
+  "milestoneBadge100": "Yüz gün",
+  "milestoneBadge180": "Yarım yıl",
+  "milestoneBadge365": "Bir yıl",
+  "milestoneBadge500": "Beş yüz",
+  "milestoneBadge1000": "Bin gün",
+  "milestonesRules": "Takma kuralları",
+  "milestonesRuleLead": "Ana uykuda en az 4 saat takılı kalırsa 1 geçerli gün sayılır.",
+  "milestonesRule1": "Gece nabzı ve HRV; toparlanmayı, biyolojik yaşı ve diğer sağlık yorumlarını besler. Gün arttıkça sonuçlar daha güvenilir olur.",
+  "milestonesRule2": "Düzenli takarsanız sağlık profiliniz netleşir.",
+  "milestonesRule3": "Bir günü kaçırırsanız o gün sayılmaz; biriken günleriniz silinmez.",
+  "homeBodyEntry": "Kilo ve vücut ölçümü ekle",
+  "homeDeviceTooltip": "Bileklik ayrıntıları",
+  "homePairTooltip": "Bileklik eşleştir",
+  "pairIntroNoteTitle": "Not",
+  "pairIntroNote": "Bilekliği şarj aletine takın; şarj olunca uyanır. Sonra “Aramayı başlat”a dokunun.",
+  "pairSearchingTitle": "Bileklik aranıyor",
+  "pairFoundCount": "{count} cihaz bulundu",
+  "@pairFoundCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "pairScanAgain": "Yeniden ara"
 }

@@ -94,8 +94,12 @@ UI (lib/ui)  ->  DeviceController (lib/state)  ->  WristbandClient  ->  DeviceTr
 - Ana Sayfa görünümü `HomeSky` (`lib/ui/theme.dart`) renkleriyle: gökyüzü
   degradesi ve dağ (`lib/ui/widgets/home/sky.dart`), enerji kristali
   (`energy_gem.dart`) ve gezinme çubuğundaki yuvarlak AI düğmesi. Görseller
-  kodla çizilir; üreticinin resim, logo ya da marka adı kullanılmaz. Gün serisi
-  `dataStreak`, antrenman planı `showTrainingPlan` (`training_plan.dart`,
+  kodla çizilir; üreticinin resim, logo ya da marka adı kullanılmaz. Üst
+  çubuktaki alev rozeti takılan gün sayısıdır (`WearDays`, `lib/data/wear_days.dart`:
+  en az 4 saat ana uyku = 1 geçerli gün; kaçırılan gün toplamı silmez) ve
+  `MilestonesScreen`'i açar; tartı simgesi elle kilo girişi (`addBodyEntry`),
+  bileklik çipi eşleşme yoksa `PairingIntroScreen`, bağlıyken `DeviceScreen`.
+  Gün serisi `dataStreak`, antrenman planı `showTrainingPlan` (`training_plan.dart`,
   toparlanma düzeyine göre yoğunluk ve nabız bölgesi).
 - Tüm ekranlar aynı gökyüzü paletini kullanır: `AppColors.cam` zemini
   (lacivert-mavi-gece degradesi) ve koyu yarı saydam cam kartlar `HomeSky`

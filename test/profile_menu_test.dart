@@ -91,7 +91,7 @@ void main() {
     expect(find.text('JCV8'), findsNothing);
 
     device.scanProblem = ScanProblem.permissionDenied;
-    await tester.tap(find.text('Aramayı başlat'));
+    await tester.tap(find.text('Yeniden ara'));
     await tester.pump(const Duration(milliseconds: 300));
     await tester.pumpAndSettle();
     expect(find.textContaining('Bluetooth izni'), findsOneWidget);

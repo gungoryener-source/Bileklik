@@ -3648,7 +3648,7 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String homeStreakSemantics(int days) {
-    return '$days Tage Daten in Folge';
+    return '$days gültige Tage, Meilensteine';
   }
 
   @override
@@ -4373,4 +4373,172 @@ class AppLocalizationsDe extends AppLocalizations {
   @override
   String get bedtimeTipBody =>
       'Jeden Abend etwa zur gleichen Zeit ins Bett zu gehen, hilft Ihrer inneren Uhr, sich einzupendeln. Nach Nächten im idealen Bereich ist die Erholung meist besser. Hat sich Ihr Rhythmus einige Nächte verschoben, gehen Sie jeden Abend 15-30 Minuten früher ins Bett, um schrittweise zurückzufinden.';
+
+  @override
+  String get milestonesTitle => 'Meilensteine';
+
+  @override
+  String get milestonesDaysWorn => 'Getragene Tage';
+
+  @override
+  String get milestonesKeepGoing => 'Weiter so, das nächste Abzeichen wartet.';
+
+  @override
+  String get milestonesStart =>
+      'Trage es nachts; 4 Stunden Hauptschlaf zählen als 1 Tag.';
+
+  @override
+  String get milestonesThisMonth => 'Diesen Monat';
+
+  @override
+  String get milestonesThisYear => 'Dieses Jahr';
+
+  @override
+  String milestonesProgress(int done, int left, String badge) {
+    return 'Gültige Tage: $done. Noch $left bis „$badge“.';
+  }
+
+  @override
+  String get milestonesProgressHint =>
+      'Trage es jede Nacht, um weitere Abzeichen freizuschalten.';
+
+  @override
+  String get milestonesAllDone =>
+      'Du hast alle Abzeichen freigeschaltet. Großartige Ausdauer!';
+
+  @override
+  String milestonesRun(int days) {
+    return '$days in Folge';
+  }
+
+  @override
+  String get milestonesCalendar => 'Trage-Kalender';
+
+  @override
+  String get milestonesValid => 'Gezählt';
+
+  @override
+  String get milestonesInvalid => 'Nicht gezählt';
+
+  @override
+  String milestonesDayValid(String date) {
+    return '$date, gezählt';
+  }
+
+  @override
+  String milestonesDayInvalid(String date) {
+    return '$date, nicht gezählt';
+  }
+
+  @override
+  String get milestonesPrevMonth => 'Vorheriger Monat';
+
+  @override
+  String get milestonesNextMonth => 'Nächster Monat';
+
+  @override
+  String get milestonesBadges => 'Abzeichen';
+
+  @override
+  String milestonesBadgeDays(int days) {
+    return '$days gültige Tage';
+  }
+
+  @override
+  String milestonesBadgeOpen(String badge, int days) {
+    return '$badge, $days gültige Tage, freigeschaltet';
+  }
+
+  @override
+  String milestonesBadgeLocked(String badge, int days) {
+    return '$badge, $days gültige Tage, gesperrt';
+  }
+
+  @override
+  String get milestoneBadge3 => 'Erster Schritt';
+
+  @override
+  String get milestoneBadge7 => 'Erste Woche';
+
+  @override
+  String get milestoneBadge14 => 'Gewohnheit';
+
+  @override
+  String get milestoneBadge21 => 'Rhythmus';
+
+  @override
+  String get milestoneBadge30 => 'Ein Monat';
+
+  @override
+  String get milestoneBadge60 => 'Beständigkeit';
+
+  @override
+  String get milestoneBadge75 => 'Entschlossenheit';
+
+  @override
+  String get milestoneBadge100 => 'Hundert Tage';
+
+  @override
+  String get milestoneBadge180 => 'Ein halbes Jahr';
+
+  @override
+  String get milestoneBadge365 => 'Ein Jahr';
+
+  @override
+  String get milestoneBadge500 => 'Fünfhundert';
+
+  @override
+  String get milestoneBadge1000 => 'Tausend Tage';
+
+  @override
+  String get milestonesRules => 'Trageregeln';
+
+  @override
+  String get milestonesRuleLead =>
+      'Trage es mindestens 4 Stunden im Hauptschlaf, um 1 gültigen Tag zu bekommen.';
+
+  @override
+  String get milestonesRule1 =>
+      'Nachtpuls und HRV speisen Erholung, biologisches Alter und weitere Auswertungen. Je mehr Tage, desto verlässlicher die Ergebnisse.';
+
+  @override
+  String get milestonesRule2 =>
+      'Regelmäßiges Tragen schärft dein Gesundheitsprofil.';
+
+  @override
+  String get milestonesRule3 =>
+      'Einen Tag verpasst? Er zählt nur nicht; deine gesammelten Tage bleiben.';
+
+  @override
+  String get homeBodyEntry => 'Gewicht und Körpermaße eintragen';
+
+  @override
+  String get homeDeviceTooltip => 'Armband-Details';
+
+  @override
+  String get homePairTooltip => 'Armband koppeln';
+
+  @override
+  String get pairIntroNoteTitle => 'Hinweis';
+
+  @override
+  String get pairIntroNote =>
+      'Lege das Armband auf das Ladegerät, damit es lädt und aufwacht. Tippe dann auf „Suche starten“.';
+
+  @override
+  String get pairSearchingTitle => 'Armband wird gesucht';
+
+  @override
+  String pairFoundCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count Geräte gefunden',
+      one: '1 Gerät gefunden',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get pairScanAgain => 'Erneut suchen';
 }
