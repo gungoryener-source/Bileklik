@@ -3637,7 +3637,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String homeStreakSemantics(int days) {
-    return '$days days of data in a row';
+    return '$days valid days, milestones';
   }
 
   @override
@@ -4359,4 +4359,172 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get bedtimeTipBody =>
       'Going to bed at about the same time every evening helps your internal clock settle. Recovery is usually better after nights in the ideal range. If your routine has drifted for a few nights, move your bedtime 15-30 minutes earlier each evening to ease back.';
+
+  @override
+  String get milestonesTitle => 'Milestones';
+
+  @override
+  String get milestonesDaysWorn => 'Days worn';
+
+  @override
+  String get milestonesKeepGoing => 'Keep it up, a new badge is on its way.';
+
+  @override
+  String get milestonesStart =>
+      'Wear it at night; 4 hours of main sleep counts as 1 day.';
+
+  @override
+  String get milestonesThisMonth => 'This month';
+
+  @override
+  String get milestonesThisYear => 'This year';
+
+  @override
+  String milestonesProgress(int done, int left, String badge) {
+    return 'Valid days: $done. $left to go until “$badge”.';
+  }
+
+  @override
+  String get milestonesProgressHint =>
+      'Wear it every night to unlock more badges.';
+
+  @override
+  String get milestonesAllDone =>
+      'You have unlocked every badge. Amazing consistency!';
+
+  @override
+  String milestonesRun(int days) {
+    return '$days in a row';
+  }
+
+  @override
+  String get milestonesCalendar => 'Wear calendar';
+
+  @override
+  String get milestonesValid => 'Counted';
+
+  @override
+  String get milestonesInvalid => 'Not counted';
+
+  @override
+  String milestonesDayValid(String date) {
+    return '$date, counted';
+  }
+
+  @override
+  String milestonesDayInvalid(String date) {
+    return '$date, not counted';
+  }
+
+  @override
+  String get milestonesPrevMonth => 'Previous month';
+
+  @override
+  String get milestonesNextMonth => 'Next month';
+
+  @override
+  String get milestonesBadges => 'Badges';
+
+  @override
+  String milestonesBadgeDays(int days) {
+    return '$days valid days';
+  }
+
+  @override
+  String milestonesBadgeOpen(String badge, int days) {
+    return '$badge, $days valid days, unlocked';
+  }
+
+  @override
+  String milestonesBadgeLocked(String badge, int days) {
+    return '$badge, $days valid days, locked';
+  }
+
+  @override
+  String get milestoneBadge3 => 'First step';
+
+  @override
+  String get milestoneBadge7 => 'First week';
+
+  @override
+  String get milestoneBadge14 => 'Habit';
+
+  @override
+  String get milestoneBadge21 => 'Rhythm';
+
+  @override
+  String get milestoneBadge30 => 'One month';
+
+  @override
+  String get milestoneBadge60 => 'Consistency';
+
+  @override
+  String get milestoneBadge75 => 'Commitment';
+
+  @override
+  String get milestoneBadge100 => 'Hundred days';
+
+  @override
+  String get milestoneBadge180 => 'Half a year';
+
+  @override
+  String get milestoneBadge365 => 'One year';
+
+  @override
+  String get milestoneBadge500 => 'Five hundred';
+
+  @override
+  String get milestoneBadge1000 => 'Thousand days';
+
+  @override
+  String get milestonesRules => 'Wear rules';
+
+  @override
+  String get milestonesRuleLead =>
+      'Keep it on for at least 4 hours of main sleep to earn 1 valid day.';
+
+  @override
+  String get milestonesRule1 =>
+      'Night-time heart rate and HRV power your recovery, biological age and other insights. More days mean more reliable results.';
+
+  @override
+  String get milestonesRule2 =>
+      'Wear it regularly for a sharper health profile.';
+
+  @override
+  String get milestonesRule3 =>
+      'Miss a day? It just doesn’t count; the days you have collected stay.';
+
+  @override
+  String get homeBodyEntry => 'Add weight and body measurements';
+
+  @override
+  String get homeDeviceTooltip => 'Wristband details';
+
+  @override
+  String get homePairTooltip => 'Pair a wristband';
+
+  @override
+  String get pairIntroNoteTitle => 'Note';
+
+  @override
+  String get pairIntroNote =>
+      'Put the wristband on its charger to charge and wake it. Then tap “Start search”.';
+
+  @override
+  String get pairSearchingTitle => 'Searching for your wristband';
+
+  @override
+  String pairFoundCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count devices found',
+      one: '1 device found',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get pairScanAgain => 'Search again';
 }

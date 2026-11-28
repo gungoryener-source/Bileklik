@@ -3609,7 +3609,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String homeStreakSemantics(int days) {
-    return 'بيانات لمدة $days يومًا متتاليًا';
+    return '$days يوم صالح، الإنجازات';
   }
 
   @override
@@ -4321,4 +4321,173 @@ class AppLocalizationsAr extends AppLocalizations {
   @override
   String get bedtimeTipBody =>
       'النوم في الوقت نفسه تقريبًا كل مساء يساعد ساعتك الداخلية على الانتظام. يكون التعافي عادةً أفضل بعد الليالي ضمن النطاق المثالي. إذا انحرف روتينك لبضع ليالٍ، فقدّم وقت نومك 15-30 دقيقة كل مساء لتعود إليه تدريجيًا.';
+
+  @override
+  String get milestonesTitle => 'الإنجازات';
+
+  @override
+  String get milestonesDaysWorn => 'أيام الارتداء';
+
+  @override
+  String get milestonesKeepGoing => 'واصل، شارة جديدة في الطريق.';
+
+  @override
+  String get milestonesStart =>
+      'ارتدِ السوار ليلًا؛ 4 ساعات من النوم الرئيسي تُحتسب يومًا واحدًا.';
+
+  @override
+  String get milestonesThisMonth => 'هذا الشهر';
+
+  @override
+  String get milestonesThisYear => 'هذا العام';
+
+  @override
+  String milestonesProgress(int done, int left, String badge) {
+    return 'الأيام الصالحة: $done. بقي $left حتى شارة «$badge».';
+  }
+
+  @override
+  String get milestonesProgressHint => 'ارتدِه كل ليلة لفتح مزيد من الشارات.';
+
+  @override
+  String get milestonesAllDone => 'فتحت كل الشارات. التزام رائع!';
+
+  @override
+  String milestonesRun(int days) {
+    return '$days متتالية';
+  }
+
+  @override
+  String get milestonesCalendar => 'تقويم الارتداء';
+
+  @override
+  String get milestonesValid => 'احتُسب';
+
+  @override
+  String get milestonesInvalid => 'لم يُحتسب';
+
+  @override
+  String milestonesDayValid(String date) {
+    return '$date، احتُسب';
+  }
+
+  @override
+  String milestonesDayInvalid(String date) {
+    return '$date، لم يُحتسب';
+  }
+
+  @override
+  String get milestonesPrevMonth => 'الشهر السابق';
+
+  @override
+  String get milestonesNextMonth => 'الشهر التالي';
+
+  @override
+  String get milestonesBadges => 'الشارات';
+
+  @override
+  String milestonesBadgeDays(int days) {
+    return '$days يوم صالح';
+  }
+
+  @override
+  String milestonesBadgeOpen(String badge, int days) {
+    return '$badge، $days يوم صالح، مفتوحة';
+  }
+
+  @override
+  String milestonesBadgeLocked(String badge, int days) {
+    return '$badge، $days يوم صالح، مقفلة';
+  }
+
+  @override
+  String get milestoneBadge3 => 'الخطوة الأولى';
+
+  @override
+  String get milestoneBadge7 => 'الأسبوع الأول';
+
+  @override
+  String get milestoneBadge14 => 'العادة';
+
+  @override
+  String get milestoneBadge21 => 'الإيقاع';
+
+  @override
+  String get milestoneBadge30 => 'شهر كامل';
+
+  @override
+  String get milestoneBadge60 => 'الثبات';
+
+  @override
+  String get milestoneBadge75 => 'الالتزام';
+
+  @override
+  String get milestoneBadge100 => 'مئة يوم';
+
+  @override
+  String get milestoneBadge180 => 'نصف عام';
+
+  @override
+  String get milestoneBadge365 => 'عام كامل';
+
+  @override
+  String get milestoneBadge500 => 'خمسمئة';
+
+  @override
+  String get milestoneBadge1000 => 'ألف يوم';
+
+  @override
+  String get milestonesRules => 'قواعد الارتداء';
+
+  @override
+  String get milestonesRuleLead =>
+      'ارتدِه 4 ساعات على الأقل من النوم الرئيسي لتحصل على يوم صالح واحد.';
+
+  @override
+  String get milestonesRule1 =>
+      'نبض القلب الليلي وتقلّب النبض يغذّيان التعافي والعمر البيولوجي وغيرها من المؤشرات. كلما زادت الأيام زادت موثوقية النتائج.';
+
+  @override
+  String get milestonesRule2 => 'ارتدِه بانتظام لتحصل على صورة صحية أوضح.';
+
+  @override
+  String get milestonesRule3 =>
+      'فاتك يوم؟ لن يُحتسب فقط، وتبقى أيامك المجمّعة.';
+
+  @override
+  String get homeBodyEntry => 'أضف الوزن وقياسات الجسم';
+
+  @override
+  String get homeDeviceTooltip => 'تفاصيل السوار';
+
+  @override
+  String get homePairTooltip => 'إقران سوار';
+
+  @override
+  String get pairIntroNoteTitle => 'ملاحظة';
+
+  @override
+  String get pairIntroNote =>
+      'ضع السوار على الشاحن ليُشحن ويستيقظ. ثم اضغط «بدء البحث».';
+
+  @override
+  String get pairSearchingTitle => 'جارٍ البحث عن السوار';
+
+  @override
+  String pairFoundCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'عُثر على $count جهاز',
+      many: 'عُثر على $count جهازًا',
+      few: 'عُثر على $count أجهزة',
+      two: 'عُثر على جهازين',
+      one: 'عُثر على جهاز واحد',
+      zero: 'لم يُعثر على أجهزة',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get pairScanAgain => 'ابحث مجددًا';
 }

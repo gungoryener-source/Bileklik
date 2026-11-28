@@ -6097,7 +6097,7 @@ abstract class AppLocalizations {
   /// No description provided for @homeStreakSemantics.
   ///
   /// In tr, this message translates to:
-  /// **'{days} gün üst üste veri'**
+  /// **'{days} geçerli gün, kilometre taşları'**
   String homeStreakSemantics(int days);
 
   /// No description provided for @homeEnergyLabel.
@@ -7263,6 +7263,282 @@ abstract class AppLocalizations {
   /// In tr, this message translates to:
   /// **'Her akşam aşağı yukarı aynı saatte yatmak iç saatinizin düzene girmesine yardım eder. İdeal aralıkta uyuduğunuz gecelerin ertesinde toparlanma genellikle daha iyidir. Düzeniniz birkaç gecedir kaydıysa yatış saatinizi her akşam 15-30 dakika öne alarak yavaş yavaş geri dönün.'**
   String get bedtimeTipBody;
+
+  /// No description provided for @milestonesTitle.
+  ///
+  /// In tr, this message translates to:
+  /// **'Kilometre taşları'**
+  String get milestonesTitle;
+
+  /// No description provided for @milestonesDaysWorn.
+  ///
+  /// In tr, this message translates to:
+  /// **'Takılan gün'**
+  String get milestonesDaysWorn;
+
+  /// No description provided for @milestonesKeepGoing.
+  ///
+  /// In tr, this message translates to:
+  /// **'Böyle devam edin, yeni rozet yolda.'**
+  String get milestonesKeepGoing;
+
+  /// No description provided for @milestonesStart.
+  ///
+  /// In tr, this message translates to:
+  /// **'Bilekliği gece takın; 4 saatlik ana uyku 1 gün sayılır.'**
+  String get milestonesStart;
+
+  /// No description provided for @milestonesThisMonth.
+  ///
+  /// In tr, this message translates to:
+  /// **'Bu ay'**
+  String get milestonesThisMonth;
+
+  /// No description provided for @milestonesThisYear.
+  ///
+  /// In tr, this message translates to:
+  /// **'Bu yıl'**
+  String get milestonesThisYear;
+
+  /// No description provided for @milestonesProgress.
+  ///
+  /// In tr, this message translates to:
+  /// **'Geçerli gün: {done}. “{badge}” rozetine {left} gün kaldı.'**
+  String milestonesProgress(int done, int left, String badge);
+
+  /// No description provided for @milestonesProgressHint.
+  ///
+  /// In tr, this message translates to:
+  /// **'Her gece takın, yeni rozetler açılsın.'**
+  String get milestonesProgressHint;
+
+  /// No description provided for @milestonesAllDone.
+  ///
+  /// In tr, this message translates to:
+  /// **'Tüm rozetleri açtınız. Harika bir istikrar!'**
+  String get milestonesAllDone;
+
+  /// No description provided for @milestonesRun.
+  ///
+  /// In tr, this message translates to:
+  /// **'Üst üste {days} gün'**
+  String milestonesRun(int days);
+
+  /// No description provided for @milestonesCalendar.
+  ///
+  /// In tr, this message translates to:
+  /// **'Takma takvimi'**
+  String get milestonesCalendar;
+
+  /// No description provided for @milestonesValid.
+  ///
+  /// In tr, this message translates to:
+  /// **'Sayıldı'**
+  String get milestonesValid;
+
+  /// No description provided for @milestonesInvalid.
+  ///
+  /// In tr, this message translates to:
+  /// **'Sayılmadı'**
+  String get milestonesInvalid;
+
+  /// No description provided for @milestonesDayValid.
+  ///
+  /// In tr, this message translates to:
+  /// **'{date}, sayıldı'**
+  String milestonesDayValid(String date);
+
+  /// No description provided for @milestonesDayInvalid.
+  ///
+  /// In tr, this message translates to:
+  /// **'{date}, sayılmadı'**
+  String milestonesDayInvalid(String date);
+
+  /// No description provided for @milestonesPrevMonth.
+  ///
+  /// In tr, this message translates to:
+  /// **'Önceki ay'**
+  String get milestonesPrevMonth;
+
+  /// No description provided for @milestonesNextMonth.
+  ///
+  /// In tr, this message translates to:
+  /// **'Sonraki ay'**
+  String get milestonesNextMonth;
+
+  /// No description provided for @milestonesBadges.
+  ///
+  /// In tr, this message translates to:
+  /// **'Rozetler'**
+  String get milestonesBadges;
+
+  /// No description provided for @milestonesBadgeDays.
+  ///
+  /// In tr, this message translates to:
+  /// **'{days} geçerli gün'**
+  String milestonesBadgeDays(int days);
+
+  /// No description provided for @milestonesBadgeOpen.
+  ///
+  /// In tr, this message translates to:
+  /// **'{badge}, {days} geçerli gün, açıldı'**
+  String milestonesBadgeOpen(String badge, int days);
+
+  /// No description provided for @milestonesBadgeLocked.
+  ///
+  /// In tr, this message translates to:
+  /// **'{badge}, {days} geçerli gün, kilitli'**
+  String milestonesBadgeLocked(String badge, int days);
+
+  /// No description provided for @milestoneBadge3.
+  ///
+  /// In tr, this message translates to:
+  /// **'İlk adım'**
+  String get milestoneBadge3;
+
+  /// No description provided for @milestoneBadge7.
+  ///
+  /// In tr, this message translates to:
+  /// **'İlk hafta'**
+  String get milestoneBadge7;
+
+  /// No description provided for @milestoneBadge14.
+  ///
+  /// In tr, this message translates to:
+  /// **'Alışkanlık'**
+  String get milestoneBadge14;
+
+  /// No description provided for @milestoneBadge21.
+  ///
+  /// In tr, this message translates to:
+  /// **'Ritim'**
+  String get milestoneBadge21;
+
+  /// No description provided for @milestoneBadge30.
+  ///
+  /// In tr, this message translates to:
+  /// **'Bir ay'**
+  String get milestoneBadge30;
+
+  /// No description provided for @milestoneBadge60.
+  ///
+  /// In tr, this message translates to:
+  /// **'İstikrar'**
+  String get milestoneBadge60;
+
+  /// No description provided for @milestoneBadge75.
+  ///
+  /// In tr, this message translates to:
+  /// **'Kararlılık'**
+  String get milestoneBadge75;
+
+  /// No description provided for @milestoneBadge100.
+  ///
+  /// In tr, this message translates to:
+  /// **'Yüz gün'**
+  String get milestoneBadge100;
+
+  /// No description provided for @milestoneBadge180.
+  ///
+  /// In tr, this message translates to:
+  /// **'Yarım yıl'**
+  String get milestoneBadge180;
+
+  /// No description provided for @milestoneBadge365.
+  ///
+  /// In tr, this message translates to:
+  /// **'Bir yıl'**
+  String get milestoneBadge365;
+
+  /// No description provided for @milestoneBadge500.
+  ///
+  /// In tr, this message translates to:
+  /// **'Beş yüz'**
+  String get milestoneBadge500;
+
+  /// No description provided for @milestoneBadge1000.
+  ///
+  /// In tr, this message translates to:
+  /// **'Bin gün'**
+  String get milestoneBadge1000;
+
+  /// No description provided for @milestonesRules.
+  ///
+  /// In tr, this message translates to:
+  /// **'Takma kuralları'**
+  String get milestonesRules;
+
+  /// No description provided for @milestonesRuleLead.
+  ///
+  /// In tr, this message translates to:
+  /// **'Ana uykuda en az 4 saat takılı kalırsa 1 geçerli gün sayılır.'**
+  String get milestonesRuleLead;
+
+  /// No description provided for @milestonesRule1.
+  ///
+  /// In tr, this message translates to:
+  /// **'Gece nabzı ve HRV; toparlanmayı, biyolojik yaşı ve diğer sağlık yorumlarını besler. Gün arttıkça sonuçlar daha güvenilir olur.'**
+  String get milestonesRule1;
+
+  /// No description provided for @milestonesRule2.
+  ///
+  /// In tr, this message translates to:
+  /// **'Düzenli takarsanız sağlık profiliniz netleşir.'**
+  String get milestonesRule2;
+
+  /// No description provided for @milestonesRule3.
+  ///
+  /// In tr, this message translates to:
+  /// **'Bir günü kaçırırsanız o gün sayılmaz; biriken günleriniz silinmez.'**
+  String get milestonesRule3;
+
+  /// No description provided for @homeBodyEntry.
+  ///
+  /// In tr, this message translates to:
+  /// **'Kilo ve vücut ölçümü ekle'**
+  String get homeBodyEntry;
+
+  /// No description provided for @homeDeviceTooltip.
+  ///
+  /// In tr, this message translates to:
+  /// **'Bileklik ayrıntıları'**
+  String get homeDeviceTooltip;
+
+  /// No description provided for @homePairTooltip.
+  ///
+  /// In tr, this message translates to:
+  /// **'Bileklik eşleştir'**
+  String get homePairTooltip;
+
+  /// No description provided for @pairIntroNoteTitle.
+  ///
+  /// In tr, this message translates to:
+  /// **'Not'**
+  String get pairIntroNoteTitle;
+
+  /// No description provided for @pairIntroNote.
+  ///
+  /// In tr, this message translates to:
+  /// **'Bilekliği şarj aletine takın; şarj olunca uyanır. Sonra “Aramayı başlat”a dokunun.'**
+  String get pairIntroNote;
+
+  /// No description provided for @pairSearchingTitle.
+  ///
+  /// In tr, this message translates to:
+  /// **'Bileklik aranıyor'**
+  String get pairSearchingTitle;
+
+  /// No description provided for @pairFoundCount.
+  ///
+  /// In tr, this message translates to:
+  /// **'{count} cihaz bulundu'**
+  String pairFoundCount(int count);
+
+  /// No description provided for @pairScanAgain.
+  ///
+  /// In tr, this message translates to:
+  /// **'Yeniden ara'**
+  String get pairScanAgain;
 }
 
 class _AppLocalizationsDelegate

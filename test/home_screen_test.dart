@@ -163,7 +163,7 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.textContaining('Bugün, '), findsOneWidget);
-    expect(find.byTooltip('Bağlantıyı kes'), findsOneWidget);
+    expect(find.byTooltip('Bileklik ayrıntıları'), findsOneWidget);
     // Canlı nabız, nabız kartının üstünde.
     await _reveal(tester, find.text('Canlı', skipOffstage: false));
     expect(find.text('Canlı'), findsOneWidget);
