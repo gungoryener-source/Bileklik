@@ -360,28 +360,43 @@ class _Header extends StatelessWidget {
                 ),
               ),
             ),
-            const Spacer(),
-            // Eşitleme simgesi yalnızca geniş ekranda; her zaman aşağı
-            // çekerek de eşitlenir.
-            if (MediaQuery.sizeOf(context).width >= 410)
-              IconButton(
-                tooltip: l.healthSyncTooltip,
-                onPressed: c.isConnected && !c.syncing ? c.sync : null,
-                icon: const Icon(Icons.sync),
+            const SizedBox(width: 4),
+            // Sağ grup kalan genişliği alır; çip önce daralır (Spacer ile
+            // paylaşınca dar ekranda çipe yer kalmıyordu).
+            Expanded(
+              child: Row(
+                mainAxisAlignment: MainAxisAlignment.end,
+                children: [
+                  // Eşitleme simgesi yalnızca geniş ekranda; her zaman aşağı
+                  // çekerek de eşitlenir.
+                  if (MediaQuery.sizeOf(context).width >= 410)
+                    IconButton(
+                      tooltip: l.healthSyncTooltip,
+                      onPressed: c.isConnected && !c.syncing ? c.sync : null,
+                      icon: const Icon(Icons.sync),
+                    ),
+                  IconButton(
+                    tooltip: l.homeMeasureNow,
+                    onPressed: c.isConnected
+                        ? () => showMeasureSheet(context)
+                        : null,
+                    icon: const Icon(Icons.monitor_heart_outlined),
+                  ),
+                  // Akıllı tartı yok; kilo ve vücut ölçümü elle girilir. Çok dar
+                  // ekranda gizlenir (Sağlık sekmesinden de girilir).
+                  if (MediaQuery.sizeOf(context).width >= 360)
+                    IconButton(
+                      tooltip: l.homeBodyEntry,
+                      onPressed: () => addBodyEntry(context),
+                      icon: const Icon(Icons.monitor_weight_outlined),
+                    ),
+                  Flexible(
+                    child: _BandChip(
+                      compact: MediaQuery.sizeOf(context).width < 400,
+                    ),
+                  ),
+                ],
               ),
-            IconButton(
-              tooltip: l.homeMeasureNow,
-              onPressed: c.isConnected ? () => showMeasureSheet(context) : null,
-              icon: const Icon(Icons.monitor_heart_outlined),
-            ),
-            // Akıllı tartı yok; kilo ve vücut ölçümü elle girilir.
-            IconButton(
-              tooltip: l.homeBodyEntry,
-              onPressed: () => addBodyEntry(context),
-              icon: const Icon(Icons.monitor_weight_outlined),
-            ),
-            Flexible(
-              child: _BandChip(compact: MediaQuery.sizeOf(context).width < 400),
             ),
           ],
         ),
