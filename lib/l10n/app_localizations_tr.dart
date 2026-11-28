@@ -613,6 +613,19 @@ class AppLocalizationsTr extends AppLocalizations {
       'Çok fazla hatalı kod denendi. Bir dakika bekleyip yeniden deneyin.';
 
   @override
+  String get connDemoServer =>
+      'Bu uygulama sürümü portala bağlı değil (demo). Hekim portalının verdiği kodlar burada çalışmaz; yalnızca örnek kod DRK482 çalışır.';
+
+  @override
+  String get connDemoCode =>
+      'Demo sürümü: bu kod tanınmıyor. Hekim portalının kodu için portala bağlı uygulama sürümü gerekir.';
+
+  @override
+  String connServer(String server) {
+    return 'Sunucu: $server';
+  }
+
+  @override
   String get connConfirm => 'Onayla ve bağlan';
 
   @override

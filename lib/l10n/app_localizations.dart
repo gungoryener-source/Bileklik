@@ -1152,6 +1152,24 @@ abstract class AppLocalizations {
   /// **'Çok fazla hatalı kod denendi. Bir dakika bekleyip yeniden deneyin.'**
   String get connTooManyTries;
 
+  /// No description provided for @connDemoServer.
+  ///
+  /// In tr, this message translates to:
+  /// **'Bu uygulama sürümü portala bağlı değil (demo). Hekim portalının verdiği kodlar burada çalışmaz; yalnızca örnek kod DRK482 çalışır.'**
+  String get connDemoServer;
+
+  /// No description provided for @connDemoCode.
+  ///
+  /// In tr, this message translates to:
+  /// **'Demo sürümü: bu kod tanınmıyor. Hekim portalının kodu için portala bağlı uygulama sürümü gerekir.'**
+  String get connDemoCode;
+
+  /// No description provided for @connServer.
+  ///
+  /// In tr, this message translates to:
+  /// **'Sunucu: {server}'**
+  String connServer(String server);
+
   /// No description provided for @connConfirm.
   ///
   /// In tr, this message translates to:

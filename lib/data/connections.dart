@@ -100,6 +100,11 @@ abstract class ConnectionService extends ChangeNotifier {
 
   /// Listeyi sunucudan yeniler (sahte sunucuda bir şey yapmaz).
   Future<void> refresh() async {}
+
+  /// Bağlı portalın adresi (ör. "bileklik-test.onrender.com"); sahte
+  /// sunucuda null. Ekran, portal kodunun neden çalışmadığını buna göre
+  /// söyler: demo sürümü hekim portalının kodlarını tanımaz.
+  String? get serverName => null;
 }
 
 /// Sunucuya ulaşılamadı ya da sunucu beklenmeyen bir yanıt verdi. Ekran
