@@ -122,13 +122,12 @@ UI (lib/ui)  ->  DeviceController (lib/state)  ->  WristbandClient  ->  DeviceTr
   senkron sürüyorsa egzersiz son anlık veriden kaydedilir
   (`ActiveExercise.toWorkout`); bitir komutu süre sınırlıdır.
 - Egzersiz sekmesi (`ExerciseScreen`): toplam süre/sayı, Koşu/Bisiklet/
-  Yürüyüş/Daha fazla, harita zemininde GPS/iç mekan seçici, süre hedefi ve
-  GO; kayıtlar `WorkoutRecordsScreen`. Harita `CamMap`
-  (`lib/ui/widgets/cam_map.dart`, google_maps_flutter, koyu stil). Anahtar
-  depoya yazılmaz: `MAPS_API_KEY` (GitHub gizli değeri ya da
-  `android/key.properties` içinde `mapsApiKey`) ve
-  `--dart-define=GOOGLE_MAPS=true`. Anahtar yoksa, web'de ve testlerde
-  kodla çizilmiş zemin (`CityPainter`) görünür.
+  Yürüyüş/Daha fazla, GPS/iç mekan seçici, süre hedefi ve GO; kayıtlar
+  `WorkoutRecordsScreen`. Harita şimdilik kapalı (`CamMap.enabled = false`,
+  `lib/ui/widgets/cam_map.dart`): Egzersiz'de harita yerine seçilen spor
+  türünün simgesi, konum paylaşımında yalnızca liste görünür.
+  google_maps_flutter paketi kaldırıldı, anahtar gerekmez. Yeniden açma ve
+  Google Haritalar'a dönüş adımları `docs/harita.md`.
 - Konum paylaşımı (`LocationScreen`, `lib/data/location_share.dart`):
   varsayılan kapalı, kişi/grup seçilerek açılır (`CommunityService.
   setLocationShare`), ayar bellekte (yeniden açılışta kapalı). Açıkken

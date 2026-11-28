@@ -11,7 +11,7 @@ import '../widgets/cam_map.dart';
 import 'community_screen.dart';
 
 /// Konum paylaşımı: kendi paylaşımım (kimlere, son gönderim, durdur) ve
-/// konumunu benimle paylaşan tanıdıklar haritada.
+/// konumunu benimle paylaşan tanıdıklar (harita açıksa haritada da).
 class LocationScreen extends StatefulWidget {
   const LocationScreen({super.key, this.now});
 
@@ -23,8 +23,6 @@ class LocationScreen extends StatefulWidget {
 }
 
 class _LocationScreenState extends State<LocationScreen> {
-  GoogleMapController? _map;
-
   /// Kişilere verilen renkler, sırayla.
   static const _palette = [
     DataColors.oxygen,
@@ -41,10 +39,6 @@ class _LocationScreenState extends State<LocationScreen> {
       builder: (_) => _ShareSheet(service: service),
     );
   }
-
-  void _focus(SharedLocation loc) => _map?.animateCamera(
-    CameraUpdate.newLatLngZoom(LatLng(loc.latitude, loc.longitude), 14),
-  );
 
   @override
   Widget build(BuildContext context) {
@@ -83,19 +77,18 @@ class _LocationScreenState extends State<LocationScreen> {
           padding: const EdgeInsets.fromLTRB(16, 8, 16, 24),
           children: [
             _MyShareCard(service: service, now: now, onChoose: _choose),
-            const SizedBox(height: 16),
-            ClipRRect(
-              borderRadius: BorderRadius.circular(CamRadius.card),
-              child: SizedBox(
-                height: 300,
-                child: CamMap(
-                  center: center,
-                  zoom: 11,
-                  markers: markers,
-                  onCreated: (c) => _map = c,
+            // Harita şimdilik kapalı; kişiler aşağıdaki listede son konum
+            // zamanıyla görünür.
+            if (CamMap.enabled) ...[
+              const SizedBox(height: 16),
+              ClipRRect(
+                borderRadius: BorderRadius.circular(CamRadius.card),
+                child: SizedBox(
+                  height: 300,
+                  child: CamMap(center: center, zoom: 11, markers: markers),
                 ),
               ),
-            ),
+            ],
             const SizedBox(height: 20),
             Text(
               l.locationSharedWithMe,
@@ -135,11 +128,6 @@ class _LocationScreenState extends State<LocationScreen> {
                       '${s.group.name} · '
                       '${l.locationUpdated(whenText(s.location.time, now))}',
                     ),
-                    trailing: Icon(
-                      Icons.my_location,
-                      color: context.colors.muted,
-                    ),
-                    onTap: () => _focus(s.location),
                   ),
                 ),
               ),

@@ -1,13 +1,15 @@
 import 'dart:math';
 
-import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
-import 'package:google_maps_flutter/google_maps_flutter.dart';
 
 import '../theme.dart';
 
-export 'package:google_maps_flutter/google_maps_flutter.dart'
-    show CameraUpdate, GoogleMapController, LatLng;
+/// Enlem/boylam çifti (derece).
+@immutable
+class LatLng {
+  const LatLng(this.latitude, this.longitude);
+  final double latitude, longitude;
+}
 
 /// Haritada gösterilecek bir kişi ya da yer.
 class CamMapMarker {
@@ -26,82 +28,34 @@ class CamMapMarker {
   final Color color;
 }
 
-/// Koyu (Cam) görünümlü Google Haritası. Derlemede harita anahtarı
-/// verilmediyse (`--dart-define=GOOGLE_MAPS=true` yok), web'de ve testlerde
-/// harita açılmaz; kodla çizilmiş şehir zemini ve işaretler gösterilir.
+/// Kodla çizilmiş koyu (Cam) harita zemini ve işaretler.
+///
+/// Harita şimdilik kapalı ([enabled] false): Egzersiz sekmesi ve konum
+/// paylaşımı haritasız çalışır, Google Haritalar paketi ve anahtarı gerekmez.
+/// Yeniden açmak için [enabled] true yapılır; Google Haritalar'a dönüş
+/// adımları `docs/harita.md` içinde.
 class CamMap extends StatelessWidget {
   const CamMap({
     super.key,
     required this.center,
     this.zoom = 12,
     this.markers = const [],
-    this.interactive = true,
-    this.onCreated,
   });
+
+  /// Harita uygulamada görünsün mü. Kapalıyken ekranlar haritayı hiç
+  /// çizmez, yerine haritasız düzen gösterir.
+  static const enabled = false;
 
   /// İstanbul; konum bilinmezken haritanın başlangıç merkezi.
   static const fallbackCenter = LatLng(41.0082, 28.9784);
 
-  /// Google Haritalar açık mı: anahtar derlemede verildi ve platform mobil.
-  static bool get enabled =>
-      const bool.fromEnvironment('GOOGLE_MAPS') &&
-      !kIsWeb &&
-      (defaultTargetPlatform == TargetPlatform.android ||
-          defaultTargetPlatform == TargetPlatform.iOS);
-
   final LatLng center;
   final double zoom;
   final List<CamMapMarker> markers;
-  final bool interactive;
-  final ValueChanged<GoogleMapController>? onCreated;
 
   @override
-  Widget build(BuildContext context) {
-    if (!enabled) {
-      return _FallbackMap(center: center, zoom: zoom, markers: markers);
-    }
-    return GoogleMap(
-      initialCameraPosition: CameraPosition(target: center, zoom: zoom),
-      style: darkStyle,
-      onMapCreated: onCreated,
-      markers: {
-        for (final m in markers)
-          Marker(
-            markerId: MarkerId(m.id),
-            position: m.point,
-            icon: BitmapDescriptor.defaultMarkerWithHue(
-              HSVColor.fromColor(m.color).hue,
-            ),
-            infoWindow: InfoWindow(title: m.label, snippet: m.snippet),
-          ),
-      },
-      zoomGesturesEnabled: interactive,
-      scrollGesturesEnabled: interactive,
-      rotateGesturesEnabled: false,
-      tiltGesturesEnabled: false,
-      zoomControlsEnabled: false,
-      myLocationButtonEnabled: false,
-      mapToolbarEnabled: false,
-      compassEnabled: false,
-    );
-  }
-
-  /// Uygulamanın gece paletine uyan koyu harita biçimi.
-  static const darkStyle = '''
-[
-  {"elementType":"geometry","stylers":[{"color":"#151e2c"}]},
-  {"elementType":"labels.text.fill","stylers":[{"color":"#9fb0c8"}]},
-  {"elementType":"labels.text.stroke","stylers":[{"color":"#0b111b"}]},
-  {"featureType":"poi","elementType":"labels","stylers":[{"visibility":"off"}]},
-  {"featureType":"poi.park","elementType":"geometry","stylers":[{"color":"#173a34"}]},
-  {"featureType":"road","elementType":"geometry","stylers":[{"color":"#2a3850"}]},
-  {"featureType":"road.highway","elementType":"geometry","stylers":[{"color":"#3d5170"}]},
-  {"featureType":"road","elementType":"labels.icon","stylers":[{"visibility":"off"}]},
-  {"featureType":"transit","stylers":[{"visibility":"off"}]},
-  {"featureType":"water","elementType":"geometry","stylers":[{"color":"#14324a"}]},
-  {"featureType":"water","elementType":"labels.text.fill","stylers":[{"color":"#5d7a99"}]}
-]
-''';
+  Widget build(BuildContext context) =>
+      _FallbackMap(center: center, zoom: zoom, markers: markers);
 }
 
 /// Harita yokken: çizilmiş zemin, işaretler merkeze göre yerleştirilir.
