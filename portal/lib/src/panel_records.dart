@@ -78,6 +78,7 @@ extension _PanelRecords on PanelApi {
     required String action,
     PatientRecord? rec,
     Map<String, List<String>>? form,
+    String? patientId,
   }) {
     final c = ClinicText.of(t.lang);
     String v(String k, String? fallback) =>
@@ -88,8 +89,10 @@ extension _PanelRecords on PanelApi {
     return '''
 <form method="post" action="${PanelApi._h(action)}" class="card">
 <input type="hidden" name="csrf" value="${PanelApi._h(s.csrf)}">
-<label>${PanelApi._h(c['patientName'])}<input name="name" value="${v('name', rec?.name)}" required maxlength="80" autocomplete="off"></label>
+${patientId == null ? '' : '<input type="hidden" name="patient" value="${PanelApi._h(patientId)}">'}
 <div class="grid2">
+<label>${PanelApi._h(c['givenName'])}<input name="given" value="${v('given', rec?.givenOrName)}" required maxlength="40" autocomplete="off"></label>
+<label>${PanelApi._h(c['familyName'])}<input name="family" value="${v('family', rec?.familyName)}" maxlength="40" autocomplete="off"></label>
 <label>${PanelApi._h(c['birthDate'])}<input type="date" name="birth" value="${v('birth', rec?.birthDate == null ? null : _ymd(rec!.birthDate!))}" min="1900-01-01" dir="ltr"></label>
 <label>${PanelApi._h(c['sex'])}<select name="sex">${option('', c['sexUnset'])}${option('female', c['sexFemale'])}${option('male', c['sexMale'])}${option('other', c['sexOther'])}</select></label>
 <label>${PanelApi._h(c['fileNo'])}<input name="fileNo" value="${v('fileNo', rec?.fileNo)}" maxlength="40" autocomplete="off" dir="ltr"></label>
@@ -106,6 +109,14 @@ extension _PanelRecords on PanelApi {
     final auth = _auth(r);
     if (auth == null) return _html(401, _loginPage(t));
     final (s, me) = auth;
+    // Kayda bağlanmamış bir bağlantıya ad vermek için: ?patient=<takma kimlik>.
+    final pid = r.url.queryParameters['patient'];
+    final forPatient =
+        pid != null &&
+            _activeConsent(me.id, pid) != null &&
+            _recordFor(me.id, pid) == null
+        ? pid
+        : null;
     return _html(
       200,
       _page(
@@ -117,7 +128,7 @@ extension _PanelRecords on PanelApi {
         bare: true,
         '<div class="page-head"><div class="titles"><div class="eyebrow">${PanelApi._h(PanelApi._m(r)['navPatients'])}</div><h1>${PanelApi._h(c['newPatient'])}</h1>'
         '<p class="sub">${PanelApi._h(c['newPatientIntro'])}</p></div></div>'
-        '<section class="panel" style="max-width:760px"><div class="panel-body">${_recordForm(t, s, action: '/panel/records').replaceFirst('class="card"', '')}</div></section>',
+        '<section class="panel" style="max-width:760px"><div class="panel-body">${forPatient == null ? '' : '<p class="notice">${PanelApi._h(c.f('nameForLink', {'id': PanelApi._shortId(forPatient)}))}</p>'}${_recordForm(t, s, action: '/panel/records', patientId: forPatient).replaceFirst('class="card"', '')}</div></section>',
       ),
     );
   }
@@ -126,6 +137,8 @@ extension _PanelRecords on PanelApi {
   ({
     String? error,
     String? name,
+    String? given,
+    String? family,
     DateTime? birth,
     Sex? sex,
     String? fileNo,
@@ -139,7 +152,10 @@ extension _PanelRecords on PanelApi {
       return v.length > max ? v.substring(0, max) : v;
     }
 
-    final name = field('name', 80);
+    // Ad ve soyad ayrı gelir; eski istemciler tek "name" alanı gönderir.
+    final given = field('given', 40) ?? field('name', 80);
+    final family = field('given', 40) == null ? null : field('family', 40);
+    final name = given == null ? null : PatientRecord.fullName(given, family);
     final birthRaw = field('birth', 10);
     final birth = _parseDay(birthRaw);
     final now = _now();
@@ -153,6 +169,8 @@ extension _PanelRecords on PanelApi {
     return (
       error: error,
       name: name,
+      given: given,
+      family: family,
       birth: birth,
       sex: Sex.values.asNameMap()[form['sex']?.firstOrNull ?? ''],
       fileNo: field('fileNo', 40),
@@ -185,14 +203,26 @@ extension _PanelRecords on PanelApi {
           c['newPatient'],
           '<h1>${PanelApi._h(c['newPatient'])}</h1>'
           '<p class="error" role="alert">${PanelApi._h(f.error!)}</p>'
-          '${_recordForm(t, s, action: '/panel/records', form: form)}',
+          '${_recordForm(t, s, action: '/panel/records', form: form, patientId: form['patient']?.firstOrNull)}',
         ),
       );
     }
+    // Ad verilen bağlantı: yalnızca süren rızası olan ve başka kayda bağlı
+    // olmayan takma kimlik bağlanır.
+    final pid = form['patient']?.firstOrNull;
+    final link =
+        pid != null &&
+            _activeConsent(me.id, pid) != null &&
+            _recordFor(me.id, pid) == null
+        ? pid
+        : null;
     final rec = PatientRecord(
       id: store.nextId('rec'),
       ownerId: me.id,
       name: f.name!,
+      givenName: f.given,
+      familyName: f.family,
+      patientId: link,
       created: _now(),
       birthDate: f.birth,
       sex: f.sex,
@@ -230,6 +260,8 @@ extension _PanelRecords on PanelApi {
         ownerId: rec.ownerId,
         created: rec.created,
         name: f.name!,
+        givenName: f.given,
+        familyName: f.family,
         birthDate: f.birth,
         sex: f.sex,
         fileNo: f.fileNo,
@@ -549,8 +581,22 @@ $manage
         word != c['deleteWord']) {
       return _recordPage(r, id, error: c['deleteConfirm'], status: 400);
     }
+    // Kullanılmamış kod artık kimseyi bu hekime bağlamaz.
     final code = rec.inviteCode;
-    if (code != null && rec.patientId == null) store.removeInvite(code);
+    if (code != null) store.removeInvite(code);
+    // Bağlı bilekliğin bu hekime verdiği rıza hekim tarafından biter: hasta
+    // listeden çıkar, yeni veri görünmez. Hastanın kendi verisi ve başka
+    // takipçilere verdiği rızalar olduğu gibi kalır.
+    final pid = rec.patientId;
+    if (pid != null) {
+      final now = _now();
+      for (final k in store.consentsForPatient(pid)) {
+        if (k.actorId == me.id && k.activeAt(now)) {
+          store.revokeConsent(k.id, now);
+        }
+      }
+      _audit(me.id, pid, true, 'Panel: hasta kaydı silindi, erişim bitti');
+    }
     store.deleteRecord(rec.id);
     return _html(
       200,
@@ -559,8 +605,8 @@ $manage
         me,
         s,
         c['deleted'],
-        '<p class="ok" role="status">${PanelApi._h(c['deleted'])}</p>'
-        '<p><a href="/panel">${PanelApi._h(t.myPatients)}</a></p>',
+        '<p class="notice" role="status">${PanelApi._h(c.f('deletedName', {'name': rec.name}))}</p>'
+        '<p><a class="button" href="/panel/patients">${PanelApi._h(PanelApi._m(r)['navPatients'])}</a></p>',
       ),
     );
   }

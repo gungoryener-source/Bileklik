@@ -85,6 +85,15 @@ class ClinicText {
     'newPatientIntro':
         'Kimlik bilgileri yalnızca sizin kaydınızda durur ve yalnızca size görünür. Bileklik verisi takma kimlikle gelir; kaydı sonra bilekliğe bağlarsınız.',
     'patientName': 'Ad soyad',
+    'givenName': 'Ad',
+    'familyName': 'Soyad',
+    'nameOnInvite':
+        'Ad soyadı siz girersiniz ve yalnızca size görünür; telefona gönderilmez. Telefon bağlanınca hasta listede bu adla görünür.',
+    'nameForLink':
+        '{id} bağlantısına ad verin. Kayıt açılınca listede bu ad görünür.',
+    'addName': 'Ad soyad ekle',
+    'deletedName':
+        '{name} silindi. Bu hastanın size verdiği erişim bitti; bilekliği artık listenizde görünmez.',
     'birthDate': 'Doğum tarihi',
     'sex': 'Cinsiyet',
     'sexFemale': 'Kadın',
@@ -132,7 +141,7 @@ class ClinicText {
         'Bağ kaldırılınca rıza sürer; yalnızca bu kayıtla eşleşme kalkar.',
     'deleteRecord': 'Kaydı sil',
     'deleteNote':
-        'Kayıt ve içindeki kimlik bilgileri silinir. Bileklik verisi ve rıza etkilenmez.',
+        'Kayıt, kimlik bilgileri, bakım notları ve bekleyen davet kodu silinir. Bağlı bileklik varsa size verilen erişim biter ve hasta listenizden çıkar. Hastanın telefonundaki veri silinmez.',
     'deleteConfirm': 'Onaylamak için "SİL" yazın',
     'deleteWord': 'SİL',
     'deleted': 'Kayıt silindi.',
@@ -398,6 +407,15 @@ class ClinicText {
     'newPatientIntro':
         'Identifying details stay in your own record and only you can see them. Wristband data arrives under a pseudonym; you link the record to the wristband afterwards.',
     'patientName': 'Full name',
+    'givenName': 'First name',
+    'familyName': 'Last name',
+    'nameOnInvite':
+        'You enter the name and only you can see it; it is not sent to the phone. Once the phone links, the patient appears in your list under this name.',
+    'nameForLink':
+        'Give connection {id} a name. Once the record is created, the list shows this name.',
+    'addName': 'Add name',
+    'deletedName':
+        '{name} was deleted. This patient\'s access for you has ended; the wristband no longer appears in your list.',
     'birthDate': 'Date of birth',
     'sex': 'Sex',
     'sexFemale': 'Female',
@@ -445,7 +463,7 @@ class ClinicText {
         'Removing the link keeps the consent; only the match with this record is removed.',
     'deleteRecord': 'Delete record',
     'deleteNote':
-        'The record and its identifying details are deleted. Wristband data and consent are not affected.',
+        'The record, identifying details, care notes and any pending invite code are deleted. If a wristband is linked, your access ends and the patient leaves your list. Data on the patient\'s phone is not deleted.',
     'deleteConfirm': 'Type "DELETE" to confirm',
     'deleteWord': 'DELETE',
     'deleted': 'Record deleted.',
@@ -706,6 +724,15 @@ class ClinicText {
     'newPatientIntro':
         'تبقى بيانات الهوية في سجلك أنت ولا يراها غيرك. تصل بيانات السوار باسم مستعار؛ وتربط السجل بالسوار لاحقًا.',
     'patientName': 'الاسم الكامل',
+    'givenName': 'الاسم',
+    'familyName': 'اسم العائلة',
+    'nameOnInvite':
+        'تُدخل الاسم بنفسك ولا يراه غيرك؛ لا يُرسل إلى الهاتف. عند ربط الهاتف يظهر المريض في قائمتك بهذا الاسم.',
+    'nameForLink':
+        'أعطِ الاتصال {id} اسمًا. بعد إنشاء السجل يظهر هذا الاسم في القائمة.',
+    'addName': 'إضافة الاسم',
+    'deletedName':
+        'تم حذف {name}. انتهى وصولك إلى هذا المريض؛ لم يعد السوار يظهر في قائمتك.',
     'birthDate': 'تاريخ الميلاد',
     'sex': 'الجنس',
     'sexFemale': 'أنثى',
@@ -752,7 +779,7 @@ class ClinicText {
         'تبقى الموافقة عند إزالة الربط؛ تُزال المطابقة مع هذا السجل فقط.',
     'deleteRecord': 'حذف السجل',
     'deleteNote':
-        'يُحذف السجل وبيانات الهوية فيه. لا تتأثر بيانات السوار والموافقة.',
+        'يُحذف السجل وبيانات الهوية وملاحظات الرعاية ورمز الدعوة المعلّق. إذا كان السوار مرتبطًا ينتهي وصولك ويخرج المريض من قائمتك. لا تُحذف البيانات على هاتف المريض.',
     'deleteConfirm': 'اكتب "حذف" للتأكيد',
     'deleteWord': 'حذف',
     'deleted': 'تم حذف السجل.',
@@ -1011,6 +1038,15 @@ class ClinicText {
     'newPatientIntro':
         'Identifizierende Angaben bleiben in Ihrer eigenen Akte und nur Sie sehen sie. Armbanddaten kommen unter einem Pseudonym; die Akte verknüpfen Sie danach mit dem Armband.',
     'patientName': 'Vor- und Nachname',
+    'givenName': 'Vorname',
+    'familyName': 'Nachname',
+    'nameOnInvite':
+        'Den Namen geben Sie ein, nur Sie sehen ihn; er wird nicht an das Telefon gesendet. Sobald das Telefon verbunden ist, erscheint der Patient unter diesem Namen in Ihrer Liste.',
+    'nameForLink':
+        'Geben Sie der Verbindung {id} einen Namen. Nach dem Anlegen der Akte zeigt die Liste diesen Namen.',
+    'addName': 'Namen hinzufügen',
+    'deletedName':
+        '{name} wurde gelöscht. Ihr Zugriff auf diesen Patienten ist beendet; das Armband erscheint nicht mehr in Ihrer Liste.',
     'birthDate': 'Geburtsdatum',
     'sex': 'Geschlecht',
     'sexFemale': 'Weiblich',
@@ -1058,7 +1094,7 @@ class ClinicText {
         'Die Einwilligung bleibt bestehen; nur die Zuordnung zu dieser Akte wird aufgehoben.',
     'deleteRecord': 'Akte löschen',
     'deleteNote':
-        'Die Akte und ihre identifizierenden Angaben werden gelöscht. Armbanddaten und Einwilligung bleiben unberührt.',
+        'Akte, identifizierende Angaben, Pflegenotizen und ein offener Einladungscode werden gelöscht. Ist ein Armband verknüpft, endet Ihr Zugriff und der Patient verschwindet aus Ihrer Liste. Daten auf dem Telefon des Patienten werden nicht gelöscht.',
     'deleteConfirm': 'Zur Bestätigung „LÖSCHEN“ eingeben',
     'deleteWord': 'LÖSCHEN',
     'deleted': 'Akte gelöscht.',

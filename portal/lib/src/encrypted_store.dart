@@ -184,6 +184,8 @@ class EncryptedPortalStore implements PortalStore {
             id: e['id']! as String,
             ownerId: e['ownerId']! as String,
             name: e['name']! as String,
+            givenName: e['given'] as String?,
+            familyName: e['family'] as String?,
             created: _parse(e['created']),
             birthDate: e['birthDate'] == null ? null : _parse(e['birthDate']),
             sex: switch (e['sex']) {
@@ -337,6 +339,8 @@ class EncryptedPortalStore implements PortalStore {
       'id': r.id,
       'ownerId': r.ownerId,
       'name': r.name,
+      'given': r.givenName,
+      'family': r.familyName,
       'created': _time(r.created),
       'birthDate': r.birthDate == null ? null : _time(r.birthDate!),
       'sex': r.sex?.name,

@@ -190,7 +190,7 @@ class MonitorText {
     'act.dataN': 'Son 24 saatte {n} ölçüm',
     'filter': 'Süzgeç',
     'inviteIntro':
-        'Kod 24 saat geçerli ve tek kullanımlık; hasta uygulamada girer ve paylaşacağı verileri seçer. Bir hasta kaydına bağlamak için kodu hastanın kayıt sayfasından üretin.',
+        'Kod 24 saat geçerli ve tek kullanımlık; hasta uygulamada girer ve paylaşacağı verileri seçer. Ad soyad yazarsanız hasta kaydı da açılır.',
     // Hasta listesi
     'patientsIntro':
         'Durum, son değerler, uyum ve son veri zamanıyla bütün hastalarınız.',
@@ -472,7 +472,7 @@ class MonitorText {
     'act.dataN': '{n} readings in the last 24 hours',
     'filter': 'Filter',
     'inviteIntro':
-        'The code is valid for 24 hours and single use; the patient enters it in the app and chooses what to share. To link it to a patient record, create the code from the patient\'s record page.',
+        'The code is valid for 24 hours and single use; the patient enters it in the app and chooses what to share. If you enter a name, a patient record is created too.',
     'patientsIntro':
         'All your patients with status, latest values, adherence and time of last data.',
     'filterAll': 'All',
@@ -751,7 +751,7 @@ class MonitorText {
     'act.dataN': '{n} قراءة في آخر 24 ساعة',
     'filter': 'تصفية',
     'inviteIntro':
-        'الرمز صالح 24 ساعة ولمرة واحدة؛ يدخله المريض في التطبيق ويختار ما يشاركه. لربطه بسجل مريض أنشئ الرمز من صفحة سجل المريض.',
+        'الرمز صالح 24 ساعة ولمرة واحدة؛ يدخله المريض في التطبيق ويختار ما يشاركه. إذا أدخلت الاسم يُنشأ سجل المريض أيضًا.',
     'patientsIntro': 'كل مرضاك مع الحالة وآخر القيم والالتزام ووقت آخر بيانات.',
     'filterAll': 'الكل',
     'filterNeed': 'حرج + يحتاج انتباهًا',
@@ -1031,7 +1031,7 @@ class MonitorText {
     'act.dataN': '{n} Messungen in den letzten 24 Stunden',
     'filter': 'Filter',
     'inviteIntro':
-        'Der Code gilt 24 Stunden und nur einmal; der Patient gibt ihn in der App ein und wählt, was er teilt. Um ihn mit einer Patientenakte zu verknüpfen, erzeugen Sie den Code auf der Aktenseite.',
+        'Der Code gilt 24 Stunden und nur einmal; der Patient gibt ihn in der App ein und wählt, was er teilt. Wenn Sie einen Namen eingeben, wird auch eine Patientenakte angelegt.',
     'patientsIntro':
         'Alle Ihre Patienten mit Status, letzten Werten, Tragetreue und Zeit der letzten Daten.',
     'filterAll': 'Alle',

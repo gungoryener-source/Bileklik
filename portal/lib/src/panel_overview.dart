@@ -84,7 +84,7 @@ ${kpi(m['kpiTasks'], '${tasks.length}', overdueTasks > 0 ? m.f('kpiTasksFoot', {
 <p class="sub">${_h(m.f('overviewSub', {'date': _longDate(t, m, now), 'time': '${PanelApi._two(now.toLocal().hour)}:${PanelApi._two(now.toLocal().minute)}'}))}</p>
 </div>
 <div class="actions">
-${_inviteModal(t, c, m, s)}
+${_inviteModal(t, c, m, s, named: Invite.singleUseFor(me.role))}
 <a class="button" href="/panel/records/new">${_PanelUi.icon('plus')} ${_h(c['newPatient'])}</a>
 </div>
 </div>''';
@@ -588,7 +588,16 @@ ${_PanelUi.pager(m, page, pages, events.length, per, (p) => _h(href(p: p)))}
   }
 
   /// Davet kodu oluşturma penceresi (betiksiz: `details`).
-  String _inviteModal(PanelText t, ClinicText c, MonitorText m, _Session s) =>
+  ///
+  /// Hekim kodu tek hastaya verilir; ad soyad girilince kod o hastanın
+  /// kaydına bağlanır. Araştırma kodu ortak olduğu için ad sorulmaz.
+  String _inviteModal(
+    PanelText t,
+    ClinicText c,
+    MonitorText m,
+    _Session s, {
+    bool named = true,
+  }) =>
       '''
 <details class="modal">
 <summary class="button secondary" role="button">${_PanelUi.icon('key', size: 16)} ${_h(t.createInvite)}</summary>
@@ -597,6 +606,7 @@ ${_PanelUi.pager(m, page, pages, events.length, per, (p) => _h(href(p: p)))}
 <p class="muted small">${_h(m['inviteIntro'])}</p>
 <form method="post" action="/panel/invites">
 <input type="hidden" name="csrf" value="${_h(s.csrf)}">
+${named ? '<div class="grid2"><label>${_h(c['givenName'])}<input name="given" required maxlength="40" autocomplete="off"></label><label>${_h(c['familyName'])}<input name="family" maxlength="40" autocomplete="off"></label></div><p class="faint small" style="margin:-4px 0 4px">${_h(c['nameOnInvite'])}</p>' : ''}
 <label>${_h(t.purpose)}<textarea name="purpose" required maxlength="500" rows="3"></textarea></label>
 <fieldset><legend>${_h(t.requestedData)}</legend>${PanelApi._scopeBoxes(t, ShareScope.values, checked: const {})}</fieldset>
 <label>${_h(t.durationDays)}<input type="number" name="days" value="90" min="1" max="730" required></label>

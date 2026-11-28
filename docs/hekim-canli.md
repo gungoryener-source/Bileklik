@@ -30,7 +30,11 @@ sürümü `https://<adres>/uygulama/`.
    hesabı vardır: `demo@bileklik.app` / `demo-sifre-2026`. Kendiniz
    kaydolursanız hesap "doğrulanmadı" görünür ve telefonda uyarı çıkar;
    doğrulamak için sunucuda `dart run bin/server.dart --verify-clinician=<e-posta>`.
-2. Soldan **Yeni hasta**, ad yazıp kaydedin.
+2. Kısa yol: **Davet oluştur** penceresinde hastanın adını ve soyadını,
+   amacı ve istenen verileri yazıp **Davet kodu oluştur**'a basın. Ad
+   soyad yazılınca kayıt açılır ve kod o kayda bağlanır; doğrudan 4. adıma
+   geçin. Ad soyad yalnızca hekime görünür, telefona gönderilmez.
+   Uzun yol: soldan **Yeni hasta**, ad ve soyad yazıp kaydedin.
 3. Kayıt sayfasında **Bilekliğe bağla** bölümünde istenen verileri ve
    süreyi seçip **Davet kodu oluştur**'a basın. Kod büyük harflerle ve QR
    karesi olarak görünür, altında ne zamana kadar geçerli olduğu yazar.
@@ -42,7 +46,13 @@ sürümü `https://<adres>/uygulama/`.
    Telefon bağlanınca "Telefon bağlandı" yazar, durum **Bağlı** olur;
    **Verileri gör** ve **Rapor oluştur** açılır. Veri, telefon ölçüm
    yükledikçe gelir.
-7. Geri alma: telefonda bağlantıya dokunup **Bağlantıyı kaldır**. Portalda
+7. Ad soyad sonradan **Kaydı düzenle** ile düzeltilir. Adsız kodla bağlanmış
+   eski bir hasta listede takma kimlikle (ör. `b070c0b3`) görünür; hasta
+   sayfasındaki **Ad soyad ekle** ile ona kayıt açılır.
+8. **Kaydı sil** ("SİL" yazarak onaylanır) kaydı, notları ve bekleyen kodu
+   siler; bağlı bileklik varsa bu hekime verilen rıza biter ve hasta
+   listeden çıkar. Telefondaki veri silinmez.
+9. Geri alma: telefonda bağlantıya dokunup **Bağlantıyı kaldır**. Portalda
    kayıt "Rıza bitti" olur.
 
 ## Kod telefonda çalışmıyorsa

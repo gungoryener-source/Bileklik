@@ -121,6 +121,8 @@ class PatientRecord {
     required this.ownerId,
     required this.name,
     required this.created,
+    this.givenName,
+    this.familyName,
     this.birthDate,
     this.sex,
     this.fileNo,
@@ -134,7 +136,15 @@ class PatientRecord {
 
   /// Kaydı açan hekim.
   final String ownerId;
+
+  /// Görünen tam ad: [givenName] ve [familyName] birleşimi. Eski
+  /// kayıtlarda yalnızca bu alan vardır.
   final String name;
+
+  /// Hekimin girdiği ad ve soyad. Bu bilgi hekime aittir; telefondaki
+  /// kullanıcı adıyla eşleştirilmez, telefona gönderilmez.
+  final String? givenName;
+  final String? familyName;
   final DateTime created;
   final DateTime? birthDate;
   final Sex? sex;
@@ -161,8 +171,17 @@ class PatientRecord {
     return age;
   }
 
+  /// Ad ve soyaddan görünen ad.
+  static String fullName(String given, String? family) =>
+      family == null || family.isEmpty ? given : '$given $family';
+
+  /// Düzenleme formu için ad; eski kayıtta tam ad.
+  String get givenOrName => givenName ?? name;
+
   PatientRecord copyWith({
     String? name,
+    String? givenName,
+    String? familyName,
     DateTime? birthDate,
     Sex? sex,
     String? fileNo,
@@ -179,6 +198,8 @@ class PatientRecord {
     ownerId: ownerId,
     created: created,
     name: name ?? this.name,
+    givenName: givenName ?? this.givenName,
+    familyName: familyName ?? this.familyName,
     birthDate: clearBirthDate ? null : birthDate ?? this.birthDate,
     sex: clearSex ? null : sex ?? this.sex,
     fileNo: fileNo ?? this.fileNo,

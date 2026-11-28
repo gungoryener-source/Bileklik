@@ -177,7 +177,7 @@ extension _PanelMonitor on PanelApi {
 <div class="titles"><div class="eyebrow">${_h(m['navPatients'])}${demoData ? ' <span class="demo-tag" title="${_h(m['demoTitle'])}">${_h(m['demoTag'])}</span>' : ''}</div>
 <h1>${_h(t.myPatients)} <span class="faint" style="font-weight:600">${board.patients.length}</span></h1>
 <p class="sub">${_h(m['patientsIntro'])}</p></div>
-<div class="actions">${_inviteModal(t, c, m, s)}<a class="button" href="/panel/records/new">${_PanelUi.icon('plus')} ${_h(c['newPatient'])}</a></div>
+<div class="actions">${_inviteModal(t, c, m, s, named: Invite.singleUseFor(me.role))}<a class="button" href="/panel/records/new">${_PanelUi.icon('plus')} ${_h(c['newPatient'])}</a></div>
 </div>
 <section class="panel">
 <div class="toolbar">
@@ -326,6 +326,7 @@ ${_PanelUi.pager(m, page, pages, list.length, per, (p) => _h(href(p: p)))}
     final actions = live
         ? '<div class="actions noprint">'
               '${p.lastData == null ? '' : '<span class="faint small">${_h(m['lastData'])} ${_PanelUi.ago(m, t, p.lastData!, now)}</span>'}'
+              '${rec == null ? '<a class="button secondary" href="/panel/records/new?patient=$enc">${_PanelUi.icon('plus', size: 16)} ${_h(c['addName'])}</a>' : ''}'
               '${tab == 'report' ? '' : '<a class="button" href="/panel/patients/$enc/report">${_PanelUi.icon('report', size: 16)} ${_h(c['createReport'])}</a>'}</div>'
         : rec != null && pid == null
         ? '<div class="actions noprint"><span class="faint small">${_h(m['notLinkedYet'])}</span></div>'
