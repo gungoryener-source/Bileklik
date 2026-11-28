@@ -615,6 +615,19 @@ class AppLocalizationsEn extends AppLocalizations {
       'Too many wrong codes. Wait a minute and try again.';
 
   @override
+  String get connDemoServer =>
+      'This app version isn\'t connected to the portal (demo). Codes from the doctor portal don\'t work here; only the sample code DRK482 does.';
+
+  @override
+  String get connDemoCode =>
+      'Demo version: this code isn\'t recognised. A doctor portal code needs the app version connected to the portal.';
+
+  @override
+  String connServer(String server) {
+    return 'Server: $server';
+  }
+
+  @override
   String get connConfirm => 'Agree and connect';
 
   @override
@@ -4040,11 +4053,11 @@ class AppLocalizationsEn extends AppLocalizations {
       'Couldn\'t get your location; will retry shortly.';
 
   @override
-  String get privacyLocationTitle => 'Location and maps';
+  String get privacyLocationTitle => 'Location';
 
   @override
   String get privacyLocationBody =>
-      'Location sharing is off by default. If you turn it on, your phone\'s location is sent only to the group members you choose, only while the app is open and every few minutes; apart from the last location and its time, no location history is kept. While sharing is on, an indicator is shown on every screen of the app, and you can stop sharing at any time under Profile > Health community > Location sharing. Maps are shown with Google Maps: when a map opens, a request for the map tiles of the area shown goes to Google; your health data is not sent to Google. How Google processes this data is described in the Google Privacy Policy.';
+      'Location sharing is off by default. If you turn it on, your phone\'s location is sent only to the group members you choose, only while the app is open and every few minutes; apart from the last location and its time, no location history is kept. While sharing is on, an indicator is shown on every screen of the app, and you can stop sharing at any time under Profile > Health community > Location sharing.';
 
   @override
   String get asstName => 'Vita';

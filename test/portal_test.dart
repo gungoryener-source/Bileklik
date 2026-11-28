@@ -279,6 +279,7 @@ void main() {
           MaterialPageRoute<void>(builder: (_) => const ConnectionsScreen()),
         );
     await tester.pumpAndSettle();
+    expect(find.text('Sunucu: portal.test'), findsOneWidget);
     await tester.tap(find.byIcon(Icons.pin_outlined));
     await tester.pumpAndSettle();
     await tester.enterText(find.byType(TextField), 'ABC1234');

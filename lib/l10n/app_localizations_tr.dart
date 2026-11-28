@@ -613,6 +613,19 @@ class AppLocalizationsTr extends AppLocalizations {
       'Çok fazla hatalı kod denendi. Bir dakika bekleyip yeniden deneyin.';
 
   @override
+  String get connDemoServer =>
+      'Bu uygulama sürümü portala bağlı değil (demo). Hekim portalının verdiği kodlar burada çalışmaz; yalnızca örnek kod DRK482 çalışır.';
+
+  @override
+  String get connDemoCode =>
+      'Demo sürümü: bu kod tanınmıyor. Hekim portalının kodu için portala bağlı uygulama sürümü gerekir.';
+
+  @override
+  String connServer(String server) {
+    return 'Sunucu: $server';
+  }
+
+  @override
   String get connConfirm => 'Onayla ve bağlan';
 
   @override
@@ -3975,11 +3988,11 @@ class AppLocalizationsTr extends AppLocalizations {
       'Konum alınamadı; biraz sonra yeniden denenecek.';
 
   @override
-  String get privacyLocationTitle => 'Konum ve harita';
+  String get privacyLocationTitle => 'Konum';
 
   @override
   String get privacyLocationBody =>
-      'Konum paylaşımı varsayılan olarak kapalıdır. Açarsanız telefonunuzun konumu yalnızca sizin seçtiğiniz grup üyelerine, yalnızca uygulama açıkken ve birkaç dakikada bir gönderilir; son konum ve zamanı dışında konum geçmişi tutulmaz. Paylaşım açıkken uygulamanın her ekranında bir gösterge görünür ve paylaşımı Profil > Sağlık topluluğu > Konum paylaşımı bölümünden istediğiniz an durdurabilirsiniz. Haritalar Google Haritalar ile gösterilir: harita açıldığında Google\'a gösterilen bölgenin harita parçaları için istek gider; sağlık verileriniz Google\'a gönderilmez. Google\'ın bu verileri nasıl işlediği Google Gizlilik Politikası\'nda anlatılır.';
+      'Konum paylaşımı varsayılan olarak kapalıdır. Açarsanız telefonunuzun konumu yalnızca sizin seçtiğiniz grup üyelerine, yalnızca uygulama açıkken ve birkaç dakikada bir gönderilir; son konum ve zamanı dışında konum geçmişi tutulmaz. Paylaşım açıkken uygulamanın her ekranında bir gösterge görünür ve paylaşımı Profil > Sağlık topluluğu > Konum paylaşımı bölümünden istediğiniz an durdurabilirsiniz.';
 
   @override
   String get asstName => 'Vita';

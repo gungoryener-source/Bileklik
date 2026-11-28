@@ -45,6 +45,25 @@ sürümü `https://<adres>/uygulama/`.
 7. Geri alma: telefonda bağlantıya dokunup **Bağlantıyı kaldır**. Portalda
    kayıt "Rıza bitti" olur.
 
+## Kod telefonda çalışmıyorsa
+
+- **Hekim ve araştırma kurumu** ekranının üstünde "Bu uygulama sürümü portala
+  bağlı değil (demo)" yazıyorsa APK `PORTAL_URL` olmadan derlenmiştir; demo
+  yalnızca `DRK482` kodunu tanır. Actions > Android APK > Run workflow'da
+  dalı seçip "Portal adresi" kutusuna test portalının adresini
+  (`https://bileklik-test.onrender.com/`) yazın; ya da bir kez `PORTAL_URL`
+  depo değişkenini ekleyin, sonraki bütün APK'lar portala bağlı çıkar. Doğru sürümde ekranda "Sunucu:
+  <adres>" yazar ve bu adres portalı açtığınız adresle aynı olmalıdır.
+- Claude'daki portal demo sayfası (artifact) tarayıcının içinde çalışır;
+  orada üretilen kodu telefon göremez. Kodu Render'daki test portalında
+  üretin.
+- "Sunucuya ulaşılamadı": ücretsiz sunucu uykudaysa uyanması 30-50 sn
+  sürer; uygulama 60 sn bekler. Önce portal sayfasını açıp sunucuyu
+  uyandırın. Sunucu uyuyup uyanınca bellekteki kodlar silinir; yeni kod
+  üretin.
+- "Kod geçersiz, kullanılmış ya da süresi dolmuş": kod 24 saati geçti ya da
+  başka telefonda kullanıldı. Yeni kod üretin.
+
 Ek denemeler: aynı kodu ikinci bir telefona yazın (reddedilir); kod
 beklerken **Davet kodu oluştur** ile yenisini üretin (eskisi geçersiz olur).
 

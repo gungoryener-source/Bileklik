@@ -38,6 +38,10 @@ class ConnectionsScreen extends StatelessWidget {
         );
     }
 
+    // Demo sürümü yalnızca örnek kodları tanır; portal kodu orada çalışmaz.
+    final server = service.serverName;
+    final invalidText = server == null ? l.connDemoCode : l.connCodeInvalid;
+
     Future<void> enterCode() async {
       final offer = await showCamDialog<ConnectionOffer>(
         context: context,
@@ -50,7 +54,7 @@ class ConnectionsScreen extends StatelessWidget {
           submit: (code) async {
             try {
               final o = await service.lookup(code);
-              return (o, o == null ? l.connCodeInvalid : null);
+              return (o, o == null ? invalidText : null);
             } on ConnectionThrottled {
               return (null, l.connTooManyTries);
             } on ConnectionUnavailable {
@@ -84,7 +88,7 @@ class ConnectionsScreen extends StatelessWidget {
       String? problem;
       try {
         offer = await service.lookup(code);
-        if (offer == null) problem = l.connCodeInvalid;
+        if (offer == null) problem = invalidText;
       } on ConnectionThrottled {
         problem = l.connTooManyTries;
       } on ConnectionUnavailable {
@@ -111,6 +115,12 @@ class ConnectionsScreen extends StatelessWidget {
                 padding: const EdgeInsets.fromLTRB(16, 8, 16, 16),
                 children: [
                   Text(l.connIntro, style: TextStyle(color: colors.muted)),
+                  const SizedBox(height: 8),
+                  Text(
+                    server == null ? l.connDemoServer : l.connServer(server),
+                    style: Theme.of(context).textTheme.bodySmall
+                        ?.copyWith(color: colors.muted),
+                  ),
                   MenuHeader(l.connActive),
                   if (list.isEmpty)
                     _Empty(text: l.connEmpty)

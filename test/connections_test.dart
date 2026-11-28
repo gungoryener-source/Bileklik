@@ -134,13 +134,14 @@ void main() {
     final server = FakeConnectionServer(latency: Duration.zero);
     await _openConnections(tester, server);
     expect(find.text('Henüz bir bağlantınız yok.'), findsOneWidget);
+    expect(find.textContaining('portala bağlı değil (demo)'), findsOneWidget);
 
     await _tap(tester, find.text('Davet kodu gir').last);
     await tester.pumpAndSettle();
     await _enterCode(tester, 'abc123');
     expect(
       find.text(
-        'Bu kod geçersiz, kullanılmış ya da süresi dolmuş. Hekiminizden yeni kod isteyin.',
+        'Demo sürümü: bu kod tanınmıyor. Hekim portalının kodu için portala bağlı uygulama sürümü gerekir.',
       ),
       findsOneWidget,
     );

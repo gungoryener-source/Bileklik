@@ -11,8 +11,8 @@ import '../widgets/cam_map.dart';
 import 'live_exercise_screen.dart';
 import 'workout_records_screen.dart';
 
-/// Egzersiz sekmesi: toplam süre ve sayı, spor sekmeleri, harita zemininde
-/// GPS / iç mekan seçimi, hedef, büyük başlat düğmesi ve spor türü.
+/// Egzersiz sekmesi: toplam süre ve sayı, spor sekmeleri, GPS / iç mekan
+/// seçimi (harita açıksa harita zemininde), hedef, büyük başlat düğmesi ve spor türü.
 class ExerciseScreen extends StatefulWidget {
   const ExerciseScreen({super.key});
 
@@ -375,8 +375,9 @@ class _Tab extends StatelessWidget {
   );
 }
 
-/// Harita zemini; üstünde GPS göstergesi, altta GPS / iç mekan seçici,
-/// hedef, başlat ve spor türü düğmeleri.
+/// Harita zemini (harita kapalıyken seçilen spor türünün simgesi); üstünde
+/// GPS göstergesi, altta GPS / iç mekan seçici, hedef, başlat ve spor türü
+/// düğmeleri.
 class _MapPanel extends StatelessWidget {
   const _MapPanel({
     required this.gps,
@@ -405,32 +406,44 @@ class _MapPanel extends StatelessWidget {
       borderRadius: const BorderRadius.vertical(top: Radius.circular(28)),
       child: Stack(
         children: [
-          const Positioned.fill(
-            child: CamMap(
-              center: CamMap.fallbackCenter,
-              zoom: 11.5,
-              interactive: false,
+          if (CamMap.enabled) ...[
+            const Positioned.fill(
+              child: CamMap(center: CamMap.fallbackCenter, zoom: 11.5),
             ),
-          ),
-          // Haritanın altı kontrollerin okunması için koyulaşır.
-          Positioned.fill(
-            child: IgnorePointer(
-              child: DecoratedBox(
-                decoration: BoxDecoration(
-                  gradient: LinearGradient(
-                    begin: Alignment.topCenter,
-                    end: Alignment.bottomCenter,
-                    stops: const [0, 0.45, 1],
-                    colors: [
-                      c.background.withValues(alpha: 0),
-                      c.background.withValues(alpha: 0.15),
-                      c.background.withValues(alpha: 0.85),
-                    ],
+            // Haritanın altı kontrollerin okunması için koyulaşır.
+            Positioned.fill(
+              child: IgnorePointer(
+                child: DecoratedBox(
+                  decoration: BoxDecoration(
+                    gradient: LinearGradient(
+                      begin: Alignment.topCenter,
+                      end: Alignment.bottomCenter,
+                      stops: const [0, 0.45, 1],
+                      colors: [
+                        c.background.withValues(alpha: 0),
+                        c.background.withValues(alpha: 0.15),
+                        c.background.withValues(alpha: 0.85),
+                      ],
+                    ),
                   ),
                 ),
               ),
             ),
-          ),
+          ] else
+            // Harita kapalıyken boşluk kalmasın: seçilen spor türü
+            // ortada, kontrollerin üstünde.
+            Positioned(
+              top: 56,
+              left: 0,
+              right: 0,
+              bottom: GlassNavBar.clearance(context) + 190,
+              child: Center(
+                child: FittedBox(
+                  fit: BoxFit.scaleDown,
+                  child: _SportHalo(sport: sport),
+                ),
+              ),
+            ),
           PositionedDirectional(
             top: 12,
             end: 12,
@@ -486,6 +499,40 @@ class _MapPanel extends StatelessWidget {
       ),
     );
   }
+}
+
+/// Harita yerine: seçilen spor türünün simgesi, yumuşak bir ışık halkasında.
+/// Süs amaçlıdır; tür adı sekmelerde ve sağdaki düğmede zaten okunur.
+class _SportHalo extends StatelessWidget {
+  const _SportHalo({required this.sport});
+  final SportType sport;
+
+  @override
+  Widget build(BuildContext context) => ExcludeSemantics(
+    child: Container(
+      width: 168,
+      height: 168,
+      alignment: Alignment.center,
+      decoration: BoxDecoration(
+        shape: BoxShape.circle,
+        gradient: RadialGradient(
+          colors: [
+            DataColors.steps.withValues(alpha: 0.26),
+            DataColors.steps.withValues(alpha: 0),
+          ],
+        ),
+      ),
+      child: GlassCard(
+        padding: EdgeInsets.zero,
+        radius: 48,
+        child: SizedBox(
+          width: 96,
+          height: 96,
+          child: Icon(sport.icon, size: 48, color: DataColors.steps),
+        ),
+      ),
+    ),
+  );
 }
 
 /// GPS göstergesi. Bileklikte GPS yok, telefon konumu egzersize henüz

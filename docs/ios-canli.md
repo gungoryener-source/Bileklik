@@ -157,7 +157,11 @@ gönderir. Sonra **TestFlight** sekmesinde:
 Sürüm numarası `0.1.<çalışma no>`; her çalışmada artar, TestFlight eski
 derlemenin üstüne günceller.
 
-### Google Haritalar (isteğe bağlı)
+### Google Haritalar (şimdilik kapalı)
+
+Harita uygulamada şimdilik kapalı ve Google Haritalar paketi kaldırıldı;
+`IOS_MAPS_API_KEY` gerekmez. Yeniden açma adımları `docs/harita.md`.
+Aşağıdakiler harita geri geldiğinde geçerlidir.
 
 Android anahtarı Android uygulamasına kısıtlıysa iOS'ta çalışmaz. Google
 Cloud Console'da **Maps SDK for iOS**'u açıp yeni bir anahtar oluşturun,
@@ -174,7 +178,7 @@ Yerelde (Mac'te) derlerken anahtarı `ios/Flutter/Secrets.xcconfig` dosyasına
   projesinde aynı).
 - Info.plist izin metinleri dört dilde (`ios/Runner/*.lproj/InfoPlist.strings`):
   Bluetooth, kamera (QR), Apple Sağlık okuma/yazma, konum (konum paylaşımı
-  için; Google Haritalar SDK'sı da bu metni gerektirir) ve Fotoğraflar'a
+  için) ve Fotoğraflar'a
   kaydetme (paylaşım menüsündeki "Görüntüyü Kaydet" metin olmadan
   uygulamayı kapatır).
 - Konum yalnızca uygulama açıkken ve kullanıcı konum paylaşımını açınca
