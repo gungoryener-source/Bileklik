@@ -49,9 +49,10 @@ sürümü `https://<adres>/uygulama/`.
 
 - **Hekim ve araştırma kurumu** ekranının üstünde "Bu uygulama sürümü portala
   bağlı değil (demo)" yazıyorsa APK `PORTAL_URL` olmadan derlenmiştir; demo
-  yalnızca `DRK482` kodunu tanır. `PORTAL_URL` depo değişkenini ekleyip
-  Actions > Android APK > Run workflow ile bu dalı (ya da birleşmişse
-  `main`'i) seçerek yeni APK üretin. Doğru sürümde ekranda "Sunucu:
+  yalnızca `DRK482` kodunu tanır. Actions > Android APK > Run workflow'da
+  dalı seçip "Portal adresi" kutusuna test portalının adresini
+  (`https://bileklik-test.onrender.com/`) yazın; ya da bir kez `PORTAL_URL`
+  depo değişkenini ekleyin, sonraki bütün APK'lar portala bağlı çıkar. Doğru sürümde ekranda "Sunucu:
   <adres>" yazar ve bu adres portalı açtığınız adresle aynı olmalıdır.
 - Claude'daki portal demo sayfası (artifact) tarayıcının içinde çalışır;
   orada üretilen kodu telefon göremez. Kodu Render'daki test portalında

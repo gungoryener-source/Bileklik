@@ -12,6 +12,11 @@ name: Android APK
 # sürümleri birbirinin üstüne güncellenebilir, ama Play'e yüklenemez.
 on:
   workflow_dispatch:
+    inputs:
+      portal_url:
+        description: 'Portal adresi (boşsa PORTAL_URL depo değişkeni; o da yoksa demo)'
+        required: false
+        default: ''
   push:
     branches: [main, claude/project-thread-36j5mc]
     paths:
@@ -68,12 +73,13 @@ jobs:
 
       # Google Haritalar anahtarı (MAPS_API_KEY gizli değeri) varsa harita
       # açılır; yoksa uygulama kodla çizilmiş zemini gösterir.
-      # Portal adresi (PORTAL_URL depo değişkeni) varsa uygulama gerçek
+      # Portal adresi (elle çalıştırmada portal_url girdisi, yoksa PORTAL_URL
+      # depo değişkeni) varsa uygulama gerçek
       # sunucuya bağlanır: aile grupları ve davet kodları iki telefon
       # arasında çalışır. Yoksa topluluk ve bağlantılar sahte sunucuyla.
       - name: Portal adresi (varsa)
         env:
-          PORTAL_URL: ${{ vars.PORTAL_URL }}
+          PORTAL_URL: ${{ inputs.portal_url || vars.PORTAL_URL }}
         run: |
           if [ -z "$PORTAL_URL" ]; then
             echo "PORTAL_DEFINE=" >> "$GITHUB_ENV"
