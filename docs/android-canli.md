@@ -79,6 +79,14 @@ Kayıttan doğrulanacak açık konular `docs/protokol-dogrulama.md` içindeki
 | `0xFFF0 servisi bulunamadı` | Farklı servis UUID'si | Kaydı paylaşın |
 | `>>` var `<<` yok | Bildirim açılmadı ya da komut biçimi farklı | Kaydı paylaşın |
 | Paket boyu 20 | MTU büyütülemedi; EKG/anlık veri kesilebilir | Kaydı paylaşın |
+| Kayıtta `senkron … (0x5X) başarısız: yanıt gelmedi` | Bileklik o geçmiş türünü desteklemiyor ya da yanıt biçimi farklı | Kaydı paylaşın; diğer türler yine eşitlenir |
+
+"Bileklikle iletişim kurulamadı" uyarısı eşitleme için yalnızca bağlıyken
+**hiçbir** geçmiş türü alınamadıysa ve son 15 sn içinde anlık veri de
+gelmediyse çıkar. Tek bir türün yanıtsız kalması yalnızca kayda yazılır.
+Geçmiş okuması parça parça geldikçe beklenir (zaman aşımı her pakette
+yeniden başlar); aynı anda istenen iki okuma (eşitleme sürerken egzersiz
+bitmesi gibi) hata vermek yerine sırayla yapılır.
 
 ## 4. Arka planda bağlantı
 

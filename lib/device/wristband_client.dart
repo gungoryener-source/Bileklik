@@ -220,28 +220,17 @@ class WristbandClient {
 
   /// 0x57: bileklikteki hatırlatıcıları okur. Kayıtlar geçmiş verisi gibi
   /// uç uca gelir ve `57 FF` ile biter.
-  Future<List<StoredReminder>> getReminders() async {
-    if (_history != null) {
-      throw DeviceCommandException(
-        ReminderCmd.get,
-        'başka bir senkron sürüyor',
-      );
-    }
+  Future<List<StoredReminder>> getReminders() => _exclusive(() async {
     final collector = _HistoryCollector(ReminderCmd.get, reminderRecordLength);
     _history = collector;
     try {
       await transport.send(getRemindersCommand().bytes);
-      final records = await collector.done.timeout(
-        timeout,
-        onTimeout: () {
-          throw DeviceCommandException(ReminderCmd.get, 'yanıt gelmedi');
-        },
-      );
+      final records = await collector.wait(timeout);
       return [for (final r in records) decodeStoredReminder(r)];
     } finally {
       _history = null;
     }
-  }
+  });
 
   /// Bilekliğin bir seferde aldığı en büyük paket; 0x01 yanıtı söyler
   /// (belgede varsayılan F4 = 244).
@@ -291,10 +280,7 @@ class WristbandClient {
     HistoryKind kind, {
     DateTime? since,
     int pageSize = 50,
-  }) async {
-    if (_history != null) {
-      throw DeviceCommandException(kind.command, 'başka bir senkron sürüyor');
-    }
+  }) => _exclusive(() async {
     final all = <List<int>>[];
     var mode = HistoryMode.read;
     try {
@@ -302,12 +288,7 @@ class WristbandClient {
         final collector = _HistoryCollector(kind.command, kind.recordLength);
         _history = collector;
         await transport.send(historyRequest(kind, mode, since: since).bytes);
-        final page = await collector.done.timeout(
-          timeout,
-          onTimeout: () {
-            throw DeviceCommandException(kind.command, 'yanıt gelmedi');
-          },
-        );
+        final page = await collector.wait(timeout);
         all.addAll(page);
         if (kind == HistoryKind.dailyTotals || page.length < pageSize) break;
         mode = HistoryMode.next;
@@ -316,6 +297,17 @@ class WristbandClient {
       _history = null;
     }
     return all;
+  });
+
+  /// Geçmiş ve hatırlatıcı okumaları aynı yanıt toplayıcıyı kullanır; aynı
+  /// anda ikisi istenirse (ör. senkron sürerken egzersiz biter) ikincisi
+  /// hata vermek yerine sırasını bekler.
+  Future<void> _historyQueue = Future.value();
+
+  Future<T> _exclusive<T>(Future<T> Function() run) {
+    final result = _historyQueue.then((_) => run());
+    _historyQueue = result.then<void>((_) {}, onError: (Object _) {});
+    return result;
   }
 
   Future<void> dispose() async {
@@ -335,7 +327,27 @@ class _HistoryCollector {
   final _records = <List<int>>[];
   final _done = Completer<List<List<int>>>();
 
-  Future<List<List<int>>> get done => _done.future;
+  /// Kayıtlar bitene kadar bekler. Süre her paket gelişinde yeniden
+  /// başlar: bileklik uzun bir geçmişi parça parça gönderirken toplam süre
+  /// [idle]'ı aşsa da veri aktıkça zaman aşımı olmaz.
+  Future<List<List<int>>> wait(Duration idle) {
+    _idle = idle;
+    _restartTimer();
+    return _done.future.whenComplete(() => _timer?.cancel());
+  }
+
+  Duration? _idle;
+  Timer? _timer;
+
+  void _restartTimer() {
+    final idle = _idle;
+    if (idle == null || _done.isCompleted) return;
+    _timer?.cancel();
+    _timer = Timer(idle, () {
+      if (_done.isCompleted) return;
+      _done.completeError(DeviceCommandException(command, 'yanıt gelmedi'));
+    });
+  }
 
   void add(List<int> raw) {
     if (_done.isCompleted) return;
@@ -345,6 +357,10 @@ class _HistoryCollector {
     }
     final chunk = splitRecords(command, recordLength, raw);
     _records.addAll(chunk.records);
-    if (chunk.ended) _done.complete(_records);
+    if (chunk.ended) {
+      _done.complete(_records);
+    } else {
+      _restartTimer();
+    }
   }
 }
