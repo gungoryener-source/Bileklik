@@ -632,6 +632,35 @@ class AppLocalizationsAr extends AppLocalizations {
   }
 
   @override
+  String get connUploadTitle => 'الإرسال إلى البوابة';
+
+  @override
+  String get connUploadNever =>
+      'لم يُرسل شيء بعد. إذا لم تكن على الهاتف قياسات للمشاركة فلا يوجد ما يُرسل؛ عند اتصال السوار ومزامنته تُرسل البيانات تلقائيًا.';
+
+  @override
+  String connUploadDone(String time, int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count قياسات',
+      one: 'قياس واحد',
+      zero: 'لا قياسات جديدة',
+    );
+    return 'آخر إرسال $time: $_temp0';
+  }
+
+  @override
+  String get connUploadFailed =>
+      'تعذر آخر إرسال. تحقق من اتصالك بالإنترنت وحاول مرة أخرى.';
+
+  @override
+  String get connUploadBusy => 'جارٍ الإرسال…';
+
+  @override
+  String get connUploadNow => 'أرسل الآن';
+
+  @override
   String get connConfirm => 'الموافقة والاتصال';
 
   @override

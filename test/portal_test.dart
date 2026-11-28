@@ -272,6 +272,46 @@ void main() {
     expect(b.store.observations(settings.patientId), hasLength(1));
   });
 
+  test('ölçümler parça parça gider; durum ve hata tutulur', () async {
+    final b = _Backend();
+    final settings = AppSettings.memory();
+    final client = _client(b, settings);
+    final service = PortalConnectionService(client);
+    final now = DateTime(2026, 10, 20, 12);
+    final store = MemoryHealthStore()
+      ..addMeasurements([
+        for (var i = 1; i <= 5; i++)
+          Measurement(
+            MetricType.heartRate,
+            now.subtract(Duration(minutes: i)),
+            60.0 + i,
+          ),
+      ]);
+    final uploader = PortalUploader(
+      client: client,
+      connections: service,
+      store: store,
+      chunkSize: 2,
+      clock: () => now,
+    );
+    addTearDown(uploader.dispose);
+    final code = await b.invite(['heartRate']);
+    await service.connect((await service.lookup(code))!, {
+      ShareScope.heartRate,
+    });
+
+    expect(await uploader.uploadNow(), 5);
+    expect(b.store.observations(settings.patientId), hasLength(5));
+    expect(uploader.lastSuccess, now);
+    expect(uploader.lastCount, 5);
+    expect(uploader.lastError, isNull);
+
+    b.offline = true;
+    expect(await uploader.uploadNow(), 0);
+    expect(uploader.lastError, isA<ConnectionUnavailable>());
+    expect(uploader.busy, isFalse);
+  });
+
   test('sunucuya ulaşılamazsa ConnectionUnavailable', () async {
     final b = _Backend()..offline = true;
     final service = PortalConnectionService(_client(b, AppSettings.memory()));

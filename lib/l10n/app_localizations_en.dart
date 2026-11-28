@@ -633,6 +633,35 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String get connUploadTitle => 'Sending to the portal';
+
+  @override
+  String get connUploadNever =>
+      'Nothing sent yet. If the phone has no measurements to share there is nothing to send; once the wristband connects and syncs, data goes automatically.';
+
+  @override
+  String connUploadDone(String time, int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count measurements',
+      one: '1 measurement',
+      zero: 'no new measurements',
+    );
+    return 'Last sent $time: $_temp0';
+  }
+
+  @override
+  String get connUploadFailed =>
+      'The last send failed. Check your internet connection and try again.';
+
+  @override
+  String get connUploadBusy => 'Sending…';
+
+  @override
+  String get connUploadNow => 'Send now';
+
+  @override
   String get connConfirm => 'Agree and connect';
 
   @override

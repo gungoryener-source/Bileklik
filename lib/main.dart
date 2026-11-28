@@ -186,7 +186,7 @@ _portal(AppSettings settings, DeviceController controller) {
   // Sağlık asistanı sunucudaki dil modelini (anahtar sunucuda) kullanır.
   PortalAssistantService.instance = PortalAssistantService(client);
   // Uygulama açık kaldıkça yeni ölçümleri yükler.
-  PortalUploader(
+  PortalUploader.instance = PortalUploader(
     client: client,
     connections: service,
     community: community,
