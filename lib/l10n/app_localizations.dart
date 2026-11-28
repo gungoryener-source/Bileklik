@@ -1170,6 +1170,12 @@ abstract class AppLocalizations {
   /// **'Sunucu: {server}'**
   String connServer(String server);
 
+  /// No description provided for @connServerRestarted.
+  ///
+  /// In tr, this message translates to:
+  /// **'Kod bulunamadı. Test sunucusu {minutes} dakika önce yeniden başladı; kod bundan önce üretildiyse silinmiştir. Portalda yeni kod üretin.'**
+  String connServerRestarted(int minutes);
+
   /// No description provided for @connConfirm.
   ///
   /// In tr, this message translates to:

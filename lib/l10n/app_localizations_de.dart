@@ -634,6 +634,11 @@ class AppLocalizationsDe extends AppLocalizations {
   }
 
   @override
+  String connServerRestarted(int minutes) {
+    return 'Code nicht gefunden. Der Testserver wurde vor $minutes Minuten neu gestartet; ein davor erstellter Code wurde gelöscht. Erstellen Sie im Portal einen neuen Code.';
+  }
+
+  @override
   String get connConfirm => 'Zustimmen und verbinden';
 
   @override

@@ -628,6 +628,11 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String connServerRestarted(int minutes) {
+    return 'Code not found. The test server restarted $minutes minutes ago; a code created before that was deleted. Create a new code in the portal.';
+  }
+
+  @override
   String get connConfirm => 'Agree and connect';
 
   @override

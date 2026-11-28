@@ -25,7 +25,9 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 /// Bellekte çalışan gerçek portal ve ona bağlı HTTP istemcisi.
 class _Backend {
-  _Backend() {
+  /// [justStarted] değilse sunucu saatlerdir açık sayılır; bulunamayan kod
+  /// "yeniden başladı" diye yorumlanmaz.
+  _Backend({bool justStarted = false}) {
     store.addAccount(
       const portal.Account(
         id: 'dr-1',
@@ -35,7 +37,18 @@ class _Backend {
       ),
       'doctor',
     );
-    api = portal.PortalApi(store, random: Random(9));
+    var started = !justStarted;
+    api = portal.PortalApi(
+      store,
+      random: Random(9),
+      clock: () {
+        if (started) {
+          started = false;
+          return DateTime.now().subtract(const Duration(hours: 3));
+        }
+        return DateTime.now();
+      },
+    );
   }
 
   final store = portal.MemoryPortalStore();
@@ -143,6 +156,21 @@ void main() {
       );
       expect(await second.lookup(code), isNull);
       expect(second.connections, isEmpty);
+    },
+  );
+
+  test(
+    'sunucu yeni açıldıysa bulunamayan kod ConnectionServerRestarted',
+    () async {
+      final b = _Backend(justStarted: true);
+      final service = PortalConnectionService(_client(b, AppSettings.memory()));
+      // Bellekteki portal az önce açıldı: kod yoksa nedeni büyük olasılıkla bu.
+      await expectLater(
+        service.lookup('ESKIKOD'),
+        throwsA(
+          isA<ConnectionServerRestarted>().having((e) => e.minutes, 'dk', 0),
+        ),
+      );
     },
   );
 

@@ -627,6 +627,11 @@ class AppLocalizationsAr extends AppLocalizations {
   }
 
   @override
+  String connServerRestarted(int minutes) {
+    return 'لم يُعثر على الرمز. أُعيد تشغيل خادم الاختبار قبل $minutes دقيقة؛ أي رمز أُنشئ قبل ذلك حُذف. أنشئ رمزًا جديدًا في البوابة.';
+  }
+
+  @override
   String get connConfirm => 'الموافقة والاتصال';
 
   @override

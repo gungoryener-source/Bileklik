@@ -282,7 +282,10 @@ class PortalConnectionService extends ConnectionService {
       ok: const {200, 404, 429},
     );
     if (r.statusCode == 429) throw const ConnectionThrottled();
-    if (r.statusCode == 404) return null;
+    if (r.statusCode == 404) {
+      _throwIfRestarted(r);
+      return null;
+    }
     return _offer(jsonDecode(r.body) as Map, code: c);
   }
 
@@ -300,14 +303,26 @@ class PortalConnectionService extends ConnectionService {
       ok: const {201, 404, 429},
     );
     if (r.statusCode == 429) throw const ConnectionThrottled();
-    // Kod bu arada doldu ya da başka telefon kullandı.
-    if (r.statusCode == 404) throw const ConnectionCodeGone();
+    // Kod bu arada doldu, başka telefon kullandı ya da sunucu sıfırlandı.
+    if (r.statusCode == 404) {
+      _throwIfRestarted(r);
+      throw const ConnectionCodeGone();
+    }
     final id = (jsonDecode(r.body) as Map)['id'] as String;
     await refresh();
     return _list.firstWhere(
       (c) => c.id == id,
       orElse: () => throw const ConnectionUnavailable('bağlantı listede yok'),
     );
+  }
+
+  /// Bellekteki test portalı son iki saatte yeniden başladıysa kod büyük
+  /// olasılıkla o yüzden yoktur; ekran bunu ayrıca söyler.
+  static void _throwIfRestarted(http.Response r) {
+    final minutes = int.tryParse(r.headers['x-portal-uptime-minutes'] ?? '');
+    if (minutes != null && minutes < 120) {
+      throw ConnectionServerRestarted(minutes);
+    }
   }
 
   @override

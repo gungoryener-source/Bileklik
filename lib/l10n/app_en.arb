@@ -178,6 +178,7 @@
   "connDemoServer": "This app version isn't connected to the portal (demo). Codes from the doctor portal don't work here; only the sample code DRK482 does.",
   "connDemoCode": "Demo version: this code isn't recognised. A doctor portal code needs the app version connected to the portal.",
   "connServer": "Server: {server}",
+  "connServerRestarted": "Code not found. The test server restarted {minutes} minutes ago; a code created before that was deleted. Create a new code in the portal.",
   "connConfirm": "Agree and connect",
   "connConnected": "Connected with {name}.",
   "connConsentTitle": "Explicit consent",

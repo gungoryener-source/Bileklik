@@ -178,6 +178,7 @@
   "connDemoServer": "Diese App-Version ist nicht mit dem Portal verbunden (Demo). Codes aus dem Arztportal funktionieren hier nicht; nur der Beispielcode DRK482.",
   "connDemoCode": "Demoversion: Dieser Code ist unbekannt. Für einen Arztportal-Code wird die mit dem Portal verbundene App-Version benötigt.",
   "connServer": "Server: {server}",
+  "connServerRestarted": "Code nicht gefunden. Der Testserver wurde vor {minutes} Minuten neu gestartet; ein davor erstellter Code wurde gelöscht. Erstellen Sie im Portal einen neuen Code.",
   "connConfirm": "Zustimmen und verbinden",
   "connConnected": "Mit {name} verbunden.",
   "connConsentTitle": "Ausdrückliche Einwilligung",

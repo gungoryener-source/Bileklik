@@ -262,6 +262,8 @@
   "connDemoCode": "Demo sürümü: bu kod tanınmıyor. Hekim portalının kodu için portala bağlı uygulama sürümü gerekir.",
   "connServer": "Sunucu: {server}",
   "@connServer": {"placeholders": {"server": {"type": "String"}}},
+  "connServerRestarted": "Kod bulunamadı. Test sunucusu {minutes} dakika önce yeniden başladı; kod bundan önce üretildiyse silinmiştir. Portalda yeni kod üretin.",
+  "@connServerRestarted": {"placeholders": {"minutes": {"type": "int"}}},
   "connConfirm": "Onayla ve bağlan",
   "connConnected": "{name} ile bağlantı kuruldu.",
   "connConsentTitle": "Açık rıza",

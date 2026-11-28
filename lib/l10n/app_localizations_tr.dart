@@ -626,6 +626,11 @@ class AppLocalizationsTr extends AppLocalizations {
   }
 
   @override
+  String connServerRestarted(int minutes) {
+    return 'Kod bulunamadı. Test sunucusu $minutes dakika önce yeniden başladı; kod bundan önce üretildiyse silinmiştir. Portalda yeni kod üretin.';
+  }
+
+  @override
   String get connConfirm => 'Onayla ve bağlan';
 
   @override
