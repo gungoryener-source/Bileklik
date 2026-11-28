@@ -302,12 +302,29 @@ class WristbandClient {
   /// Geçmiş ve hatırlatıcı okumaları aynı yanıt toplayıcıyı kullanır; aynı
   /// anda ikisi istenirse (ör. senkron sürerken egzersiz biter) ikincisi
   /// hata vermek yerine sırasını bekler.
-  Future<void> _historyQueue = Future.value();
+  ///
+  /// Kuyruk, o an çalışan okumanın bitişini bekleyen tamamlayıcılardır;
+  /// boşta saklanan bir Future tutulmaz (test bölgesinde oluşturulan hazır
+  /// bir Future, başka bir bölgede beklenince hiç tamamlanmayabilir).
+  bool _historyBusy = false;
+  final _historyWaiters = <Completer<void>>[];
 
-  Future<T> _exclusive<T>(Future<T> Function() run) {
-    final result = _historyQueue.then((_) => run());
-    _historyQueue = result.then<void>((_) {}, onError: (Object _) {});
-    return result;
+  Future<T> _exclusive<T>(Future<T> Function() run) async {
+    if (_historyBusy) {
+      final turn = Completer<void>();
+      _historyWaiters.add(turn);
+      await turn.future;
+    }
+    _historyBusy = true;
+    try {
+      return await run();
+    } finally {
+      if (_historyWaiters.isEmpty) {
+        _historyBusy = false;
+      } else {
+        _historyWaiters.removeAt(0).complete();
+      }
+    }
   }
 
   Future<void> dispose() async {
