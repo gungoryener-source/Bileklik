@@ -1493,6 +1493,11 @@ class AppLocalizationsTr extends AppLocalizations {
   String get hpTitle => 'Sağlık uygulaması';
 
   @override
+  String hpFailed(Object platform) {
+    return '$platform aktarımı tamamlanamadı. Kalan kayıtlar bir sonraki aktarımda yeniden denenecek.';
+  }
+
+  @override
   String hpUnavailable(Object platform) {
     return '$platform bu telefonda yok. Google Play\'den yükleyebilirsiniz.';
   }

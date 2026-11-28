@@ -1510,6 +1510,11 @@ class AppLocalizationsEn extends AppLocalizations {
   String get hpTitle => 'Health app';
 
   @override
+  String hpFailed(Object platform) {
+    return 'Couldn\'t finish exporting to $platform. The remaining records will be retried on the next export.';
+  }
+
+  @override
   String hpUnavailable(Object platform) {
     return '$platform is not available on this phone. You can install it from Google Play.';
   }

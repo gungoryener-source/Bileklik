@@ -406,6 +406,7 @@
   "hpPermissionNote": "عند المتابعة تفتح {platform} شاشة الأذونات، ويمكنك الاختيار هناك أيضًا واحدًا تلو الآخر.",
   "hpRecords": "{count, plural, =0{لا سجلات} =1{سجل واحد} =2{سجلان} few{{count} سجلات} many{{count} سجلًا} other{{count} سجل}}",
   "hpTitle": "تطبيق الصحة",
+  "hpFailed": "تعذّر إكمال النقل إلى {platform}. ستُعاد محاولة السجلات المتبقية في النقل التالي.",
   "hpUnavailable": "{platform} غير متوفر على هذا الهاتف. يمكنك تثبيته من Google Play.",
   "hpWorkouts": "التمارين",
   "hrvBeats": "النبضات",

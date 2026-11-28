@@ -2542,6 +2542,12 @@ abstract class AppLocalizations {
   /// **'Sağlık uygulaması'**
   String get hpTitle;
 
+  /// No description provided for @hpFailed.
+  ///
+  /// In tr, this message translates to:
+  /// **'{platform} aktarımı tamamlanamadı. Kalan kayıtlar bir sonraki aktarımda yeniden denenecek.'**
+  String hpFailed(Object platform);
+
   /// No description provided for @hpUnavailable.
   ///
   /// In tr, this message translates to:

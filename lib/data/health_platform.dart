@@ -79,7 +79,11 @@ class FakeHealthPlatform implements HealthPlatform {
     this.available = true,
     this.deny = const {},
     this.latency = const Duration(milliseconds: 600),
+    this.failOn = const {},
   });
+
+  /// Yazılırken hata veren türler (testler için).
+  final Set<ExportType> failOn;
 
   @override
   final HealthPlatformKind kind;
@@ -106,13 +110,21 @@ class FakeHealthPlatform implements HealthPlatform {
     return types.difference(deny);
   }
 
-  @override
-  Future<void> writeMeasurements(ExportType t, List<Measurement> items) async =>
-      _add(t, items.length);
+  void _check(ExportType t) {
+    if (failOn.contains(t)) throw StateError('${t.name} yazılamadı');
+  }
 
   @override
-  Future<void> writeSleep(List<SleepSession> items) async =>
-      _add(ExportType.sleep, items.length);
+  Future<void> writeMeasurements(ExportType t, List<Measurement> items) async {
+    _check(t);
+    _add(t, items.length);
+  }
+
+  @override
+  Future<void> writeSleep(List<SleepSession> items) async {
+    _check(ExportType.sleep);
+    _add(ExportType.sleep, items.length);
+  }
 
   @override
   Future<void> writeWorkouts(List<Workout> items) async =>
@@ -157,14 +169,29 @@ class HealthExportService extends ChangeNotifier {
   int get lastCount => _lastCount;
   bool get busy => _busy;
 
+  /// Son aktarım hata verdiyse hatanın metni (günlük için); başarılı
+  /// aktarımda temizlenir.
+  Object? get lastError => _lastError;
+  Object? _lastError;
+
+  /// Tek bir platform çağrısının en uzun süresi. Platform yanıt vermezse
+  /// düğme sonsuza dek dönmesin.
+  static const callTimeout = Duration(minutes: 2);
+
   /// İzin ister; en az bir tür verildiyse bağlanır ve hemen aktarır.
-  /// Verilen türleri döndürür.
+  /// Verilen türleri döndürür. İzin penceresi kapanmadan döner; aktarım
+  /// hatası bağlantıyı bozmaz ([lastError]).
   Future<Set<ExportType>> connect(Set<ExportType> types) async {
     _busy = true;
     notifyListeners();
-    final ok = await platform.requestWrite(types);
+    Set<ExportType> ok;
+    try {
+      ok = await platform.requestWrite(types);
+    } finally {
+      _busy = false;
+      notifyListeners();
+    }
     _granted = {...ok};
-    _busy = false;
     notifyListeners();
     if (connected) await exportNow();
     return ok;
@@ -195,45 +222,60 @@ class HealthExportService extends ChangeNotifier {
     _timer = Timer(debounce, exportNow);
   }
 
-  /// Henüz yazılmamış kayıtları yazar; yazılan sayıyı döndürür.
+  /// Henüz yazılmamış kayıtları yazar; yazılan sayıyı döndürür. Yazma
+  /// hatasında o ana kadar yazılanlar sayılır, hata [lastError]'da kalır ve
+  /// kalan kayıtlar bir sonraki aktarımda yeniden denenir.
   Future<int> exportNow() async {
     if (!connected || _busy) return 0;
     _busy = true;
+    _lastError = null;
     notifyListeners();
     final to = _now();
     final from = to.subtract(const Duration(days: 30));
     var count = 0;
-    for (final t in ExportType.values.where(_granted.contains)) {
-      switch (t) {
-        case ExportType.sleep:
-          final s = store
-              .sleepBetween(from, to)
-              .where((s) => _sentSleep.add(s.start))
-              .toList();
-          if (s.isNotEmpty) await platform.writeSleep(s);
-          count += s.length;
-        case ExportType.workouts:
-          final w = store
-              .workoutsBetween(from, to)
-              .where((w) => _sentWorkouts.add(w.start))
-              .toList();
-          if (w.isNotEmpty) await platform.writeWorkouts(w);
-          count += w.length;
-        default:
-          final m = [
-            for (final metric in t.metrics)
-              ...store
-                  .measurements(metric, from, to)
-                  .where(_sentMeasurements.add),
-          ];
-          if (m.isNotEmpty) await platform.writeMeasurements(t, m);
-          count += m.length;
+    try {
+      for (final t in ExportType.values.where(_granted.contains)) {
+        switch (t) {
+          case ExportType.sleep:
+            final s = store
+                .sleepBetween(from, to)
+                .where((s) => !_sentSleep.contains(s.start))
+                .toList();
+            if (s.isEmpty) continue;
+            await platform.writeSleep(s).timeout(callTimeout);
+            _sentSleep.addAll(s.map((s) => s.start));
+            count += s.length;
+          case ExportType.workouts:
+            final w = store
+                .workoutsBetween(from, to)
+                .where((w) => !_sentWorkouts.contains(w.start))
+                .toList();
+            if (w.isEmpty) continue;
+            await platform.writeWorkouts(w).timeout(callTimeout);
+            _sentWorkouts.addAll(w.map((w) => w.start));
+            count += w.length;
+          default:
+            final m = [
+              for (final metric in t.metrics)
+                ...store
+                    .measurements(metric, from, to)
+                    .where((m) => !_sentMeasurements.contains(m)),
+            ];
+            if (m.isEmpty) continue;
+            await platform.writeMeasurements(t, m).timeout(callTimeout);
+            _sentMeasurements.addAll(m);
+            count += m.length;
+        }
       }
+      _lastExport = to;
+    } catch (e) {
+      debugPrint('Sağlık platformuna aktarılamadı: $e');
+      _lastError = e;
+    } finally {
+      _lastCount = count;
+      _busy = false;
+      notifyListeners();
     }
-    _lastExport = to;
-    _lastCount = count;
-    _busy = false;
-    notifyListeners();
     return count;
   }
 

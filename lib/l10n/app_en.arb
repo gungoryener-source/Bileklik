@@ -406,6 +406,7 @@
   "hpPermissionNote": "When you continue, {platform} opens its permission screen, where you can also choose one by one.",
   "hpRecords": "{count, plural, =0{no records} =1{1 record} other{{count} records}}",
   "hpTitle": "Health app",
+  "hpFailed": "Couldn't finish exporting to {platform}. The remaining records will be retried on the next export.",
   "hpUnavailable": "{platform} is not available on this phone. You can install it from Google Play.",
   "hpWorkouts": "Workouts",
   "hrvBeats": "Beats",
