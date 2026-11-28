@@ -103,3 +103,10 @@ kotlin {
 flutter {
     source = "../.."
 }
+
+dependencies {
+    // HealthBatchWriter.kt: health eklentisiyle aynı sürüm (eklenti bunu
+    // uygulamaya açmıyor).
+    implementation("androidx.health.connect:connect-client:1.2.0-alpha02")
+    implementation("org.jetbrains.kotlinx:kotlinx-coroutines-android:1.8.1")
+}

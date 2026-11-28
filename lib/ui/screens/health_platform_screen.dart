@@ -73,7 +73,10 @@ class _HealthPlatformScreenState extends State<HealthPlatformScreen> {
     ..hideCurrentSnackBar()
     ..showSnackBar(SnackBar(content: Text(text)));
 
-  String _exported(int n) => n == 0
+  String _exported(HealthExportService s, String name, int n) =>
+      s.lastError != null
+      ? context.l10n.hpFailed(name)
+      : n == 0
       ? context.l10n.hpNothingNew
       : context.l10n.hpExported(context.l10n.hpRecords(n));
 
@@ -83,12 +86,20 @@ class _HealthPlatformScreenState extends State<HealthPlatformScreen> {
       _snack(l.hpUnavailable(name));
       return;
     }
-    final ok = await s.connect({..._chosen});
+    final Set<ExportType> ok;
+    try {
+      ok = await s.connect({..._chosen});
+    } catch (e) {
+      // İzin penceresi açılamadı.
+      debugPrint('Sağlık platformu izni istenemedi: $e');
+      if (mounted) _snack(l.hpFailed(name));
+      return;
+    }
     if (!mounted) return;
     if (ok.isEmpty) {
       _snack(l.hpDenied(name));
     } else {
-      _snack(_exported(s.lastCount));
+      _snack(_exported(s, name, s.lastCount));
     }
   }
 
@@ -220,7 +231,8 @@ class _HealthPlatformScreenState extends State<HealthPlatformScreen> {
                     ? null
                     : connected
                     ? () async {
-                        _snack(_exported(await s.exportNow()));
+                        final n = await s.exportNow();
+                        if (mounted) _snack(_exported(s, name, n));
                       }
                     : () => _connect(s, name),
                 loading: s.busy,

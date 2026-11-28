@@ -119,6 +119,36 @@ void main() {
     });
 
     test(
+      'yazma hatası aktarımı kilitlemez; kalanlar sonra yeniden denenir',
+      () async {
+        final store = _store();
+        final s = HealthExportService(
+          FakeHealthPlatform(
+            latency: Duration.zero,
+            failOn: {ExportType.sleep},
+          ),
+          store,
+          clock: () => _now,
+        );
+        await s.connect({ExportType.heartRate, ExportType.sleep});
+        expect(s.connected, isTrue);
+        expect(s.busy, isFalse);
+        expect(s.lastError, isNotNull);
+        // Hatadan önce yazılan nabız sayılır.
+        expect(s.lastCount, 2);
+        expect((s.platform as FakeHealthPlatform).written, {
+          ExportType.heartRate: 2,
+        });
+        // Uyku gönderildi sayılmadı: bir sonraki aktarımda yine denenir.
+        await s.exportNow();
+        expect(s.lastError, isNotNull);
+        expect(s.lastCount, 0);
+        expect(s.busy, isFalse);
+        s.dispose();
+      },
+    );
+
+    test(
       'depo değişince kısa bir beklemeden sonra kendiliğinden aktarır',
       () async {
         final store = _store();

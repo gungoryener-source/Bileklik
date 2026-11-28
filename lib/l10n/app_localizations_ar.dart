@@ -1514,6 +1514,11 @@ class AppLocalizationsAr extends AppLocalizations {
   String get hpTitle => 'تطبيق الصحة';
 
   @override
+  String hpFailed(Object platform) {
+    return 'تعذّر إكمال النقل إلى $platform. ستُعاد محاولة السجلات المتبقية في النقل التالي.';
+  }
+
+  @override
   String hpUnavailable(Object platform) {
     return '$platform غير متوفر على هذا الهاتف. يمكنك تثبيته من Google Play.';
   }

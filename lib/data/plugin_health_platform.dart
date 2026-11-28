@@ -1,6 +1,7 @@
 import 'dart:io' show Platform;
 
 import 'package:flutter/foundation.dart';
+import 'package:flutter/services.dart';
 import 'package:health/health.dart';
 
 import '../device/protocol/exercise.dart';
@@ -22,9 +23,8 @@ class PluginHealthPlatform implements HealthPlatform {
   static bool get _ios => Platform.isIOS;
 
   @override
-  HealthPlatformKind get kind => _ios
-      ? HealthPlatformKind.appleHealth
-      : HealthPlatformKind.healthConnect;
+  HealthPlatformKind get kind =>
+      _ios ? HealthPlatformKind.appleHealth : HealthPlatformKind.healthConnect;
 
   Future<void> _configure() async {
     if (_configured) return;
@@ -104,12 +104,85 @@ class PluginHealthPlatform implements HealthPlatform {
     return granted;
   }
 
+  /// Android'de toplu yazma kanalı (android/.../HealthBatchWriter.kt).
+  static const _batch = MethodChannel('bileklik/health_batch');
+
+  /// Toplu kanal yoksa (eski derleme) tek tek yazılır.
+  bool _batchMissing = false;
+
+  /// Bir toplu çağrıda gönderilen en çok kayıt; Kotlin tarafı bunu 100'lük
+  /// parçalara böler.
+  static const batchSize = 2000;
+
   @override
   Future<void> writeMeasurements(ExportType t, List<Measurement> items) async {
     await _configure();
+    if (!_ios && !_batchMissing) {
+      try {
+        await _writeBatch(items);
+        return;
+      } on MissingPluginException {
+        _batchMissing = true;
+      }
+    }
     for (final m in items) {
       await _writeOne(m);
     }
+  }
+
+  /// Health Connect'e ölçüm türü başına toplu yazar. Eklentinin tek tek
+  /// yazması 30 günlük veride on binlerce çağrı ediyor, çok uzun sürüyor ve
+  /// Health Connect kotasına takılıyordu.
+  Future<void> _writeBatch(List<Measurement> items) async {
+    final byType = <MetricType, List<List<num>>>{};
+    for (final m in items) {
+      final row = batchRow(m);
+      if (row != null) (byType[m.type] ??= []).add(row);
+    }
+    for (final e in byType.entries) {
+      for (var i = 0; i < e.value.length; i += batchSize) {
+        final end = (i + batchSize).clamp(0, e.value.length);
+        await _batch.invokeMethod<Object?>('insert', {
+          'type': e.key.name,
+          'manual': manualTypes.contains(e.key),
+          'items': e.value.sublist(i, end),
+        });
+      }
+    }
+  }
+
+  /// Elle girilen ölçümler.
+  static const manualTypes = {
+    MetricType.weight,
+    MetricType.bodyFat,
+    MetricType.bmi,
+  };
+
+  /// Toplu kanala giden satır: [başlangıç ms, bitiş ms, Health Connect
+  /// birimiyle değer]. Health Connect'te karşılığı olmayan türler için null.
+  @visibleForTesting
+  static List<num>? batchRow(Measurement m) {
+    final at = m.time;
+    final start = at.millisecondsSinceEpoch;
+    final tenMin = _tenMinutes(at).millisecondsSinceEpoch;
+    return switch (m.type) {
+      MetricType.steps || MetricType.calories => [start, tenMin, m.value],
+      MetricType.distance => [start, tenMin, m.value * 1000],
+      MetricType.heartRate ||
+      MetricType.spo2 ||
+      MetricType.hrv ||
+      MetricType.temperature ||
+      MetricType.respiratoryRate ||
+      MetricType.weight ||
+      MetricType.bodyFat => [start, start, m.value],
+      // VKİ Health Connect'te yok; diğerleri aktarılmaz.
+      MetricType.bmi ||
+      MetricType.stress ||
+      MetricType.systolic ||
+      MetricType.diastolic ||
+      MetricType.muscleMass ||
+      MetricType.ppi => null,
+    };
   }
 
   Future<void> _writeOne(Measurement m) async {
@@ -191,8 +264,7 @@ class PluginHealthPlatform implements HealthPlatform {
     }
   }
 
-  static DateTime _tenMinutes(DateTime t) =>
-      t.add(const Duration(minutes: 10));
+  static DateTime _tenMinutes(DateTime t) => t.add(const Duration(minutes: 10));
 
   Future<void> _write(
     HealthDataType type,

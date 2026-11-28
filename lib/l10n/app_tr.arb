@@ -719,6 +719,12 @@
   "hpPermissionNote": "Devam edince {platform} izin penceresi açılır; orada da tek tek seçebilirsiniz.",
   "hpRecords": "{count, plural, =0{kayıt yok} other{{count} kayıt}}",
   "hpTitle": "Sağlık uygulaması",
+  "hpFailed": "{platform} aktarımı tamamlanamadı. Kalan kayıtlar bir sonraki aktarımda yeniden denenecek.",
+  "@hpFailed": {
+    "placeholders": {
+      "platform": {}
+    }
+  },
   "hpUnavailable": "{platform} bu telefonda yok. Google Play'den yükleyebilirsiniz.",
   "hpWorkouts": "Egzersizler",
   "hrvBeats": "Atım",
