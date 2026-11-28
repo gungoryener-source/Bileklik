@@ -605,7 +605,59 @@ class AppLocalizationsTr extends AppLocalizations {
   }
 
   @override
-  String get connCodeInvalid => 'Bu kod geçersiz ya da süresi dolmuş.';
+  String get connCodeInvalid =>
+      'Bu kod geçersiz, kullanılmış ya da süresi dolmuş. Hekiminizden yeni kod isteyin.';
+
+  @override
+  String get connTooManyTries =>
+      'Çok fazla hatalı kod denendi. Bir dakika bekleyip yeniden deneyin.';
+
+  @override
+  String get connDemoServer =>
+      'Bu uygulama sürümü portala bağlı değil (demo). Hekim portalının verdiği kodlar burada çalışmaz; yalnızca örnek kod DRK482 çalışır.';
+
+  @override
+  String get connDemoCode =>
+      'Demo sürümü: bu kod tanınmıyor. Hekim portalının kodu için portala bağlı uygulama sürümü gerekir.';
+
+  @override
+  String connServer(String server) {
+    return 'Sunucu: $server';
+  }
+
+  @override
+  String connServerRestarted(int minutes) {
+    return 'Kod bulunamadı. Test sunucusu $minutes dakika önce yeniden başladı; kod bundan önce üretildiyse silinmiştir. Portalda yeni kod üretin.';
+  }
+
+  @override
+  String get connUploadTitle => 'Portala gönderim';
+
+  @override
+  String get connUploadNever =>
+      'Henüz gönderilmedi. Telefonda paylaşılacak ölçüm yoksa gönderilecek bir şey de olmaz; bileklik bağlanıp veri çekince kendiliğinden gider.';
+
+  @override
+  String connUploadDone(String time, int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count ölçüm',
+      one: '1 ölçüm',
+      zero: 'yeni ölçüm yok',
+    );
+    return 'Son gönderim $time: $_temp0';
+  }
+
+  @override
+  String get connUploadFailed =>
+      'Son gönderim yapılamadı. İnternet bağlantınızı kontrol edip yeniden deneyin.';
+
+  @override
+  String get connUploadBusy => 'Gönderiliyor…';
+
+  @override
+  String get connUploadNow => 'Şimdi gönder';
 
   @override
   String get connConfirm => 'Onayla ve bağlan';

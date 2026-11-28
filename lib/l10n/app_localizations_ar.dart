@@ -606,7 +606,59 @@ class AppLocalizationsAr extends AppLocalizations {
   }
 
   @override
-  String get connCodeInvalid => 'هذا الرمز غير صالح أو منتهي الصلاحية.';
+  String get connCodeInvalid =>
+      'هذا الرمز غير صالح أو مستخدم أو منتهي الصلاحية. اطلب رمزًا جديدًا من طبيبك.';
+
+  @override
+  String get connTooManyTries =>
+      'تمت تجربة رموز خاطئة كثيرة. انتظر دقيقة ثم حاول مرة أخرى.';
+
+  @override
+  String get connDemoServer =>
+      'هذا الإصدار من التطبيق غير متصل بالبوابة (تجريبي). رموز بوابة الطبيب لا تعمل هنا؛ يعمل فقط الرمز التجريبي DRK482.';
+
+  @override
+  String get connDemoCode =>
+      'إصدار تجريبي: هذا الرمز غير معروف. يحتاج رمز بوابة الطبيب إلى إصدار التطبيق المتصل بالبوابة.';
+
+  @override
+  String connServer(String server) {
+    return 'الخادم: $server';
+  }
+
+  @override
+  String connServerRestarted(int minutes) {
+    return 'لم يُعثر على الرمز. أُعيد تشغيل خادم الاختبار قبل $minutes دقيقة؛ أي رمز أُنشئ قبل ذلك حُذف. أنشئ رمزًا جديدًا في البوابة.';
+  }
+
+  @override
+  String get connUploadTitle => 'الإرسال إلى البوابة';
+
+  @override
+  String get connUploadNever =>
+      'لم يُرسل شيء بعد. إذا لم تكن على الهاتف قياسات للمشاركة فلا يوجد ما يُرسل؛ عند اتصال السوار ومزامنته تُرسل البيانات تلقائيًا.';
+
+  @override
+  String connUploadDone(String time, int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count قياسات',
+      one: 'قياس واحد',
+      zero: 'لا قياسات جديدة',
+    );
+    return 'آخر إرسال $time: $_temp0';
+  }
+
+  @override
+  String get connUploadFailed =>
+      'تعذر آخر إرسال. تحقق من اتصالك بالإنترنت وحاول مرة أخرى.';
+
+  @override
+  String get connUploadBusy => 'جارٍ الإرسال…';
+
+  @override
+  String get connUploadNow => 'أرسل الآن';
 
   @override
   String get connConfirm => 'الموافقة والاتصال';

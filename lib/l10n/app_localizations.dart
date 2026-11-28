@@ -1143,8 +1143,74 @@ abstract class AppLocalizations {
   /// No description provided for @connCodeInvalid.
   ///
   /// In tr, this message translates to:
-  /// **'Bu kod geçersiz ya da süresi dolmuş.'**
+  /// **'Bu kod geçersiz, kullanılmış ya da süresi dolmuş. Hekiminizden yeni kod isteyin.'**
   String get connCodeInvalid;
+
+  /// No description provided for @connTooManyTries.
+  ///
+  /// In tr, this message translates to:
+  /// **'Çok fazla hatalı kod denendi. Bir dakika bekleyip yeniden deneyin.'**
+  String get connTooManyTries;
+
+  /// No description provided for @connDemoServer.
+  ///
+  /// In tr, this message translates to:
+  /// **'Bu uygulama sürümü portala bağlı değil (demo). Hekim portalının verdiği kodlar burada çalışmaz; yalnızca örnek kod DRK482 çalışır.'**
+  String get connDemoServer;
+
+  /// No description provided for @connDemoCode.
+  ///
+  /// In tr, this message translates to:
+  /// **'Demo sürümü: bu kod tanınmıyor. Hekim portalının kodu için portala bağlı uygulama sürümü gerekir.'**
+  String get connDemoCode;
+
+  /// No description provided for @connServer.
+  ///
+  /// In tr, this message translates to:
+  /// **'Sunucu: {server}'**
+  String connServer(String server);
+
+  /// No description provided for @connServerRestarted.
+  ///
+  /// In tr, this message translates to:
+  /// **'Kod bulunamadı. Test sunucusu {minutes} dakika önce yeniden başladı; kod bundan önce üretildiyse silinmiştir. Portalda yeni kod üretin.'**
+  String connServerRestarted(int minutes);
+
+  /// No description provided for @connUploadTitle.
+  ///
+  /// In tr, this message translates to:
+  /// **'Portala gönderim'**
+  String get connUploadTitle;
+
+  /// No description provided for @connUploadNever.
+  ///
+  /// In tr, this message translates to:
+  /// **'Henüz gönderilmedi. Telefonda paylaşılacak ölçüm yoksa gönderilecek bir şey de olmaz; bileklik bağlanıp veri çekince kendiliğinden gider.'**
+  String get connUploadNever;
+
+  /// No description provided for @connUploadDone.
+  ///
+  /// In tr, this message translates to:
+  /// **'Son gönderim {time}: {count, plural, =0{yeni ölçüm yok} =1{1 ölçüm} other{{count} ölçüm}}'**
+  String connUploadDone(String time, int count);
+
+  /// No description provided for @connUploadFailed.
+  ///
+  /// In tr, this message translates to:
+  /// **'Son gönderim yapılamadı. İnternet bağlantınızı kontrol edip yeniden deneyin.'**
+  String get connUploadFailed;
+
+  /// No description provided for @connUploadBusy.
+  ///
+  /// In tr, this message translates to:
+  /// **'Gönderiliyor…'**
+  String get connUploadBusy;
+
+  /// No description provided for @connUploadNow.
+  ///
+  /// In tr, this message translates to:
+  /// **'Şimdi gönder'**
+  String get connUploadNow;
 
   /// No description provided for @connConfirm.
   ///

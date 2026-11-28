@@ -607,7 +607,59 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get connCodeInvalid => 'This code is invalid or has expired.';
+  String get connCodeInvalid =>
+      'This code is invalid, already used or expired. Ask your doctor for a new code.';
+
+  @override
+  String get connTooManyTries =>
+      'Too many wrong codes. Wait a minute and try again.';
+
+  @override
+  String get connDemoServer =>
+      'This app version isn\'t connected to the portal (demo). Codes from the doctor portal don\'t work here; only the sample code DRK482 does.';
+
+  @override
+  String get connDemoCode =>
+      'Demo version: this code isn\'t recognised. A doctor portal code needs the app version connected to the portal.';
+
+  @override
+  String connServer(String server) {
+    return 'Server: $server';
+  }
+
+  @override
+  String connServerRestarted(int minutes) {
+    return 'Code not found. The test server restarted $minutes minutes ago; a code created before that was deleted. Create a new code in the portal.';
+  }
+
+  @override
+  String get connUploadTitle => 'Sending to the portal';
+
+  @override
+  String get connUploadNever =>
+      'Nothing sent yet. If the phone has no measurements to share there is nothing to send; once the wristband connects and syncs, data goes automatically.';
+
+  @override
+  String connUploadDone(String time, int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count measurements',
+      one: '1 measurement',
+      zero: 'no new measurements',
+    );
+    return 'Last sent $time: $_temp0';
+  }
+
+  @override
+  String get connUploadFailed =>
+      'The last send failed. Check your internet connection and try again.';
+
+  @override
+  String get connUploadBusy => 'Sending…';
+
+  @override
+  String get connUploadNow => 'Send now';
 
   @override
   String get connConfirm => 'Agree and connect';
