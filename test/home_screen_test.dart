@@ -4,6 +4,7 @@ import 'package:bileklik/data/day_summary.dart';
 import 'package:bileklik/data/health_store.dart';
 import 'package:bileklik/data/models.dart';
 import 'package:bileklik/device/fake_device.dart';
+import 'package:bileklik/device/transport.dart';
 import 'package:bileklik/main.dart';
 import 'package:bileklik/state/app_settings.dart';
 import 'package:bileklik/state/device_controller.dart';
@@ -119,8 +120,9 @@ void main() {
     await tester.pumpWidget(BileklikApp(controller: controller));
     await tester.pumpAndSettle();
 
-    // Dar ekranda bileklik çipi yalnızca nokta; adı ipucunda.
-    expect(find.byTooltip('Bilekliğe bağlan'), findsOneWidget);
+    // Dar ekranda bileklik çipi yalnızca nokta; adı ipucunda. Eşleşmiş
+    // bileklik yokken çip eşleştirmeyi açar.
+    expect(find.byTooltip('Bileklik eşleştir'), findsOneWidget);
     expect(find.byTooltip('Şimdi ölç'), findsOneWidget);
     for (final title in [
       'Enerji',
@@ -218,7 +220,11 @@ void main() {
     tester.view.devicePixelRatio = 3;
     addTearDown(tester.view.reset);
 
-    final device = FakeDevice(random: Random(3));
+    // Eşleşmiş ama kopuk bileklik: çip bağlanmayı önerir.
+    final device = FakeDevice(random: Random(3))
+      ..select(
+        const DiscoveredDevice(name: 'JCV8', address: 'A1:B2', rssi: -58),
+      );
     final controller = DeviceController(device, store: MemoryHealthStore());
     await tester.pumpWidget(BileklikApp(controller: controller));
     await tester.pumpAndSettle();
@@ -250,8 +256,7 @@ void main() {
     );
     expect(measure().onPressed, isNull);
 
-    // Çipe dokununca bağlanır; düğme etkinleşir. Sahte bilekliğin
-    // zamanlayıcıları test saatinde ilerler.
+    // Çipe dokununca bağlanır; düğme etkinleşir. Sahte bilekliğin zamanlayıcıları test saatinde ilerler.
     await tester.tap(find.byTooltip('Bilekliğe bağlan'));
     await tester.pump(const Duration(seconds: 2));
     await tester.pumpAndSettle();
