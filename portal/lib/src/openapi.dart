@@ -161,6 +161,17 @@ class OpenApi {
       responses: {'200': 'erased'},
     ),
     _Op(
+      'delete',
+      '/patients/{id}',
+      'Patients',
+      'Delete my account',
+      'Erases data like /patients/{id}/data, removes the account from its '
+          'care groups and invalidates its token and recovery code. The '
+          'access log is kept.',
+      roles: 'patient (own id)',
+      responses: {'200': 'deleted'},
+    ),
+    _Op(
       'get',
       '/groups',
       'Care groups',

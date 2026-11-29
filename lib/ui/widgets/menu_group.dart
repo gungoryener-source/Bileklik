@@ -51,6 +51,7 @@ class MenuTile extends StatelessWidget {
   const MenuTile({
     super.key,
     required this.icon,
+    this.leading,
     required this.title,
     this.subtitle,
     this.value,
@@ -61,6 +62,9 @@ class MenuTile extends StatelessWidget {
   });
 
   final IconData icon;
+
+  /// Simge dairesinin yerine (ör. profil resmi).
+  final Widget? leading;
   final String title;
   final String? subtitle;
 
@@ -93,19 +97,21 @@ class MenuTile extends StatelessWidget {
     return ListTile(
       minTileHeight: large ? 76 : 60,
       contentPadding: const EdgeInsetsDirectional.only(start: 16, end: 12),
-      leading: Container(
-        width: size,
-        height: size,
-        decoration: BoxDecoration(
-          color: large ? colors.glow : colors.surfaceHigh,
-          shape: BoxShape.circle,
-        ),
-        child: Icon(
-          icon,
-          size: large ? 26 : 22,
-          color: large ? colors.accent : colors.text,
-        ),
-      ),
+      leading:
+          leading ??
+          Container(
+            width: size,
+            height: size,
+            decoration: BoxDecoration(
+              color: large ? colors.glow : colors.surfaceHigh,
+              shape: BoxShape.circle,
+            ),
+            child: Icon(
+              icon,
+              size: large ? 26 : 22,
+              color: large ? colors.accent : colors.text,
+            ),
+          ),
       title: Text(
         title,
         style: TextStyle(

@@ -322,6 +322,32 @@ void main() {
     expect(_entries(audit).where((e) => e['action'] == 'D'), hasLength(1));
   });
 
+  test('hasta hesabını siler: veri, rıza ve anahtar biter, kayıt kalır', () async {
+    final p = _Portal();
+    await p.call('POST', '/fhir', token: 'patient', body: _bundle());
+    await p.connectDoctor(['heartRate']);
+
+    expect((await p.call('DELETE', '/patients/$_patientId', token: 'doctor')).$1, 403);
+    final (s, outcome) = await p.call(
+      'DELETE',
+      '/patients/$_patientId',
+      token: 'patient',
+    );
+    expect(s, 200);
+    expect(_diagnostics(outcome), 'deleted=3');
+    expect(p.store.account(_patientId), isNull);
+    // Eski anahtar artık geçmez; hekim de veriyi göremez.
+    expect((await p.call('GET', '/connections', token: 'patient')).$1, 401);
+    expect(
+      (await p.call('GET', '/fhir/Observation?patient=$_patientId', token: 'doctor')).$1,
+      403,
+    );
+    expect(
+      p.store.auditForPatient(_patientId).where((e) => e.description.contains('hesabını sildi')),
+      hasLength(1),
+    );
+  });
+
   test('uygulama takma kimlikle hesap açar; anahtar bir kez verilir', () async {
     final p = _Portal();
     const id = '0f0e0d0c-1111-4222-8333-444455556666';

@@ -135,6 +135,7 @@ class PortalApi {
     ..post('/invites/<code>/accept', _acceptInvite)
     ..delete('/consents/<id>', _revokeConsent)
     ..delete('/patients/<id>/data', _erase)
+    ..delete('/patients/<id>', _deleteAccount)
     ..post('/feedback', _feedback)
     ..post('/inquiry', _inquiry.handle)
     ..get('/groups', _listGroups)
@@ -1138,6 +1139,44 @@ class PortalApi {
       }
     }
     _audit(me.id, id, AuditAction.delete, true, '$count ölçüm silindi');
+    return _outcome(200, 'information', 'informational', 'deleted=$count');
+  }
+
+  /// Hasta hesabını uygulamadan kendisi siler ("Hesabı sil"). Unutulma
+  /// hakkına ek olarak hesap da kalkar: ölçümler ve uyarılar silinir, rızalar
+  /// biter, sahibi olduğu gruplar silinir, diğer gruplardan çıkar, oturum
+  /// anahtarı ve kurtarma kodu geçersiz olur. Erişim kayıtları yasal saklama
+  /// nedeniyle kalır.
+  Response _deleteAccount(Request request, String id) {
+    final me = _me(request);
+    if (me.role != Role.patient || me.id != id) {
+      return _outcome(
+        403,
+        'error',
+        'forbidden',
+        'Yalnızca hasta kendi hesabını siler',
+      );
+    }
+    final now = _now();
+    for (final c in store.consentsForPatient(id)) {
+      store.revokeConsent(c.id, now);
+    }
+    for (final g in store.groups().where((g) => g.ownerId == id).toList()) {
+      store.deleteGroup(g.id);
+    }
+    for (final m in store.membershipsOf(id)) {
+      store.removeMember(m.id);
+    }
+    final count = store.deleteObservations(id);
+    store.deleteAlertsFor(id);
+    store.deleteAccount(id);
+    _audit(
+      id,
+      id,
+      AuditAction.delete,
+      true,
+      'Hasta hesabını sildi: $count ölçüm silindi',
+    );
     return _outcome(200, 'information', 'informational', 'deleted=$count');
   }
 

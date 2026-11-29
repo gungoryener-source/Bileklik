@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 
 import '../../l10n/l10n.dart';
@@ -42,8 +44,15 @@ class _LanguageScreenState extends State<LanguageScreen> {
   String? get _code => _selected == _system ? null : _selected;
 
   Future<void> _done() async {
+    final device = DeviceScope.of(context);
     await SettingsScope.of(context).setLanguage(_code);
-    if (!mounted || widget.firstRun) return;
+    if (widget.firstRun) {
+      // Çıkış yapıldıysa eşleştirilmiş bilekliğe yeniden bağlanılır; ilk
+      // kurulumda eşleşme yoktur, bir şey olmaz.
+      unawaited(device.start());
+      return;
+    }
+    if (!mounted) return;
     Navigator.of(context).pop();
   }
 

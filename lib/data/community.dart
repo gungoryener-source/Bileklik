@@ -352,6 +352,16 @@ abstract class CommunityService extends ChangeNotifier {
 
   /// Sahibiyse grubu siler, üyeyse gruptan ayrılır. Paylaşım izni de biter.
   Future<void> leave(String groupId);
+
+  /// Hesap silinirken: kurduğu grupları siler, katıldıklarından çıkar.
+  /// Portal hesabı silindiyse bunu sunucu yapmıştır; portal sürümü yalnızca
+  /// listeyi boşaltır.
+  Future<void> forgetAll() async {
+    for (final g in [...myGroups, ...joinedGroups]) {
+      await leave(g.id);
+    }
+  }
+
   void markAllRead();
 }
 

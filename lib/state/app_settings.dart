@@ -1,4 +1,6 @@
+import 'dart:convert';
 import 'dart:math';
+import 'dart:typed_data';
 
 import 'package:flutter/material.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -11,6 +13,19 @@ enum ClockFormat { system, h24, h12 }
 
 /// Ölçü birimleri: metrik (km, °C) ya da ABD (mil, °F).
 enum UnitSystem { metric, imperial }
+
+/// Kişisel bilgilerdeki cinsiyet; bileklik kaloriyi buna göre hesaplar.
+enum Sex { female, male }
+
+/// [birth] doğum tarihindeki kişinin [now] anındaki yaşı.
+int ageOn(DateTime birth, DateTime now) {
+  var age = now.year - birth.year;
+  if (now.month < birth.month ||
+      (now.month == birth.month && now.day < birth.day)) {
+    age--;
+  }
+  return age;
+}
 
 /// Kullanıcının uygulama tercihleri (dil, saat biçimi, birimler, takma
 /// algılaması). Telefonda saklanır.
@@ -113,6 +128,10 @@ class AppSettings extends ChangeNotifier implements PortalCredentials {
   static const _communityReadKey = 'community_read_until';
   static const _communityNameKey = 'community_display_name';
   static const _aiConsentKey = 'ai_report_consent_at';
+  static const _nicknameKey = 'profile_nickname';
+  static const _birthKey = 'profile_birth_date';
+  static const _sexKey = 'profile_sex';
+  static const _photoKey = 'profile_photo';
 
   final SharedPreferences? _prefs;
   final SecretStore? _secrets;
@@ -231,6 +250,142 @@ class AppSettings extends ChangeNotifier implements PortalCredentials {
     _patientId = id;
     _prefs?.setString(_patientIdKey, id);
     return id;
+  }
+
+  // ------------------------------------------------------ kişisel bilgiler
+  // Telefonda saklanır, portala gitmez. Doğum tarihi ve cinsiyet bileklik
+  // bağlanınca kişisel bilgi komutuyla (0x02) bilekliğe de yazılır.
+
+  String? _nickname;
+  DateTime? _birthDate;
+  Sex? _sex;
+  Uint8List? _photo;
+  bool _personalLoaded = false;
+
+  void _loadPersonal() {
+    if (_personalLoaded) return;
+    _personalLoaded = true;
+    final p = _prefs;
+    if (p == null) return;
+    _nickname = p.getString(_nicknameKey);
+    _birthDate = DateTime.tryParse(p.getString(_birthKey) ?? '');
+    _sex = _byName(Sex.values, p.getString(_sexKey));
+    final photo = p.getString(_photoKey);
+    if (photo != null) {
+      try {
+        _photo = base64Decode(photo);
+      } on FormatException {
+        _photo = null;
+      }
+    }
+  }
+
+  /// Takma ad; boşsa null.
+  String? get nickname {
+    _loadPersonal();
+    return _nickname;
+  }
+
+  Future<void> setNickname(String? v) async {
+    _loadPersonal();
+    final t = v?.trim();
+    _nickname = t == null || t.isEmpty ? null : t;
+    notifyListeners();
+    final p = _prefs;
+    if (p == null) return;
+    if (_nickname == null) {
+      await p.remove(_nicknameKey);
+    } else {
+      await p.setString(_nicknameKey, _nickname!);
+    }
+  }
+
+  /// Doğum tarihi (yalnızca gün); girilmediyse null.
+  DateTime? get birthDate {
+    _loadPersonal();
+    return _birthDate;
+  }
+
+  Future<void> setBirthDate(DateTime d) async {
+    _loadPersonal();
+    _birthDate = DateTime(d.year, d.month, d.day);
+    notifyListeners();
+    final iso =
+        '${d.year.toString().padLeft(4, '0')}-'
+        '${d.month.toString().padLeft(2, '0')}-'
+        '${d.day.toString().padLeft(2, '0')}';
+    await _prefs?.setString(_birthKey, iso);
+  }
+
+  Sex? get sex {
+    _loadPersonal();
+    return _sex;
+  }
+
+  Future<void> setSex(Sex v) async {
+    _loadPersonal();
+    _sex = v;
+    notifyListeners();
+    await _prefs?.setString(_sexKey, v.name);
+  }
+
+  /// Profil resmi (küçültülmüş JPEG baytları); yoksa null.
+  Uint8List? get photo {
+    _loadPersonal();
+    return _photo;
+  }
+
+  Future<void> setPhoto(Uint8List? bytes) async {
+    _loadPersonal();
+    _photo = bytes;
+    notifyListeners();
+    final p = _prefs;
+    if (p == null) return;
+    if (bytes == null) {
+      await p.remove(_photoKey);
+    } else {
+      await p.setString(_photoKey, base64Encode(bytes));
+    }
+  }
+
+  // ------------------------------------------------------- oturum ve silme
+
+  /// "Çıkış yap": hiçbir şey silinmez, uygulama ilk açılış ekranına döner.
+  /// Ölçümler, kişisel bilgiler ve portal hesabı telefonda kalır; dil yeniden
+  /// seçilince kaldığı yerden devam eder.
+  Future<void> signOut() async {
+    _chosen = false;
+    notifyListeners();
+    await _prefs?.setBool(_chosenKey, false);
+  }
+
+  /// "Hesabı sil"in telefon tarafı: tüm tercihler, kişisel bilgiler, portal
+  /// oturum anahtarı ve kurtarma kodu silinir, yeni takma kimlik üretilir.
+  /// Uygulama ilk açılış ekranına döner. Veritabanı anahtarı kalır (açık
+  /// veritabanı onunla çalışır; içi ayrıca boşaltılır).
+  Future<void> eraseAll() async {
+    await _prefs?.clear();
+    await _secrets?.write(_portalTokenKey, null);
+    await _secrets?.write(_recoveryKey, null);
+    _portalToken = null;
+    _recoveryCode = null;
+    _patientId = null;
+    _lastPortalUpload = null;
+    _aiConsentAt = null;
+    _heightCm = null;
+    _communityRead = null;
+    _communityName = null;
+    _nickname = null;
+    _birthDate = null;
+    _sex = null;
+    _photo = null;
+    _personalLoaded = true;
+    _clock = ClockFormat.system;
+    _units = UnitSystem.metric;
+    _wearDetection = true;
+    _language = null;
+    _chosen = false;
+    notifyListeners();
   }
 
   /// Boy (cm); VKİ hesabı için. Bileklik bağlı değilken de bilinsin diye

@@ -1915,7 +1915,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get privacyRightsBody =>
-      'Under KVKK Article 11 you can ask whether your data is processed, ask for it to be corrected or deleted, and withdraw consent. In the app you can remove sharing under Profile > Doctors and research and Profile > Health community, delete your portal data under Profile > Portal account, and get all your data as a FHIR file under Profile > Export my data.';
+      'Under KVKK Article 11 you can ask whether your data is processed, ask for it to be corrected or deleted, and withdraw consent. In the app you can remove sharing under Profile > Doctors and research and Profile > Health community, delete your portal data under Profile > Portal account, and get all your data as a FHIR file under Profile > Export my data. To delete your account completely, go to Profile > Personal info > Delete account: all data on the phone and your portal account are deleted and your sharing ends.';
 
   @override
   String get privacyRightsTitle => 'Your rights';
@@ -1929,7 +1929,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get privacyStorageBody =>
-      'Measurements are kept on your phone in an encrypted database whose key lives in the phone\'s secure area (iOS Keychain, Android Keystore). This data is not included in phone backups. Only the types you choose to share go to the portal, where they are also stored encrypted.';
+      'Measurements are kept on your phone in an encrypted database whose key lives in the phone\'s secure area (iOS Keychain, Android Keystore). This data is not included in phone backups. Only the types you choose to share go to the portal, where they are also stored encrypted. Your nickname, date of birth and profile picture stay on your phone; the age calculated from your date of birth is written to the wristband.';
 
   @override
   String get privacyStorageTitle => 'Where is the data kept?';
@@ -4561,4 +4561,93 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get pairScanAgain => 'Search again';
+
+  @override
+  String get personalPhotoChange => 'Change profile picture';
+
+  @override
+  String get personalPhotoGallery => 'Choose from library';
+
+  @override
+  String get personalPhotoCamera => 'Take photo';
+
+  @override
+  String get personalPhotoRemove => 'Remove picture';
+
+  @override
+  String get personalPhotoFailed => 'Couldn’t get the photo.';
+
+  @override
+  String get personalPhotoNote => 'The picture is stored on this phone only.';
+
+  @override
+  String get personalNickname => 'Nickname';
+
+  @override
+  String get personalBirthDate => 'Date of birth';
+
+  @override
+  String get personalSex => 'Sex';
+
+  @override
+  String get personalAdd => 'Add';
+
+  @override
+  String personalHeightValue(int cm) {
+    return '$cm cm';
+  }
+
+  @override
+  String get personalAccount => 'Account';
+
+  @override
+  String personalAccountPortal(String id) {
+    return 'Portal · $id';
+  }
+
+  @override
+  String get personalAccountLocal => 'This phone only';
+
+  @override
+  String get personalDelete => 'Delete account';
+
+  @override
+  String get personalDeleteWarning =>
+      'This can’t be undone once deleted. Please be careful.';
+
+  @override
+  String get personalSignOut => 'Sign out';
+
+  @override
+  String get personalDeviceSaveFailed =>
+      'Saved on the phone; couldn’t write it to the wristband.';
+
+  @override
+  String get signOutTitle => 'Sign out?';
+
+  @override
+  String get signOutBody =>
+      'Your measurements, personal info and portal account stay on this phone; the wristband is disconnected. The app returns to the welcome screen, and you continue where you left off once you choose a language.';
+
+  @override
+  String get deleteAccountTitle => 'Delete your account?';
+
+  @override
+  String get deleteAccountBody =>
+      'All measurements, ECG recordings, personal info and settings on this phone are deleted and the wristband is unpaired. Sharing with doctors, institutions and family ends; your portal account and data are deleted. Access logs are kept because the law requires it. This can’t be undone.';
+
+  @override
+  String deleteAccountType(String word) {
+    return 'Type $word to confirm';
+  }
+
+  @override
+  String get deleteAccountWord => 'DELETE';
+
+  @override
+  String get deleteAccountButton => 'Delete permanently';
+
+  @override
+  String get deleteAccountFailed =>
+      'Couldn’t reach the portal; nothing was deleted. Check your internet connection and try again.';
 }

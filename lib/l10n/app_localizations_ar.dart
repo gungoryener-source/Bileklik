@@ -1916,7 +1916,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get privacyRightsBody =>
-      'بموجب المادة 11 من KVKK يمكنك أن تسأل إن كانت بياناتك تُعالج، وأن تطلب تصحيحها أو حذفها، وأن تسحب موافقتك. في التطبيق يمكنك إزالة المشاركة من الملف الشخصي > الأطباء ومؤسسات البحث والملف الشخصي > مجتمع الصحة، وحذف بياناتك في البوابة من الملف الشخصي > حساب البوابة، والحصول على جميع بياناتك كملف FHIR من الملف الشخصي > تصدير بياناتي.';
+      'بموجب المادة 11 من KVKK يمكنك أن تسأل إن كانت بياناتك تُعالج، وأن تطلب تصحيحها أو حذفها، وأن تسحب موافقتك. في التطبيق يمكنك إزالة المشاركة من الملف الشخصي > الأطباء ومؤسسات البحث والملف الشخصي > مجتمع الصحة، وحذف بياناتك في البوابة من الملف الشخصي > حساب البوابة، والحصول على جميع بياناتك كملف FHIR من الملف الشخصي > تصدير بياناتي. لحذف حسابك بالكامل انتقل إلى الملف الشخصي > المعلومات الشخصية > حذف الحساب: تُحذف جميع البيانات على الهاتف وحسابك في البوابة وتنتهي مشاركاتك.';
 
   @override
   String get privacyRightsTitle => 'حقوقك';
@@ -1930,7 +1930,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get privacyStorageBody =>
-      'تُحفظ القياسات على هاتفك في قاعدة بيانات مشفرة، ومفتاحها في المنطقة الآمنة للهاتف (iOS Keychain وAndroid Keystore). لا تدخل هذه البيانات في نسخ الهاتف الاحتياطية. لا يُرسل إلى البوابة إلا الأنواع التي تختار مشاركتها، وتُحفظ هناك مشفرة أيضًا.';
+      'تُحفظ القياسات على هاتفك في قاعدة بيانات مشفرة، ومفتاحها في المنطقة الآمنة للهاتف (iOS Keychain وAndroid Keystore). لا تدخل هذه البيانات في نسخ الهاتف الاحتياطية. لا يُرسل إلى البوابة إلا الأنواع التي تختار مشاركتها، وتُحفظ هناك مشفرة أيضًا. يبقى اسمك المستعار وتاريخ ميلادك وصورة ملفك الشخصي على هاتفك فقط؛ ويُكتب العمر المحسوب من تاريخ ميلادك في السوار.';
 
   @override
   String get privacyStorageTitle => 'أين تُحفظ البيانات؟';
@@ -4524,4 +4524,93 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get pairScanAgain => 'ابحث مجددًا';
+
+  @override
+  String get personalPhotoChange => 'تغيير صورة الملف الشخصي';
+
+  @override
+  String get personalPhotoGallery => 'اختيار من المعرض';
+
+  @override
+  String get personalPhotoCamera => 'التقاط صورة';
+
+  @override
+  String get personalPhotoRemove => 'إزالة الصورة';
+
+  @override
+  String get personalPhotoFailed => 'تعذّر الحصول على الصورة.';
+
+  @override
+  String get personalPhotoNote => 'تُحفظ الصورة على هذا الهاتف فقط.';
+
+  @override
+  String get personalNickname => 'الاسم المستعار';
+
+  @override
+  String get personalBirthDate => 'تاريخ الميلاد';
+
+  @override
+  String get personalSex => 'الجنس';
+
+  @override
+  String get personalAdd => 'إضافة';
+
+  @override
+  String personalHeightValue(int cm) {
+    return '$cm سم';
+  }
+
+  @override
+  String get personalAccount => 'الحساب';
+
+  @override
+  String personalAccountPortal(String id) {
+    return 'البوابة · $id';
+  }
+
+  @override
+  String get personalAccountLocal => 'على هذا الهاتف فقط';
+
+  @override
+  String get personalDelete => 'حذف الحساب';
+
+  @override
+  String get personalDeleteWarning =>
+      'لا يمكن التراجع عن الحذف، يُرجى الانتباه.';
+
+  @override
+  String get personalSignOut => 'تسجيل الخروج';
+
+  @override
+  String get personalDeviceSaveFailed =>
+      'حُفظ على الهاتف؛ تعذّرت كتابته في السوار.';
+
+  @override
+  String get signOutTitle => 'تسجيل الخروج؟';
+
+  @override
+  String get signOutBody =>
+      'تبقى قياساتك ومعلوماتك الشخصية وحسابك في البوابة على هذا الهاتف، ويُقطع الاتصال بالسوار. يعود التطبيق إلى شاشة البداية، وتتابع من حيث توقفت بعد اختيار اللغة.';
+
+  @override
+  String get deleteAccountTitle => 'حذف حسابك؟';
+
+  @override
+  String get deleteAccountBody =>
+      'تُحذف جميع القياسات وتسجيلات تخطيط القلب والمعلومات الشخصية والإعدادات على هذا الهاتف، ويُلغى إقران السوار. تنتهي مشاركاتك مع الأطباء والمؤسسات والعائلة، ويُحذف حسابك وبياناتك في البوابة. تُحفظ سجلات الوصول لأن القانون يفرض ذلك. لا يمكن التراجع عن هذا الإجراء.';
+
+  @override
+  String deleteAccountType(String word) {
+    return 'اكتب $word للتأكيد';
+  }
+
+  @override
+  String get deleteAccountWord => 'حذف';
+
+  @override
+  String get deleteAccountButton => 'حذف نهائي';
+
+  @override
+  String get deleteAccountFailed =>
+      'تعذّر الوصول إلى البوابة؛ لم يُحذف شيء. تحقق من اتصالك بالإنترنت وحاول مجددًا.';
 }

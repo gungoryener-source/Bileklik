@@ -1924,7 +1924,7 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get privacyRightsBody =>
-      'Nach KVKK Art. 11 können Sie Auskunft verlangen, ob Ihre Daten verarbeitet werden, deren Berichtigung oder Löschung verlangen und Ihre Einwilligung widerrufen. In der App können Sie Freigaben unter Profil > Ärzte und Forschung sowie Profil > Gesundheitsgemeinschaft entfernen, Ihre Portaldaten unter Profil > Portal-Konto löschen und alle Daten unter Profil > Meine Daten exportieren als FHIR-Datei erhalten.';
+      'Nach KVKK Art. 11 können Sie Auskunft verlangen, ob Ihre Daten verarbeitet werden, deren Berichtigung oder Löschung verlangen und Ihre Einwilligung widerrufen. In der App können Sie Freigaben unter Profil > Ärzte und Forschung sowie Profil > Gesundheitsgemeinschaft entfernen, Ihre Portaldaten unter Profil > Portal-Konto löschen und alle Daten unter Profil > Meine Daten exportieren als FHIR-Datei erhalten. Um Ihr Konto vollständig zu löschen: Profil > Persönliche Daten > Konto löschen. Alle Daten auf dem Telefon und Ihr Portalkonto werden gelöscht, Ihre Freigaben enden.';
 
   @override
   String get privacyRightsTitle => 'Ihre Rechte';
@@ -1938,7 +1938,7 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get privacyStorageBody =>
-      'Die Messwerte liegen auf Ihrem Telefon in einer verschlüsselten Datenbank; der Schlüssel liegt im geschützten Bereich des Telefons (iOS Keychain, Android Keystore). Diese Daten sind nicht Teil von Telefon-Backups. Ins Portal gehen nur die Datentypen, die Sie teilen möchten; auch dort werden sie verschlüsselt gespeichert.';
+      'Die Messwerte liegen auf Ihrem Telefon in einer verschlüsselten Datenbank; der Schlüssel liegt im geschützten Bereich des Telefons (iOS Keychain, Android Keystore). Diese Daten sind nicht Teil von Telefon-Backups. Ins Portal gehen nur die Datentypen, die Sie teilen möchten; auch dort werden sie verschlüsselt gespeichert. Spitzname, Geburtsdatum und Profilbild bleiben auf Ihrem Telefon; das daraus berechnete Alter wird ins Armband geschrieben.';
 
   @override
   String get privacyStorageTitle => 'Wo werden die Daten gespeichert?';
@@ -4575,4 +4575,94 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get pairScanAgain => 'Erneut suchen';
+
+  @override
+  String get personalPhotoChange => 'Profilbild ändern';
+
+  @override
+  String get personalPhotoGallery => 'Aus Mediathek wählen';
+
+  @override
+  String get personalPhotoCamera => 'Foto aufnehmen';
+
+  @override
+  String get personalPhotoRemove => 'Bild entfernen';
+
+  @override
+  String get personalPhotoFailed => 'Foto konnte nicht geladen werden.';
+
+  @override
+  String get personalPhotoNote =>
+      'Das Bild wird nur auf diesem Telefon gespeichert.';
+
+  @override
+  String get personalNickname => 'Spitzname';
+
+  @override
+  String get personalBirthDate => 'Geburtsdatum';
+
+  @override
+  String get personalSex => 'Geschlecht';
+
+  @override
+  String get personalAdd => 'Hinzufügen';
+
+  @override
+  String personalHeightValue(int cm) {
+    return '$cm cm';
+  }
+
+  @override
+  String get personalAccount => 'Konto';
+
+  @override
+  String personalAccountPortal(String id) {
+    return 'Portal · $id';
+  }
+
+  @override
+  String get personalAccountLocal => 'Nur auf diesem Telefon';
+
+  @override
+  String get personalDelete => 'Konto löschen';
+
+  @override
+  String get personalDeleteWarning =>
+      'Das Löschen kann nicht rückgängig gemacht werden. Bitte seien Sie vorsichtig.';
+
+  @override
+  String get personalSignOut => 'Abmelden';
+
+  @override
+  String get personalDeviceSaveFailed =>
+      'Auf dem Telefon gespeichert; konnte nicht ins Armband geschrieben werden.';
+
+  @override
+  String get signOutTitle => 'Abmelden?';
+
+  @override
+  String get signOutBody =>
+      'Messwerte, persönliche Daten und Portalkonto bleiben auf diesem Telefon; das Armband wird getrennt. Die App kehrt zum Startbildschirm zurück, nach der Sprachwahl machen Sie dort weiter, wo Sie aufgehört haben.';
+
+  @override
+  String get deleteAccountTitle => 'Konto löschen?';
+
+  @override
+  String get deleteAccountBody =>
+      'Alle Messwerte, EKG-Aufzeichnungen, persönlichen Daten und Einstellungen auf diesem Telefon werden gelöscht, die Armband-Kopplung wird aufgehoben. Freigaben für Ärzte, Einrichtungen und Familie enden; Ihr Portalkonto und Ihre Daten werden gelöscht. Zugriffsprotokolle bleiben aus rechtlichen Gründen erhalten. Dies kann nicht rückgängig gemacht werden.';
+
+  @override
+  String deleteAccountType(String word) {
+    return 'Zum Bestätigen $word eingeben';
+  }
+
+  @override
+  String get deleteAccountWord => 'LÖSCHEN';
+
+  @override
+  String get deleteAccountButton => 'Endgültig löschen';
+
+  @override
+  String get deleteAccountFailed =>
+      'Portal nicht erreichbar; nichts wurde gelöscht. Prüfen Sie Ihre Internetverbindung und versuchen Sie es erneut.';
 }

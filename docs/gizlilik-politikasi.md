@@ -14,7 +14,7 @@ Bilekliğin ölçtükleri: nabız, kalp atış hızı değişkenliği (HRV), kan
 
 ## Veriler nerede durur?
 
-Ölçümler telefonunuzda şifreli bir veritabanında durur; anahtarı telefonun güvenli bölgesindedir (iOS Keychain, Android Keystore). Bu veriler telefon yedeğine girmez. Portala yalnızca paylaşmayı seçtiğiniz türler gider ve orada da şifreli saklanır.
+Ölçümler telefonunuzda şifreli bir veritabanında durur; anahtarı telefonun güvenli bölgesindedir (iOS Keychain, Android Keystore). Bu veriler telefon yedeğine girmez. Portala yalnızca paylaşmayı seçtiğiniz türler gider ve orada da şifreli saklanır. Takma adınız, doğum tarihiniz ve profil resminiz yalnızca telefonda kalır; doğum tarihinizden hesaplanan yaş bilekliğe yazılır.
 
 ## Neden işliyoruz?
 
@@ -46,7 +46,7 @@ Telefondaki veriler uygulamayı silene kadar kalır. Portaldaki ölçümler siz 
 
 ## Haklarınız
 
-KVKK madde 11 kapsamında verilerinizin işlenip işlenmediğini öğrenebilir, düzeltilmesini ya da silinmesini isteyebilir, rızanızı geri alabilirsiniz. Uygulamadan: paylaşımları Profil > Hekim ve araştırma kurumu ile Profil > Sağlık topluluğu bölümlerinden kaldırabilir, portaldaki verilerinizi Profil > Portal hesabı'ndan silebilir, tüm verinizi Profil > Verilerimi dışa aktar ile FHIR dosyası olarak alabilirsiniz.
+KVKK madde 11 kapsamında verilerinizin işlenip işlenmediğini öğrenebilir, düzeltilmesini ya da silinmesini isteyebilir, rızanızı geri alabilirsiniz. Uygulamadan: paylaşımları Profil > Hekim ve araştırma kurumu ile Profil > Sağlık topluluğu bölümlerinden kaldırabilir, portaldaki verilerinizi Profil > Portal hesabı'ndan silebilir, tüm verinizi Profil > Verilerimi dışa aktar ile FHIR dosyası olarak alabilirsiniz. Hesabınızı tamamen silmek için Profil > Kişisel bilgiler > Hesabı sil: telefondaki tüm veriler ve portaldaki hesabınız silinir, paylaşımlarınız biter.
 
 ## İletişim
 
@@ -64,5 +64,6 @@ Veri sorumlusunun unvanı, adresi ve başvuru yolu yayından önce burada yer al
 | Portalda şifreli | `EncryptedPortalStore` (AES-256-GCM) |
 | Her erişim kaydedilir | portal `AuditEntry`, `GET /fhir/AuditEvent` |
 | Portaldaki verileri silme | Profil > Portal hesabı, `DELETE /patients/<id>/data` |
+| Hesabı silme | Profil > Kişisel bilgiler > Hesabı sil (`deleteAccount`), `DELETE /patients/<id>` |
 | Dışa aktarma | Profil > Verilerimi dışa aktar (`FhirExporter`) |
 | Geri bildirim kimliğe bağlanmaz | `POST /feedback` anahtarsız |

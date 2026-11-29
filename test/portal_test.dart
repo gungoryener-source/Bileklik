@@ -11,6 +11,7 @@ import 'package:bileklik/data/portal.dart';
 import 'package:bileklik/data/secrets.dart';
 import 'package:bileklik/device/fake_device.dart';
 import 'package:bileklik/main.dart';
+import 'package:bileklik/state/account_actions.dart';
 import 'package:bileklik/state/app_settings.dart';
 import 'package:bileklik/state/device_controller.dart';
 import 'package:bileklik/ui/screens/connections_screen.dart';
@@ -665,6 +666,60 @@ void main() {
       expect(refreshed, 1);
       expect(service.connections, isEmpty);
       expect(community.sharedScopes, isEmpty);
+    },
+  );
+
+  test(
+    'hesabı sil: portal hesabı biter; portala ulaşılamazsa hiçbir şey silinmez',
+    () async {
+      final b = _Backend();
+      final settings = AppSettings.memory();
+      final client = _client(b, settings);
+      final service = PortalConnectionService(client);
+      final community = PortalCommunityService(client);
+      final account = PortalAccountService(client);
+      final code = await b.invite(['heartRate']);
+      await service.connect((await service.lookup(code))!, {
+        ShareScope.heartRate,
+      });
+      final id = settings.patientId;
+      final store = MemoryHealthStore()
+        ..addMeasurements([
+          Measurement(MetricType.heartRate, DateTime(2026, 11, 1), 70),
+        ]);
+      final device = DeviceController(FakeDevice(), store: store);
+      await settings.setNickname('Yener');
+
+      Future<void> delete() => deleteAccount(
+        settings: settings,
+        device: device,
+        connections: service,
+        community: community,
+        portal: account,
+      );
+
+      b.offline = true;
+      await expectLater(delete(), throwsA(isA<ConnectionUnavailable>()));
+      expect(store.latest(MetricType.heartRate), isNotNull);
+      expect(settings.portalToken, isNotNull);
+      expect(settings.nickname, 'Yener');
+      expect(service.connections, hasLength(1));
+      expect(b.store.account(id), isNotNull);
+
+      b.offline = false;
+      await delete();
+      expect(b.store.account(id), isNull);
+      expect(
+        b.store.consentsForPatient(id).every((c) => c.revokedAt != null),
+        isTrue,
+      );
+      expect(service.connections, isEmpty);
+      expect(store.latest(MetricType.heartRate), isNull);
+      expect(settings.portalToken, isNull);
+      expect(settings.nickname, isNull);
+      expect(settings.languageChosen, isFalse);
+      // Yeni hesap açılırsa eski kimlik kullanılmaz.
+      expect(settings.patientId, isNot(id));
     },
   );
 }

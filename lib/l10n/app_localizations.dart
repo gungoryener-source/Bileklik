@@ -3223,7 +3223,7 @@ abstract class AppLocalizations {
   /// No description provided for @privacyRightsBody.
   ///
   /// In tr, this message translates to:
-  /// **'KVKK madde 11 kapsamında verilerinizin işlenip işlenmediğini öğrenebilir, düzeltilmesini ya da silinmesini isteyebilir, rızanızı geri alabilirsiniz. Uygulamadan: paylaşımları Profil > Hekim ve araştırma kurumu ile Profil > Sağlık topluluğu bölümlerinden kaldırabilir, portaldaki verilerinizi Profil > Portal hesabı\'ndan silebilir, tüm verinizi Profil > Verilerimi dışa aktar ile FHIR dosyası olarak alabilirsiniz.'**
+  /// **'KVKK madde 11 kapsamında verilerinizin işlenip işlenmediğini öğrenebilir, düzeltilmesini ya da silinmesini isteyebilir, rızanızı geri alabilirsiniz. Uygulamadan: paylaşımları Profil > Hekim ve araştırma kurumu ile Profil > Sağlık topluluğu bölümlerinden kaldırabilir, portaldaki verilerinizi Profil > Portal hesabı\'ndan silebilir, tüm verinizi Profil > Verilerimi dışa aktar ile FHIR dosyası olarak alabilirsiniz. Hesabınızı tamamen silmek için Profil > Kişisel bilgiler > Hesabı sil: telefondaki tüm veriler ve portaldaki hesabınız silinir, paylaşımlarınız biter.'**
   String get privacyRightsBody;
 
   /// No description provided for @privacyRightsTitle.
@@ -3247,7 +3247,7 @@ abstract class AppLocalizations {
   /// No description provided for @privacyStorageBody.
   ///
   /// In tr, this message translates to:
-  /// **'Ölçümler telefonunuzda şifreli bir veritabanında durur; anahtarı telefonun güvenli bölgesindedir (iOS Keychain, Android Keystore). Bu veriler telefon yedeğine girmez. Portala yalnızca paylaşmayı seçtiğiniz türler gider ve orada da şifreli saklanır.'**
+  /// **'Ölçümler telefonunuzda şifreli bir veritabanında durur; anahtarı telefonun güvenli bölgesindedir (iOS Keychain, Android Keystore). Bu veriler telefon yedeğine girmez. Portala yalnızca paylaşmayı seçtiğiniz türler gider ve orada da şifreli saklanır. Takma adınız, doğum tarihiniz ve profil resminiz yalnızca telefonda kalır; doğum tarihinizden hesaplanan yaş bilekliğe yazılır.'**
   String get privacyStorageBody;
 
   /// No description provided for @privacyStorageTitle.
@@ -7581,6 +7581,162 @@ abstract class AppLocalizations {
   /// In tr, this message translates to:
   /// **'Yeniden ara'**
   String get pairScanAgain;
+
+  /// No description provided for @personalPhotoChange.
+  ///
+  /// In tr, this message translates to:
+  /// **'Profil resmini değiştir'**
+  String get personalPhotoChange;
+
+  /// No description provided for @personalPhotoGallery.
+  ///
+  /// In tr, this message translates to:
+  /// **'Galeriden seç'**
+  String get personalPhotoGallery;
+
+  /// No description provided for @personalPhotoCamera.
+  ///
+  /// In tr, this message translates to:
+  /// **'Fotoğraf çek'**
+  String get personalPhotoCamera;
+
+  /// No description provided for @personalPhotoRemove.
+  ///
+  /// In tr, this message translates to:
+  /// **'Resmi kaldır'**
+  String get personalPhotoRemove;
+
+  /// No description provided for @personalPhotoFailed.
+  ///
+  /// In tr, this message translates to:
+  /// **'Fotoğraf alınamadı.'**
+  String get personalPhotoFailed;
+
+  /// No description provided for @personalPhotoNote.
+  ///
+  /// In tr, this message translates to:
+  /// **'Resim yalnızca bu telefonda saklanır.'**
+  String get personalPhotoNote;
+
+  /// No description provided for @personalNickname.
+  ///
+  /// In tr, this message translates to:
+  /// **'Takma ad'**
+  String get personalNickname;
+
+  /// No description provided for @personalBirthDate.
+  ///
+  /// In tr, this message translates to:
+  /// **'Doğum tarihi'**
+  String get personalBirthDate;
+
+  /// No description provided for @personalSex.
+  ///
+  /// In tr, this message translates to:
+  /// **'Cinsiyet'**
+  String get personalSex;
+
+  /// No description provided for @personalAdd.
+  ///
+  /// In tr, this message translates to:
+  /// **'Ekle'**
+  String get personalAdd;
+
+  /// No description provided for @personalHeightValue.
+  ///
+  /// In tr, this message translates to:
+  /// **'{cm} cm'**
+  String personalHeightValue(int cm);
+
+  /// No description provided for @personalAccount.
+  ///
+  /// In tr, this message translates to:
+  /// **'Hesap'**
+  String get personalAccount;
+
+  /// No description provided for @personalAccountPortal.
+  ///
+  /// In tr, this message translates to:
+  /// **'Portal · {id}'**
+  String personalAccountPortal(String id);
+
+  /// No description provided for @personalAccountLocal.
+  ///
+  /// In tr, this message translates to:
+  /// **'Yalnızca bu telefonda'**
+  String get personalAccountLocal;
+
+  /// No description provided for @personalDelete.
+  ///
+  /// In tr, this message translates to:
+  /// **'Hesabı sil'**
+  String get personalDelete;
+
+  /// No description provided for @personalDeleteWarning.
+  ///
+  /// In tr, this message translates to:
+  /// **'Silindikten sonra geri alınamaz, lütfen dikkatli olun.'**
+  String get personalDeleteWarning;
+
+  /// No description provided for @personalSignOut.
+  ///
+  /// In tr, this message translates to:
+  /// **'Çıkış yap'**
+  String get personalSignOut;
+
+  /// No description provided for @personalDeviceSaveFailed.
+  ///
+  /// In tr, this message translates to:
+  /// **'Telefona kaydedildi; bilekliğe yazılamadı.'**
+  String get personalDeviceSaveFailed;
+
+  /// No description provided for @signOutTitle.
+  ///
+  /// In tr, this message translates to:
+  /// **'Çıkış yapılsın mı?'**
+  String get signOutTitle;
+
+  /// No description provided for @signOutBody.
+  ///
+  /// In tr, this message translates to:
+  /// **'Ölçümleriniz, kişisel bilgileriniz ve portal hesabınız bu telefonda kalır; bileklik bağlantısı kesilir. Uygulama ilk açılış ekranına döner, dili seçince kaldığınız yerden devam edersiniz.'**
+  String get signOutBody;
+
+  /// No description provided for @deleteAccountTitle.
+  ///
+  /// In tr, this message translates to:
+  /// **'Hesabınız silinsin mi?'**
+  String get deleteAccountTitle;
+
+  /// No description provided for @deleteAccountBody.
+  ///
+  /// In tr, this message translates to:
+  /// **'Bu telefondaki tüm ölçümler, EKG kayıtları, kişisel bilgiler ve ayarlar silinir, bileklik eşleşmesi kaldırılır. Hekim, kurum ve aile paylaşımlarınız biter; portaldaki hesabınız ve verileriniz silinir. Erişim kayıtları yasal yükümlülük nedeniyle tutulur. Bu işlem geri alınamaz.'**
+  String get deleteAccountBody;
+
+  /// No description provided for @deleteAccountType.
+  ///
+  /// In tr, this message translates to:
+  /// **'Onaylamak için {word} yazın'**
+  String deleteAccountType(String word);
+
+  /// No description provided for @deleteAccountWord.
+  ///
+  /// In tr, this message translates to:
+  /// **'SİL'**
+  String get deleteAccountWord;
+
+  /// No description provided for @deleteAccountButton.
+  ///
+  /// In tr, this message translates to:
+  /// **'Kalıcı olarak sil'**
+  String get deleteAccountButton;
+
+  /// No description provided for @deleteAccountFailed.
+  ///
+  /// In tr, this message translates to:
+  /// **'Portala ulaşılamadı; hiçbir şey silinmedi. İnternet bağlantınızı kontrol edip yeniden deneyin.'**
+  String get deleteAccountFailed;
 }
 
 class _AppLocalizationsDelegate

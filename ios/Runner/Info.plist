@@ -36,11 +36,13 @@
 	<key>NSBluetoothAlwaysUsageDescription</key>
 	<string>Bileklik ölçümlerinizi telefona aktarmak için Bluetooth ile bilekliğe bağlanır.</string>
 	<key>NSCameraUsageDescription</key>
-	<string>Bilekliği eşleştirmek ve hekim ya da araştırma davetlerini okumak için QR kodu taranır.</string>
+	<string>Bilekliği eşleştirmek ve hekim ya da araştırma davetlerini okumak için QR kodu taranır; isterseniz profil fotoğrafı çekilir.</string>
 	<key>NSHealthShareUsageDescription</key>
 	<string>Bileklik verileriniz Apple Sağlık'a aktarılır; uygulama Apple Sağlık'taki verileri okumaz.</string>
 	<key>NSHealthUpdateUsageDescription</key>
 	<string>Seçtiğiniz bileklik verileri (adım, nabız, uyku ve diğerleri) Apple Sağlık'a yazılır.</string>
+	<key>NSPhotoLibraryUsageDescription</key>
+	<string>Seçtiğiniz fotoğraf profil resminiz olur ve yalnızca bu telefonda saklanır.</string>
 	<key>NSPhotoLibraryAddUsageDescription</key>
 	<string>Paylaştığınız rapor ya da görüntüyü Fotoğraflar'a kaydetmeyi seçerseniz kullanılır.</string>
 	<key>UIApplicationSceneManifest</key>

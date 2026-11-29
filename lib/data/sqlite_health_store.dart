@@ -293,6 +293,15 @@ class SqliteHealthStore extends MemoryHealthStore {
     _write(b, 'ölçümler veritabanından silinirken');
   }
 
+  @override
+  void onCleared() {
+    final b = _db.batch();
+    for (final t in const ['measurements', 'sleep', 'workouts', 'ecg']) {
+      b.delete(t);
+    }
+    _write(b, 'veritabanı silinirken');
+  }
+
   void _write(Batch b, String what) {
     _queue = _queue
         .then((_) async {

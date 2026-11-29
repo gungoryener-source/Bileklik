@@ -1886,7 +1886,7 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get privacyRightsBody =>
-      'KVKK madde 11 kapsamında verilerinizin işlenip işlenmediğini öğrenebilir, düzeltilmesini ya da silinmesini isteyebilir, rızanızı geri alabilirsiniz. Uygulamadan: paylaşımları Profil > Hekim ve araştırma kurumu ile Profil > Sağlık topluluğu bölümlerinden kaldırabilir, portaldaki verilerinizi Profil > Portal hesabı\'ndan silebilir, tüm verinizi Profil > Verilerimi dışa aktar ile FHIR dosyası olarak alabilirsiniz.';
+      'KVKK madde 11 kapsamında verilerinizin işlenip işlenmediğini öğrenebilir, düzeltilmesini ya da silinmesini isteyebilir, rızanızı geri alabilirsiniz. Uygulamadan: paylaşımları Profil > Hekim ve araştırma kurumu ile Profil > Sağlık topluluğu bölümlerinden kaldırabilir, portaldaki verilerinizi Profil > Portal hesabı\'ndan silebilir, tüm verinizi Profil > Verilerimi dışa aktar ile FHIR dosyası olarak alabilirsiniz. Hesabınızı tamamen silmek için Profil > Kişisel bilgiler > Hesabı sil: telefondaki tüm veriler ve portaldaki hesabınız silinir, paylaşımlarınız biter.';
 
   @override
   String get privacyRightsTitle => 'Haklarınız';
@@ -1900,7 +1900,7 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get privacyStorageBody =>
-      'Ölçümler telefonunuzda şifreli bir veritabanında durur; anahtarı telefonun güvenli bölgesindedir (iOS Keychain, Android Keystore). Bu veriler telefon yedeğine girmez. Portala yalnızca paylaşmayı seçtiğiniz türler gider ve orada da şifreli saklanır.';
+      'Ölçümler telefonunuzda şifreli bir veritabanında durur; anahtarı telefonun güvenli bölgesindedir (iOS Keychain, Android Keystore). Bu veriler telefon yedeğine girmez. Portala yalnızca paylaşmayı seçtiğiniz türler gider ve orada da şifreli saklanır. Takma adınız, doğum tarihiniz ve profil resminiz yalnızca telefonda kalır; doğum tarihinizden hesaplanan yaş bilekliğe yazılır.';
 
   @override
   String get privacyStorageTitle => 'Veriler nerede durur?';
@@ -4484,4 +4484,93 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get pairScanAgain => 'Yeniden ara';
+
+  @override
+  String get personalPhotoChange => 'Profil resmini değiştir';
+
+  @override
+  String get personalPhotoGallery => 'Galeriden seç';
+
+  @override
+  String get personalPhotoCamera => 'Fotoğraf çek';
+
+  @override
+  String get personalPhotoRemove => 'Resmi kaldır';
+
+  @override
+  String get personalPhotoFailed => 'Fotoğraf alınamadı.';
+
+  @override
+  String get personalPhotoNote => 'Resim yalnızca bu telefonda saklanır.';
+
+  @override
+  String get personalNickname => 'Takma ad';
+
+  @override
+  String get personalBirthDate => 'Doğum tarihi';
+
+  @override
+  String get personalSex => 'Cinsiyet';
+
+  @override
+  String get personalAdd => 'Ekle';
+
+  @override
+  String personalHeightValue(int cm) {
+    return '$cm cm';
+  }
+
+  @override
+  String get personalAccount => 'Hesap';
+
+  @override
+  String personalAccountPortal(String id) {
+    return 'Portal · $id';
+  }
+
+  @override
+  String get personalAccountLocal => 'Yalnızca bu telefonda';
+
+  @override
+  String get personalDelete => 'Hesabı sil';
+
+  @override
+  String get personalDeleteWarning =>
+      'Silindikten sonra geri alınamaz, lütfen dikkatli olun.';
+
+  @override
+  String get personalSignOut => 'Çıkış yap';
+
+  @override
+  String get personalDeviceSaveFailed =>
+      'Telefona kaydedildi; bilekliğe yazılamadı.';
+
+  @override
+  String get signOutTitle => 'Çıkış yapılsın mı?';
+
+  @override
+  String get signOutBody =>
+      'Ölçümleriniz, kişisel bilgileriniz ve portal hesabınız bu telefonda kalır; bileklik bağlantısı kesilir. Uygulama ilk açılış ekranına döner, dili seçince kaldığınız yerden devam edersiniz.';
+
+  @override
+  String get deleteAccountTitle => 'Hesabınız silinsin mi?';
+
+  @override
+  String get deleteAccountBody =>
+      'Bu telefondaki tüm ölçümler, EKG kayıtları, kişisel bilgiler ve ayarlar silinir, bileklik eşleşmesi kaldırılır. Hekim, kurum ve aile paylaşımlarınız biter; portaldaki hesabınız ve verileriniz silinir. Erişim kayıtları yasal yükümlülük nedeniyle tutulur. Bu işlem geri alınamaz.';
+
+  @override
+  String deleteAccountType(String word) {
+    return 'Onaylamak için $word yazın';
+  }
+
+  @override
+  String get deleteAccountWord => 'SİL';
+
+  @override
+  String get deleteAccountButton => 'Kalıcı olarak sil';
+
+  @override
+  String get deleteAccountFailed =>
+      'Portala ulaşılamadı; hiçbir şey silinmedi. İnternet bağlantınızı kontrol edip yeniden deneyin.';
 }
