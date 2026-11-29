@@ -17,6 +17,7 @@ import 'openapi.dart';
 import 'mailer.dart';
 import 'panel.dart';
 import 'passwords.dart';
+import 'patient_email.dart';
 import 'privacy_page.dart';
 import 'store.dart';
 
@@ -137,7 +138,13 @@ class PortalApi {
     ..post('/invites/<code>/accept', _acceptInvite)
     ..delete('/consents/<id>', _revokeConsent)
     ..delete('/patients/<id>/data', _erase)
+    // Önce sabit yol: yoksa 'email' hesap kimliği sanılır.
+    ..delete('/patients/email', _removeEmail)
     ..delete('/patients/<id>', _deleteAccount)
+    ..post('/patients/email', _requestEmail)
+    ..post('/patients/email/verify', _verifyEmail)
+    ..post('/login/email', _requestLogin)
+    ..post('/login/email/verify', _loginWithEmail)
     ..post('/feedback', _feedback)
     ..post('/inquiry', _inquiry.handle)
     ..get('/groups', _listGroups)
@@ -175,6 +182,8 @@ class PortalApi {
           'feedback',
           'recover',
           'inquiry',
+          'login/email',
+          'login/email/verify',
         }.contains(request.url.path)) {
       return inner(request);
     }
@@ -1165,6 +1174,161 @@ class PortalApi {
       'Hasta hesabını sildi: $count ölçüm silindi',
     );
     return _outcome(200, 'information', 'informational', 'deleted=$count');
+  }
+
+  // ------------------------------------------------------- e-postayla kayıt
+
+  /// E-posta kodları (kayıt teyidi ve giriş); bellekte.
+  late final _emailCodes = EmailCodes(now: _now, random: _random);
+
+  static String? _lang(Map<String, Object?>? body) => switch (body?['lang']) {
+    final String l when const {'tr', 'en', 'ar', 'de'}.contains(l) => l,
+    _ => null,
+  };
+
+  /// Hasta hesabına e-posta bağlamak için koda gönderir. Adres başka bir
+  /// hesaptaysa 409; teyit edilene kadar hesaba yazılmaz.
+  Future<Response> _requestEmail(Request request) async {
+    final me = _me(request);
+    final denied = _patientOnly(me);
+    if (denied != null) return denied;
+    final body = await _body(request);
+    final raw = body?['email'];
+    final email = raw is String ? EmailCodes.normalize(raw) : '';
+    if (!EmailCodes.validEmail(email)) {
+      return _outcome(400, 'error', 'invalid', 'Geçerli bir e-posta gerekli');
+    }
+    final owner = store.accountByEmail(email);
+    if (owner != null && owner.id != me.id) {
+      return _outcome(409, 'error', 'duplicate', 'Bu e-posta başka hesapta');
+    }
+    final code = _emailCodes.issue('reg:${me.id}', email: email);
+    if (code == null) {
+      return _outcome(
+        429,
+        'error',
+        'throttled',
+        'Biraz bekleyip yeniden deneyin',
+      );
+    }
+    await panel.mailer.send(
+      emailCodeMail(to: email, code: code, login: false, lang: _lang(body)),
+    );
+    return _json(202, {'sent': true});
+  }
+
+  /// Kod doğruysa e-posta hesaba teyitli olarak yazılır.
+  Future<Response> _verifyEmail(Request request) async {
+    final me = _me(request);
+    final denied = _patientOnly(me);
+    if (denied != null) return denied;
+    final code = (await _body(request))?['code'];
+    final ok = code is String && code.length <= 12
+        ? _emailCodes.check('reg:${me.id}', code)
+        : null;
+    if (ok == null) {
+      return _outcome(400, 'error', 'invalid', 'Kod yanlış ya da süresi doldu');
+    }
+    final owner = store.accountByEmail(ok.email);
+    if (owner != null && owner.id != me.id) {
+      return _outcome(409, 'error', 'duplicate', 'Bu e-posta başka hesapta');
+    }
+    store.updateAccount(me.copyWith(email: ok.email, emailConfirmed: true));
+    _audit(me.id, me.id, AuditAction.update, true, 'E-posta bağlandı');
+    return _json(200, {'email': ok.email});
+  }
+
+  Response _removeEmail(Request request) {
+    final me = _me(request);
+    final denied = _patientOnly(me);
+    if (denied != null) return denied;
+    store.updateAccount(me.copyWith(email: ''));
+    _emailCodes.forget('reg:${me.id}');
+    _audit(me.id, me.id, AuditAction.update, true, 'E-posta kaldırıldı');
+    return _json(200, {'email': null});
+  }
+
+  /// Başka telefonda giriş için kod gönderir. Adres kayıtlı olmasa da aynı
+  /// yanıt döner; böylece hangi adreslerin kayıtlı olduğu öğrenilemez.
+  Future<Response> _requestLogin(Request request) async {
+    final body = await _body(request);
+    final raw = body?['email'];
+    final email = raw is String ? EmailCodes.normalize(raw) : '';
+    if (!EmailCodes.validEmail(email)) {
+      return _outcome(400, 'error', 'invalid', 'Geçerli bir e-posta gerekli');
+    }
+    final a = store.accountByEmail(email);
+    if (a != null &&
+        a.role == Role.patient &&
+        a.emailConfirmed &&
+        !a.suspended) {
+      final code = _emailCodes.issue(
+        'login:$email',
+        email: email,
+        accountId: a.id,
+      );
+      if (code != null) {
+        await panel.mailer.send(
+          emailCodeMail(to: email, code: code, login: true, lang: _lang(body)),
+        );
+      }
+    }
+    return _json(202, {'sent': true});
+  }
+
+  /// Kod doğruysa hesap bu telefona geçer: kurtarma koduyla girişte olduğu
+  /// gibi yeni oturum anahtarı ve yeni kurtarma kodu verilir, eskileri biter.
+  Future<Response> _loginWithEmail(Request request) async {
+    final now = _now();
+    _recoveryFailures.removeWhere(
+      (t) => now.difference(t) >= const Duration(minutes: 1),
+    );
+    if (_recoveryFailures.length >= recoveryFailuresPerMinute) {
+      return _outcome(
+        429,
+        'error',
+        'throttled',
+        'Çok fazla deneme; sonra deneyin',
+      );
+    }
+    final body = await _body(request);
+    final rawEmail = body?['email'];
+    final code = body?['code'];
+    final email = rawEmail is String ? EmailCodes.normalize(rawEmail) : '';
+    final ok = code is String && code.length <= 12
+        ? _emailCodes.check('login:$email', code)
+        : null;
+    final account = ok?.accountId == null
+        ? null
+        : store.account(ok!.accountId!);
+    if (account == null ||
+        account.role != Role.patient ||
+        account.suspended ||
+        account.email != email) {
+      _recoveryFailures.add(now);
+      return _outcome(
+        404,
+        'error',
+        'not-found',
+        'Kod yanlış ya da süresi doldu',
+      );
+    }
+    final token = _newToken();
+    store.replaceToken(account.id, token);
+    final next = _issueRecovery(account.id);
+    _audit(
+      account.id,
+      account.id,
+      AuditAction.update,
+      true,
+      'Hesaba e-postayla yeni telefondan girildi',
+    );
+    return _json(200, {
+      'patientId': account.id,
+      'token': token,
+      'recoveryCode': next,
+      'email': email,
+    });
   }
 
   // -------------------------------------------------------------- yardımcı

@@ -1888,7 +1888,7 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get privacyDataBody =>
-      'Was das Armband misst: Herzfrequenz, Herzfrequenzvariabilität (HRV), Blutsauerstoff (SpO2), EKG, Schlaf, Schritte, Training, Körpertemperatur, Stress und geschätzter Blutdruck. Was Sie eingeben: Alter, Größe, Gewicht, Geschlecht, Körperzusammensetzung und Erinnerungen. Die Bluetooth-Adresse des Armbands. Name, Ausweisnummer, Telefon oder E-Mail werden nicht abgefragt; im Portal sind Sie nur unter einem zufälligen Pseudonym bekannt. Wenn Sie das Partnerformular auf unserer Website ausfüllen, werden Name, Organisation, E-Mail und Nachricht nur für unsere Antwort verschlüsselt gespeichert und nie mit Gesundheitsdaten verknüpft. Das Vorregistrierungsformular nimmt nur Ihre E-Mail-Adresse auf; sie wird für eine einzige Mitteilung verwendet, sobald die App in den Stores ist.';
+      'Was das Armband misst: Herzfrequenz, Herzfrequenzvariabilität (HRV), Blutsauerstoff (SpO2), EKG, Schlaf, Schritte, Training, Körpertemperatur, Stress und geschätzter Blutdruck. Was Sie eingeben: Alter, Größe, Gewicht, Geschlecht, Körperzusammensetzung und Erinnerungen. Die Bluetooth-Adresse des Armbands. Name, Ausweisnummer oder Telefon werden nicht abgefragt; im Portal sind Sie unter einem zufälligen Pseudonym bekannt. Ihre E-Mail-Adresse geben Sie nur an, wenn Sie sich von einem anderen Telefon bei Ihrem Konto anmelden möchten; sie wird verschlüsselt gespeichert, nur zum Senden von Bestätigungs- und Anmeldecodes verwendet und denen, die Ihre Gesundheitsdaten sehen, nicht angezeigt. Wenn Sie das Partnerformular auf unserer Website ausfüllen, werden Name, Organisation, E-Mail und Nachricht nur für unsere Antwort verschlüsselt gespeichert und nie mit Gesundheitsdaten verknüpft. Das Vorregistrierungsformular nimmt nur Ihre E-Mail-Adresse auf; sie wird für eine einzige Mitteilung verwendet, sobald die App in den Stores ist.';
 
   @override
   String get privacyDataTitle => 'Welche Daten verarbeiten wir?';
@@ -4665,4 +4665,104 @@ class AppLocalizationsDe extends AppLocalizations {
   @override
   String get deleteAccountFailed =>
       'Portal nicht erreichbar; nichts wurde gelöscht. Prüfen Sie Ihre Internetverbindung und versuchen Sie es erneut.';
+
+  @override
+  String get emailRow => 'E-Mail';
+
+  @override
+  String get emailTitle => 'Mit E-Mail registrieren';
+
+  @override
+  String get emailIntro =>
+      'Verknüpfen Sie Ihre E-Mail mit Ihrem Konto. Wenn Sie das Telefon wechseln, melden Sie sich mit einem Code an, der an diese Adresse geht; ohne Passwort. Die Adresse wird nur zum Senden von Codes verwendet.';
+
+  @override
+  String get emailField => 'E-Mail-Adresse';
+
+  @override
+  String get emailSend => 'Code senden';
+
+  @override
+  String emailCodeSent(String email) {
+    return 'Wir haben einen 6-stelligen Code an $email gesendet. Er ist 15 Minuten gültig.';
+  }
+
+  @override
+  String get emailCodeField => '6-stelliger Code';
+
+  @override
+  String get emailVerify => 'Bestätigen';
+
+  @override
+  String get emailResend => 'Code erneut senden';
+
+  @override
+  String get emailChangeAddress => 'Adresse ändern';
+
+  @override
+  String get emailInvalid => 'Geben Sie eine gültige E-Mail-Adresse ein.';
+
+  @override
+  String get emailInUse =>
+      'Diese E-Mail ist mit einem anderen Konto verknüpft.';
+
+  @override
+  String get emailTooSoon =>
+      'Warten Sie etwa eine halbe Minute auf einen neuen Code.';
+
+  @override
+  String get emailWrongCode => 'Der Code ist falsch oder abgelaufen.';
+
+  @override
+  String get emailOffline =>
+      'Portal nicht erreichbar. Prüfen Sie Ihre Internetverbindung und versuchen Sie es erneut.';
+
+  @override
+  String get emailLinked => 'Mit Ihrem Konto verknüpfte E-Mail';
+
+  @override
+  String get emailVerifiedBadge => 'Bestätigt';
+
+  @override
+  String get emailLinkedInfo =>
+      'Tippen Sie auf einem neuen Telefon auf dem Startbildschirm auf „Mit E-Mail anmelden“ und geben Sie den Code ein, der an diese Adresse geht.';
+
+  @override
+  String get emailRemove => 'E-Mail entfernen';
+
+  @override
+  String get emailRemoveTitle => 'E-Mail entfernen?';
+
+  @override
+  String get emailRemoveBody =>
+      'Sie können sich dann nicht mehr per E-Mail von einem anderen Telefon anmelden. Ihr Wiederherstellungscode funktioniert weiterhin.';
+
+  @override
+  String get emailDone => 'Ihre E-Mail ist bestätigt.';
+
+  @override
+  String emailDemoHint(String code) {
+    return 'Demoversion: Es wird keine E-Mail gesendet, der Code ist $code.';
+  }
+
+  @override
+  String get emailLoginTitle => 'Mit E-Mail anmelden';
+
+  @override
+  String get emailLoginIntro =>
+      'Geben Sie die mit Ihrem Konto verknüpfte E-Mail ein, wir senden einen Anmeldecode. Ihre Verbindungen zu Ärzten, Einrichtungen und Familie kommen auf dieses Telefon. Messwerte werden nicht vom alten Telefon übertragen; was noch im Armband ist, wird beim Verbinden geholt.';
+
+  @override
+  String emailLoginSent(String email) {
+    return 'Wenn diese Adresse mit einem Konto verknüpft ist, haben wir einen 6-stelligen Code an $email gesendet.';
+  }
+
+  @override
+  String get emailLoginButton => 'Anmelden';
+
+  @override
+  String get emailLoginDone => 'Ihr Konto ist jetzt auf diesem Telefon.';
+
+  @override
+  String get emailLoginLink => 'Ich habe ein Konto: mit E-Mail anmelden';
 }

@@ -29,6 +29,10 @@ abstract class PortalCredentials {
   /// gönderilir).
   String get communityName;
   Future<void> setCommunityName(String name);
+
+  /// Hesaba bağlı, teyitli e-posta; yoksa null.
+  String? get accountEmail;
+  Future<void> setAccountEmail(String? email);
 }
 
 /// Portal API'sinin HTTP istemcisi (`portal/` paketi).

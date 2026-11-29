@@ -1879,7 +1879,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get privacyDataBody =>
-      'What the wristband measures: heart rate, heart rate variability (HRV), blood oxygen (SpO2), ECG, sleep, steps, workouts, body temperature, stress and estimated blood pressure. What you enter: age, height, weight, sex, body composition and reminders. The wristband\'s Bluetooth address. We don\'t ask for your name, national ID number, phone or email; on the portal you are known only by a random pseudonym. If you fill in the partnership form on our website, your name, organisation, email and message are stored encrypted only so we can reply; they are never combined with health data. The pre-registration form takes only your email, used for a single announcement when the app reaches the stores.';
+      'What the wristband measures: heart rate, heart rate variability (HRV), blood oxygen (SpO2), ECG, sleep, steps, workouts, body temperature, stress and estimated blood pressure. What you enter: age, height, weight, sex, body composition and reminders. The wristband\'s Bluetooth address. We don\'t ask for your name, national ID number or phone; on the portal you are known by a random pseudonym. You give your email address only if you want to sign in to your account from another phone; it is stored encrypted, used only to send verification and sign-in codes, and not shown to those who see your health data. If you fill in the partnership form on our website, your name, organisation, email and message are stored encrypted only so we can reply; they are never combined with health data. The pre-registration form takes only your email, used for a single announcement when the app reaches the stores.';
 
   @override
   String get privacyDataTitle => 'What data do we process?';
@@ -4650,4 +4650,102 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get deleteAccountFailed =>
       'Couldn’t reach the portal; nothing was deleted. Check your internet connection and try again.';
+
+  @override
+  String get emailRow => 'Email';
+
+  @override
+  String get emailTitle => 'Sign up with email';
+
+  @override
+  String get emailIntro =>
+      'Link your email to your account. If you change phones, you sign in with a code sent to this address; no password needed. The address is used only to send codes.';
+
+  @override
+  String get emailField => 'Email address';
+
+  @override
+  String get emailSend => 'Send code';
+
+  @override
+  String emailCodeSent(String email) {
+    return 'We sent a 6-digit code to $email. It is valid for 15 minutes.';
+  }
+
+  @override
+  String get emailCodeField => '6-digit code';
+
+  @override
+  String get emailVerify => 'Verify';
+
+  @override
+  String get emailResend => 'Resend code';
+
+  @override
+  String get emailChangeAddress => 'Change address';
+
+  @override
+  String get emailInvalid => 'Enter a valid email address.';
+
+  @override
+  String get emailInUse => 'This email is linked to another account.';
+
+  @override
+  String get emailTooSoon => 'Wait about half a minute for a new code.';
+
+  @override
+  String get emailWrongCode => 'The code is wrong or has expired.';
+
+  @override
+  String get emailOffline =>
+      'Couldn’t reach the portal. Check your internet connection and try again.';
+
+  @override
+  String get emailLinked => 'Email linked to your account';
+
+  @override
+  String get emailVerifiedBadge => 'Verified';
+
+  @override
+  String get emailLinkedInfo =>
+      'On a new phone, tap “Sign in with email” on the welcome screen and enter the code sent to this address.';
+
+  @override
+  String get emailRemove => 'Remove email';
+
+  @override
+  String get emailRemoveTitle => 'Remove the email?';
+
+  @override
+  String get emailRemoveBody =>
+      'You won’t be able to sign in with email from another phone. Your recovery code still works.';
+
+  @override
+  String get emailDone => 'Your email is verified.';
+
+  @override
+  String emailDemoHint(String code) {
+    return 'Demo version: no email is sent, the code is $code.';
+  }
+
+  @override
+  String get emailLoginTitle => 'Sign in with email';
+
+  @override
+  String get emailLoginIntro =>
+      'Enter the email linked to your account and we’ll send a sign-in code. Your doctor, institution and family connections move to this phone. Measurements don’t move from the old phone; those still on the wristband are fetched when it connects.';
+
+  @override
+  String emailLoginSent(String email) {
+    return 'If this address is linked to an account, we sent a 6-digit code to $email.';
+  }
+
+  @override
+  String get emailLoginButton => 'Sign in';
+
+  @override
+  String get emailLoginDone => 'Your account is now on this phone.';
+
+  @override
+  String get emailLoginLink => 'I have an account: sign in with email';
 }

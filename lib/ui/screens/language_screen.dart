@@ -6,6 +6,7 @@ import '../../l10n/l10n.dart';
 import '../app_shell.dart';
 import '../theme.dart';
 import '../widgets/cam/cam.dart';
+import 'email_account_screen.dart';
 
 /// Dil seçimi. İlk açılışta tam ekran gelir; sonra Profil'den açılır.
 ///
@@ -54,6 +55,17 @@ class _LanguageScreenState extends State<LanguageScreen> {
     }
     if (!mounted) return;
     Navigator.of(context).pop();
+  }
+
+  /// Yeni telefonda eski hesaba e-postayla giriş; sonra dil seçilip
+  /// devam edilir.
+  Future<void> _login() async {
+    final ok = await Navigator.of(
+      context,
+    ).push<bool>(MaterialPageRoute(builder: (_) => const EmailLoginScreen()));
+    if (ok != true || !mounted) return;
+    ScaffoldMessenger.of(context)
+        .showSnackBar(SnackBar(content: Text(context.l10n.emailLoginDone)));
   }
 
   @override
@@ -112,6 +124,16 @@ class _LanguageScreenState extends State<LanguageScreen> {
             ),
             const SizedBox(height: 24),
             GlowButton(onTap: _done, label: l.continueButton),
+            if (widget.firstRun) ...[
+              const SizedBox(height: 8),
+              TextButton(
+                style: TextButton.styleFrom(
+                  minimumSize: const Size.fromHeight(48),
+                ),
+                onPressed: _login,
+                child: Text(l.emailLoginLink, textAlign: TextAlign.center),
+              ),
+            ],
           ],
         ),
       ),

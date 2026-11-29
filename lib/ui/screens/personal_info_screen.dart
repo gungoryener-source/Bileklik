@@ -17,6 +17,7 @@ import '../theme.dart';
 import '../widgets/cam/cam.dart';
 import '../widgets/choice_sheet.dart';
 import 'body_screen.dart';
+import 'email_account_screen.dart';
 import 'portal_account_screen.dart';
 
 /// Kişisel bilgiler: profil resmi, takma ad, doğum tarihi, cinsiyet, boy,
@@ -335,6 +336,16 @@ class _PersonalInfoScreenState extends State<PersonalInfoScreen> {
           const SizedBox(height: CamSpace.gap),
           _Group(
             children: [
+              _InfoRow(
+                label: l.emailRow,
+                value: settings.accountEmail,
+                ltrValue: true,
+                onTap: () => Navigator.of(context).push(
+                  MaterialPageRoute<void>(
+                    builder: (_) => const EmailAccountScreen(),
+                  ),
+                ),
+              ),
               _InfoRow(
                 label: l.personalAccount,
                 value: hasPortal

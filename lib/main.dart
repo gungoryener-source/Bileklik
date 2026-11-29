@@ -11,6 +11,7 @@ import 'data/assistant.dart';
 import 'data/billing.dart';
 import 'data/community.dart';
 import 'data/connections.dart';
+import 'data/email_account.dart';
 import 'data/feedback.dart';
 import 'data/health_platform.dart';
 import 'data/health_store.dart';
@@ -93,6 +94,7 @@ Future<Widget> _start() async {
     community: portal?.community,
     feedback: portal?.feedback,
     account: portal?.account,
+    email: portal?.email,
   );
 }
 
@@ -168,6 +170,7 @@ const _portalUrl = String.fromEnvironment('PORTAL_URL');
   CommunityService community,
   FeedbackService feedback,
   PortalAccountService account,
+  EmailAccountService email,
 })?
 _portal(AppSettings settings, DeviceController controller) {
   if (_portalUrl.isEmpty) return null;
@@ -198,6 +201,13 @@ _portal(AppSettings settings, DeviceController controller) {
     community: community,
     connections: service,
     feedback: PortalFeedbackService(client),
+    email: PortalEmailAccountService(
+      client,
+      onLoggedIn: () async {
+        await service.refresh();
+        await community.refresh();
+      },
+    ),
     // Hesap geri yüklenince bağlantılar yeni hesaptan gelir.
     account: PortalAccountService(
       client,
@@ -273,10 +283,12 @@ class BileklikApp extends StatelessWidget {
     HealthExportService? healthExport,
     FeedbackService? feedback,
     BillingService? billing,
+    EmailAccountService? email,
     this.account,
   }) : settings = settings ?? AppSettings.memory(),
        // Mağaza bağlanana kadar sahte ödeme.
        billing = billing ?? FakeBillingService(),
+       _emailAccount = email,
        feedback = feedback ?? FakeFeedbackService(),
        // Portal adresi verilmezse sahte sunucular.
        community = community ?? FakeCommunityServer(),
@@ -303,6 +315,12 @@ class BileklikApp extends StatelessWidget {
   /// Portal hesabı (kurtarma kodu); yalnızca portal adresi verildiyse.
   final PortalAccountService? account;
 
+  final EmailAccountService? _emailAccount;
+
+  /// E-postayla kayıt ve giriş; portal yoksa sahte (kod ekranda yazar).
+  late final EmailAccountService emailAccount =
+      _emailAccount ?? FakeEmailAccountService(settings);
+
   static final _theme = buildTheme();
 
   @override
@@ -321,46 +339,50 @@ class BileklikApp extends StatelessWidget {
                 service: feedback,
                 child: AccountScope(
                   service: account,
-                  child: BillingScope(
-                    service: billing,
-                    child: ListenableBuilder(
-                      listenable: settings,
-                      builder: (context, _) => MaterialApp(
-                        onGenerateTitle: (context) => context.l10n.appTitle,
-                        debugShowCheckedModeBanner: false,
-                        localizationsDelegates: const [
-                          AppLocalizations.delegate,
-                          GlobalMaterialLocalizations.delegate,
-                          GlobalWidgetsLocalizations.delegate,
-                          GlobalCupertinoLocalizations.delegate,
-                        ],
-                        // Telefonun dili desteklenmiyorsa listenin ilki (İngilizce) seçilir.
-                        supportedLocales: const [
-                          Locale('en'),
-                          Locale('tr'),
-                          Locale('ar'),
-                          Locale('de'),
-                        ],
-                        // null: telefonun dili.
-                        locale: settings.locale,
-                        builder: (context, child) => LocaleSync(
-                          child: DisplaySync(
-                            clock: settings.clock,
-                            units: settings.units,
-                            child: child!,
+                  child: EmailAccountScope(
+                    service: emailAccount,
+                    child: BillingScope(
+                      service: billing,
+                      child: ListenableBuilder(
+                        listenable: settings,
+                        builder: (context, _) => MaterialApp(
+                          onGenerateTitle: (context) => context.l10n.appTitle,
+                          debugShowCheckedModeBanner: false,
+                          localizationsDelegates: const [
+                            AppLocalizations.delegate,
+                            GlobalMaterialLocalizations.delegate,
+                            GlobalWidgetsLocalizations.delegate,
+                            GlobalCupertinoLocalizations.delegate,
+                          ],
+                          // Telefonun dili desteklenmiyorsa listenin ilki (İngilizce) seçilir.
+                          supportedLocales: const [
+                            Locale('en'),
+                            Locale('tr'),
+                            Locale('ar'),
+                            Locale('de'),
+                          ],
+                          // null: telefonun dili.
+                          locale: settings.locale,
+                          builder: (context, child) => LocaleSync(
+                            child: DisplaySync(
+                              clock: settings.clock,
+                              units: settings.units,
+                              child: child!,
+                            ),
                           ),
+                          // Tek tema: koyu Cam.
+                          theme: _theme,
+                          // Android'de Health Connect "neden" bağlantısı bu sayfayı
+                          // açar (MainActivity.getInitialRoute).
+                          routes: {
+                            PrivacyScreen.routeName: (_) =>
+                                const PrivacyScreen(),
+                          },
+                          // İlk açılışta dil seçilir; sonra Profil'den değişir.
+                          home: settings.languageChosen
+                              ? const AppShell()
+                              : const LanguageScreen(firstRun: true),
                         ),
-                        // Tek tema: koyu Cam.
-                        theme: _theme,
-                        // Android'de Health Connect "neden" bağlantısı bu sayfayı
-                        // açar (MainActivity.getInitialRoute).
-                        routes: {
-                          PrivacyScreen.routeName: (_) => const PrivacyScreen(),
-                        },
-                        // İlk açılışta dil seçilir; sonra Profil'den değişir.
-                        home: settings.languageChosen
-                            ? const AppShell()
-                            : const LanguageScreen(firstRun: true),
                       ),
                     ),
                   ),

@@ -1850,7 +1850,7 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get privacyDataBody =>
-      'Bilekliğin ölçtükleri: nabız, kalp atış hızı değişkenliği (HRV), kandaki oksijen (SpO2), EKG, uyku, adım, egzersiz, vücut ısısı, stres ve tahmini tansiyon. Sizin girdikleriniz: yaş, boy, kilo, cinsiyet, vücut kompozisyonu ve hatırlatıcılar. Bilekliğin Bluetooth adresi. Adınız, TC kimlik numaranız, telefonunuz ya da e-postanız istenmez; portalda yalnızca rastgele bir takma kimlikle tanınırsınız. Tanıtım sitesindeki iş birliği formunu doldurursanız adınız, kurumunuz, e-postanız ve mesajınız yalnızca size dönmek için şifreli saklanır; sağlık verisiyle birleştirilmez. Ön kayıt formunda yalnızca e-postanız alınır ve uygulama mağazalara çıktığında tek bir duyuru için kullanılır.';
+      'Bilekliğin ölçtükleri: nabız, kalp atış hızı değişkenliği (HRV), kandaki oksijen (SpO2), EKG, uyku, adım, egzersiz, vücut ısısı, stres ve tahmini tansiyon. Sizin girdikleriniz: yaş, boy, kilo, cinsiyet, vücut kompozisyonu ve hatırlatıcılar. Bilekliğin Bluetooth adresi. Adınız, TC kimlik numaranız ya da telefonunuz istenmez; portalda rastgele bir takma kimlikle tanınırsınız. E-posta adresinizi yalnızca isterseniz, hesabınıza başka telefondan girebilmek için verirsiniz; adres şifreli saklanır, yalnızca doğrulama ve giriş kodu göndermek için kullanılır ve sağlık verinizi görenlere gösterilmez. Tanıtım sitesindeki iş birliği formunu doldurursanız adınız, kurumunuz, e-postanız ve mesajınız yalnızca size dönmek için şifreli saklanır; sağlık verisiyle birleştirilmez. Ön kayıt formunda yalnızca e-postanız alınır ve uygulama mağazalara çıktığında tek bir duyuru için kullanılır.';
 
   @override
   String get privacyDataTitle => 'Hangi verileri işliyoruz?';
@@ -4573,4 +4573,102 @@ class AppLocalizationsTr extends AppLocalizations {
   @override
   String get deleteAccountFailed =>
       'Portala ulaşılamadı; hiçbir şey silinmedi. İnternet bağlantınızı kontrol edip yeniden deneyin.';
+
+  @override
+  String get emailRow => 'E-posta';
+
+  @override
+  String get emailTitle => 'E-postayla kayıt';
+
+  @override
+  String get emailIntro =>
+      'E-postanızı hesabınıza bağlayın. Telefonunuzu değiştirirseniz bu adrese gelen kodla hesabınıza girersiniz; şifre gerekmez. Adres yalnızca kod göndermek için kullanılır.';
+
+  @override
+  String get emailField => 'E-posta adresi';
+
+  @override
+  String get emailSend => 'Kod gönder';
+
+  @override
+  String emailCodeSent(String email) {
+    return '$email adresine 6 haneli bir kod gönderdik. Kod 15 dakika geçerli.';
+  }
+
+  @override
+  String get emailCodeField => '6 haneli kod';
+
+  @override
+  String get emailVerify => 'Doğrula';
+
+  @override
+  String get emailResend => 'Kodu yeniden gönder';
+
+  @override
+  String get emailChangeAddress => 'Adresi değiştir';
+
+  @override
+  String get emailInvalid => 'Geçerli bir e-posta adresi yazın.';
+
+  @override
+  String get emailInUse => 'Bu e-posta başka bir hesaba bağlı.';
+
+  @override
+  String get emailTooSoon => 'Yeni kod için yarım dakika kadar bekleyin.';
+
+  @override
+  String get emailWrongCode => 'Kod yanlış ya da süresi doldu.';
+
+  @override
+  String get emailOffline =>
+      'Portala ulaşılamadı. İnternet bağlantınızı kontrol edip yeniden deneyin.';
+
+  @override
+  String get emailLinked => 'Hesabınıza bağlı e-posta';
+
+  @override
+  String get emailVerifiedBadge => 'Doğrulandı';
+
+  @override
+  String get emailLinkedInfo =>
+      'Yeni bir telefonda ilk açılışta “E-postayla giriş yap”a dokunun ve bu adrese gelen kodu girin.';
+
+  @override
+  String get emailRemove => 'E-postayı kaldır';
+
+  @override
+  String get emailRemoveTitle => 'E-posta kaldırılsın mı?';
+
+  @override
+  String get emailRemoveBody =>
+      'Kaldırırsanız başka bir telefondan e-postayla giremezsiniz. Kurtarma kodunuz yine çalışır.';
+
+  @override
+  String get emailDone => 'E-postanız doğrulandı.';
+
+  @override
+  String emailDemoHint(String code) {
+    return 'Demo sürümü: e-posta gönderilmez, kod $code.';
+  }
+
+  @override
+  String get emailLoginTitle => 'E-postayla giriş yap';
+
+  @override
+  String get emailLoginIntro =>
+      'Hesabınıza bağlı e-postayı yazın, giriş kodu gönderelim. Hekim, kurum ve aile bağlantılarınız bu telefona gelir. Ölçümler eski telefondan taşınmaz; bileklikte kalanlar bağlanınca alınır.';
+
+  @override
+  String emailLoginSent(String email) {
+    return 'Bu adres bir hesaba bağlıysa $email adresine 6 haneli bir kod gönderdik.';
+  }
+
+  @override
+  String get emailLoginButton => 'Giriş yap';
+
+  @override
+  String get emailLoginDone => 'Hesabınız bu telefona alındı.';
+
+  @override
+  String get emailLoginLink => 'Hesabım var: e-postayla giriş yap';
 }

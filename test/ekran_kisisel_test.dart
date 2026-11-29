@@ -8,6 +8,7 @@ import 'package:bileklik/device/fake_device.dart';
 import 'package:bileklik/main.dart';
 import 'package:bileklik/state/app_settings.dart';
 import 'package:bileklik/state/device_controller.dart';
+import 'package:bileklik/ui/screens/email_account_screen.dart';
 import 'package:bileklik/ui/screens/personal_info_screen.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -108,4 +109,35 @@ void main() {
       await _shot(tester, 'hesap-sil-$lang');
     });
   }
+
+  testWidgets('e-posta ekranları tr', skip: !_enabled, (tester) async {
+    tester.view.physicalSize = const Size(1170, 2532);
+    tester.view.devicePixelRatio = 3;
+    addTearDown(tester.view.reset);
+    final settings = AppSettings.memory(languageChosen: false);
+    await tester.pumpWidget(
+      BileklikApp(
+        controller: DeviceController(
+          FakeDevice(random: Random(7)),
+          store: MemoryHealthStore(),
+        ),
+        settings: settings,
+      ),
+    );
+    await _shot(tester, 'ilk-acilis-giris');
+    await settings.setLanguage('tr');
+    await tester.pumpAndSettle();
+    _push(tester, const EmailAccountScreen());
+    await tester.pumpAndSettle();
+    await tester.enterText(find.byType(TextField), 'yener@example.com');
+    await tester.tap(find.text('Kod gönder'));
+    await tester.pump(const Duration(seconds: 1));
+    await tester.enterText(find.byType(TextField), '123456');
+    FocusManager.instance.primaryFocus?.unfocus();
+    await _shot(tester, 'eposta-kod');
+    await tester.tap(find.text('Doğrula'));
+    await tester.pump(const Duration(seconds: 1));
+    await tester.pump(const Duration(seconds: 5));
+    await _shot(tester, 'eposta-bagli');
+  });
 }

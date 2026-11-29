@@ -1880,7 +1880,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get privacyDataBody =>
-      'ما يقيسه السوار: نبض القلب وتقلبه (HRV) وأكسجين الدم (SpO2) وتخطيط القلب والنوم والخطوات والتمارين وحرارة الجسم والتوتر وضغط الدم التقديري. ما تدخله أنت: العمر والطول والوزن والجنس وتكوين الجسم والتذكيرات. عنوان البلوتوث للسوار. لا نطلب اسمك أو رقم هويتك أو هاتفك أو بريدك الإلكتروني؛ تُعرف في البوابة باسم مستعار عشوائي فقط. إذا ملأت نموذج الشراكة على موقعنا، يُحفظ اسمك وجهتك وبريدك الإلكتروني ورسالتك مشفّرة فقط للرد عليك، ولا تُدمج مع البيانات الصحية. نموذج التسجيل المسبق يأخذ بريدك الإلكتروني فقط، ويُستخدم لإعلان واحد عند وصول التطبيق إلى المتاجر.';
+      'ما يقيسه السوار: نبض القلب وتقلبه (HRV) وأكسجين الدم (SpO2) وتخطيط القلب والنوم والخطوات والتمارين وحرارة الجسم والتوتر وضغط الدم التقديري. ما تدخله أنت: العمر والطول والوزن والجنس وتكوين الجسم والتذكيرات. عنوان البلوتوث للسوار. لا نطلب اسمك أو رقم هويتك أو هاتفك؛ تُعرف في البوابة باسم مستعار عشوائي. تعطي بريدك الإلكتروني فقط إذا أردت تسجيل الدخول إلى حسابك من هاتف آخر؛ يُحفظ مشفّرًا، ويُستخدم فقط لإرسال رموز التحقق والدخول، ولا يُعرض لمن يرون بياناتك الصحية. إذا ملأت نموذج الشراكة على موقعنا، يُحفظ اسمك وجهتك وبريدك الإلكتروني ورسالتك مشفّرة فقط للرد عليك، ولا تُدمج مع البيانات الصحية. نموذج التسجيل المسبق يأخذ بريدك الإلكتروني فقط، ويُستخدم لإعلان واحد عند وصول التطبيق إلى المتاجر.';
 
   @override
   String get privacyDataTitle => 'ما البيانات التي نعالجها؟';
@@ -4613,4 +4613,102 @@ class AppLocalizationsAr extends AppLocalizations {
   @override
   String get deleteAccountFailed =>
       'تعذّر الوصول إلى البوابة؛ لم يُحذف شيء. تحقق من اتصالك بالإنترنت وحاول مجددًا.';
+
+  @override
+  String get emailRow => 'البريد الإلكتروني';
+
+  @override
+  String get emailTitle => 'التسجيل بالبريد الإلكتروني';
+
+  @override
+  String get emailIntro =>
+      'اربط بريدك الإلكتروني بحسابك. إذا غيّرت هاتفك، تسجّل الدخول برمز يُرسل إلى هذا العنوان دون كلمة مرور. يُستخدم العنوان لإرسال الرموز فقط.';
+
+  @override
+  String get emailField => 'عنوان البريد الإلكتروني';
+
+  @override
+  String get emailSend => 'إرسال الرمز';
+
+  @override
+  String emailCodeSent(String email) {
+    return 'أرسلنا رمزًا من 6 أرقام إلى $email. الرمز صالح لمدة 15 دقيقة.';
+  }
+
+  @override
+  String get emailCodeField => 'رمز من 6 أرقام';
+
+  @override
+  String get emailVerify => 'تحقّق';
+
+  @override
+  String get emailResend => 'إعادة إرسال الرمز';
+
+  @override
+  String get emailChangeAddress => 'تغيير العنوان';
+
+  @override
+  String get emailInvalid => 'أدخل عنوان بريد إلكتروني صالحًا.';
+
+  @override
+  String get emailInUse => 'هذا البريد مرتبط بحساب آخر.';
+
+  @override
+  String get emailTooSoon => 'انتظر نحو نصف دقيقة لطلب رمز جديد.';
+
+  @override
+  String get emailWrongCode => 'الرمز غير صحيح أو انتهت صلاحيته.';
+
+  @override
+  String get emailOffline =>
+      'تعذّر الوصول إلى البوابة. تحقق من اتصالك بالإنترنت وحاول مجددًا.';
+
+  @override
+  String get emailLinked => 'البريد المرتبط بحسابك';
+
+  @override
+  String get emailVerifiedBadge => 'تم التحقق';
+
+  @override
+  String get emailLinkedInfo =>
+      'على هاتف جديد، اضغط «تسجيل الدخول بالبريد الإلكتروني» في شاشة البداية وأدخل الرمز المرسل إلى هذا العنوان.';
+
+  @override
+  String get emailRemove => 'إزالة البريد الإلكتروني';
+
+  @override
+  String get emailRemoveTitle => 'إزالة البريد الإلكتروني؟';
+
+  @override
+  String get emailRemoveBody =>
+      'لن تتمكن من تسجيل الدخول بالبريد من هاتف آخر. يظل رمز الاسترداد صالحًا.';
+
+  @override
+  String get emailDone => 'تم التحقق من بريدك الإلكتروني.';
+
+  @override
+  String emailDemoHint(String code) {
+    return 'نسخة تجريبية: لا يُرسل بريد، والرمز هو $code.';
+  }
+
+  @override
+  String get emailLoginTitle => 'تسجيل الدخول بالبريد الإلكتروني';
+
+  @override
+  String get emailLoginIntro =>
+      'أدخل البريد المرتبط بحسابك وسنرسل رمز الدخول. تنتقل اتصالاتك بالطبيب والمؤسسة والعائلة إلى هذا الهاتف. لا تنتقل القياسات من الهاتف القديم؛ ويُجلب ما بقي في السوار عند الاتصال.';
+
+  @override
+  String emailLoginSent(String email) {
+    return 'إذا كان هذا العنوان مرتبطًا بحساب، فقد أرسلنا رمزًا من 6 أرقام إلى $email.';
+  }
+
+  @override
+  String get emailLoginButton => 'تسجيل الدخول';
+
+  @override
+  String get emailLoginDone => 'أصبح حسابك على هذا الهاتف.';
+
+  @override
+  String get emailLoginLink => 'لديّ حساب: تسجيل الدخول بالبريد الإلكتروني';
 }

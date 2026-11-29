@@ -132,6 +132,7 @@ class AppSettings extends ChangeNotifier implements PortalCredentials {
   static const _birthKey = 'profile_birth_date';
   static const _sexKey = 'profile_sex';
   static const _photoKey = 'profile_photo';
+  static const _emailKey = 'account_email';
 
   final SharedPreferences? _prefs;
   final SecretStore? _secrets;
@@ -348,6 +349,26 @@ class AppSettings extends ChangeNotifier implements PortalCredentials {
     }
   }
 
+  String? _accountEmail;
+
+  /// Portal hesabına bağlı, teyitli e-posta (başka telefonda girişte
+  /// kullanılır); yoksa null.
+  @override
+  String? get accountEmail => _prefs?.getString(_emailKey) ?? _accountEmail;
+
+  @override
+  Future<void> setAccountEmail(String? email) async {
+    _accountEmail = email;
+    notifyListeners();
+    final p = _prefs;
+    if (p == null) return;
+    if (email == null) {
+      await p.remove(_emailKey);
+    } else {
+      await p.setString(_emailKey, email);
+    }
+  }
+
   // ------------------------------------------------------- oturum ve silme
 
   /// "Çıkış yap": hiçbir şey silinmez, uygulama ilk açılış ekranına döner.
@@ -379,6 +400,7 @@ class AppSettings extends ChangeNotifier implements PortalCredentials {
     _birthDate = null;
     _sex = null;
     _photo = null;
+    _accountEmail = null;
     _personalLoaded = true;
     _clock = ClockFormat.system;
     _units = UnitSystem.metric;

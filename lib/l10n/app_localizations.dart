@@ -3163,7 +3163,7 @@ abstract class AppLocalizations {
   /// No description provided for @privacyDataBody.
   ///
   /// In tr, this message translates to:
-  /// **'Bilekliğin ölçtükleri: nabız, kalp atış hızı değişkenliği (HRV), kandaki oksijen (SpO2), EKG, uyku, adım, egzersiz, vücut ısısı, stres ve tahmini tansiyon. Sizin girdikleriniz: yaş, boy, kilo, cinsiyet, vücut kompozisyonu ve hatırlatıcılar. Bilekliğin Bluetooth adresi. Adınız, TC kimlik numaranız, telefonunuz ya da e-postanız istenmez; portalda yalnızca rastgele bir takma kimlikle tanınırsınız. Tanıtım sitesindeki iş birliği formunu doldurursanız adınız, kurumunuz, e-postanız ve mesajınız yalnızca size dönmek için şifreli saklanır; sağlık verisiyle birleştirilmez. Ön kayıt formunda yalnızca e-postanız alınır ve uygulama mağazalara çıktığında tek bir duyuru için kullanılır.'**
+  /// **'Bilekliğin ölçtükleri: nabız, kalp atış hızı değişkenliği (HRV), kandaki oksijen (SpO2), EKG, uyku, adım, egzersiz, vücut ısısı, stres ve tahmini tansiyon. Sizin girdikleriniz: yaş, boy, kilo, cinsiyet, vücut kompozisyonu ve hatırlatıcılar. Bilekliğin Bluetooth adresi. Adınız, TC kimlik numaranız ya da telefonunuz istenmez; portalda rastgele bir takma kimlikle tanınırsınız. E-posta adresinizi yalnızca isterseniz, hesabınıza başka telefondan girebilmek için verirsiniz; adres şifreli saklanır, yalnızca doğrulama ve giriş kodu göndermek için kullanılır ve sağlık verinizi görenlere gösterilmez. Tanıtım sitesindeki iş birliği formunu doldurursanız adınız, kurumunuz, e-postanız ve mesajınız yalnızca size dönmek için şifreli saklanır; sağlık verisiyle birleştirilmez. Ön kayıt formunda yalnızca e-postanız alınır ve uygulama mağazalara çıktığında tek bir duyuru için kullanılır.'**
   String get privacyDataBody;
 
   /// No description provided for @privacyDataTitle.
@@ -7737,6 +7737,180 @@ abstract class AppLocalizations {
   /// In tr, this message translates to:
   /// **'Portala ulaşılamadı; hiçbir şey silinmedi. İnternet bağlantınızı kontrol edip yeniden deneyin.'**
   String get deleteAccountFailed;
+
+  /// No description provided for @emailRow.
+  ///
+  /// In tr, this message translates to:
+  /// **'E-posta'**
+  String get emailRow;
+
+  /// No description provided for @emailTitle.
+  ///
+  /// In tr, this message translates to:
+  /// **'E-postayla kayıt'**
+  String get emailTitle;
+
+  /// No description provided for @emailIntro.
+  ///
+  /// In tr, this message translates to:
+  /// **'E-postanızı hesabınıza bağlayın. Telefonunuzu değiştirirseniz bu adrese gelen kodla hesabınıza girersiniz; şifre gerekmez. Adres yalnızca kod göndermek için kullanılır.'**
+  String get emailIntro;
+
+  /// No description provided for @emailField.
+  ///
+  /// In tr, this message translates to:
+  /// **'E-posta adresi'**
+  String get emailField;
+
+  /// No description provided for @emailSend.
+  ///
+  /// In tr, this message translates to:
+  /// **'Kod gönder'**
+  String get emailSend;
+
+  /// No description provided for @emailCodeSent.
+  ///
+  /// In tr, this message translates to:
+  /// **'{email} adresine 6 haneli bir kod gönderdik. Kod 15 dakika geçerli.'**
+  String emailCodeSent(String email);
+
+  /// No description provided for @emailCodeField.
+  ///
+  /// In tr, this message translates to:
+  /// **'6 haneli kod'**
+  String get emailCodeField;
+
+  /// No description provided for @emailVerify.
+  ///
+  /// In tr, this message translates to:
+  /// **'Doğrula'**
+  String get emailVerify;
+
+  /// No description provided for @emailResend.
+  ///
+  /// In tr, this message translates to:
+  /// **'Kodu yeniden gönder'**
+  String get emailResend;
+
+  /// No description provided for @emailChangeAddress.
+  ///
+  /// In tr, this message translates to:
+  /// **'Adresi değiştir'**
+  String get emailChangeAddress;
+
+  /// No description provided for @emailInvalid.
+  ///
+  /// In tr, this message translates to:
+  /// **'Geçerli bir e-posta adresi yazın.'**
+  String get emailInvalid;
+
+  /// No description provided for @emailInUse.
+  ///
+  /// In tr, this message translates to:
+  /// **'Bu e-posta başka bir hesaba bağlı.'**
+  String get emailInUse;
+
+  /// No description provided for @emailTooSoon.
+  ///
+  /// In tr, this message translates to:
+  /// **'Yeni kod için yarım dakika kadar bekleyin.'**
+  String get emailTooSoon;
+
+  /// No description provided for @emailWrongCode.
+  ///
+  /// In tr, this message translates to:
+  /// **'Kod yanlış ya da süresi doldu.'**
+  String get emailWrongCode;
+
+  /// No description provided for @emailOffline.
+  ///
+  /// In tr, this message translates to:
+  /// **'Portala ulaşılamadı. İnternet bağlantınızı kontrol edip yeniden deneyin.'**
+  String get emailOffline;
+
+  /// No description provided for @emailLinked.
+  ///
+  /// In tr, this message translates to:
+  /// **'Hesabınıza bağlı e-posta'**
+  String get emailLinked;
+
+  /// No description provided for @emailVerifiedBadge.
+  ///
+  /// In tr, this message translates to:
+  /// **'Doğrulandı'**
+  String get emailVerifiedBadge;
+
+  /// No description provided for @emailLinkedInfo.
+  ///
+  /// In tr, this message translates to:
+  /// **'Yeni bir telefonda ilk açılışta “E-postayla giriş yap”a dokunun ve bu adrese gelen kodu girin.'**
+  String get emailLinkedInfo;
+
+  /// No description provided for @emailRemove.
+  ///
+  /// In tr, this message translates to:
+  /// **'E-postayı kaldır'**
+  String get emailRemove;
+
+  /// No description provided for @emailRemoveTitle.
+  ///
+  /// In tr, this message translates to:
+  /// **'E-posta kaldırılsın mı?'**
+  String get emailRemoveTitle;
+
+  /// No description provided for @emailRemoveBody.
+  ///
+  /// In tr, this message translates to:
+  /// **'Kaldırırsanız başka bir telefondan e-postayla giremezsiniz. Kurtarma kodunuz yine çalışır.'**
+  String get emailRemoveBody;
+
+  /// No description provided for @emailDone.
+  ///
+  /// In tr, this message translates to:
+  /// **'E-postanız doğrulandı.'**
+  String get emailDone;
+
+  /// No description provided for @emailDemoHint.
+  ///
+  /// In tr, this message translates to:
+  /// **'Demo sürümü: e-posta gönderilmez, kod {code}.'**
+  String emailDemoHint(String code);
+
+  /// No description provided for @emailLoginTitle.
+  ///
+  /// In tr, this message translates to:
+  /// **'E-postayla giriş yap'**
+  String get emailLoginTitle;
+
+  /// No description provided for @emailLoginIntro.
+  ///
+  /// In tr, this message translates to:
+  /// **'Hesabınıza bağlı e-postayı yazın, giriş kodu gönderelim. Hekim, kurum ve aile bağlantılarınız bu telefona gelir. Ölçümler eski telefondan taşınmaz; bileklikte kalanlar bağlanınca alınır.'**
+  String get emailLoginIntro;
+
+  /// No description provided for @emailLoginSent.
+  ///
+  /// In tr, this message translates to:
+  /// **'Bu adres bir hesaba bağlıysa {email} adresine 6 haneli bir kod gönderdik.'**
+  String emailLoginSent(String email);
+
+  /// No description provided for @emailLoginButton.
+  ///
+  /// In tr, this message translates to:
+  /// **'Giriş yap'**
+  String get emailLoginButton;
+
+  /// No description provided for @emailLoginDone.
+  ///
+  /// In tr, this message translates to:
+  /// **'Hesabınız bu telefona alındı.'**
+  String get emailLoginDone;
+
+  /// No description provided for @emailLoginLink.
+  ///
+  /// In tr, this message translates to:
+  /// **'Hesabım var: e-postayla giriş yap'**
+  String get emailLoginLink;
 }
 
 class _AppLocalizationsDelegate

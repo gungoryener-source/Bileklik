@@ -3,6 +3,7 @@ import 'dart:math';
 
 import 'package:bileklik/data/community.dart';
 import 'package:bileklik/data/connections.dart';
+import 'package:bileklik/data/email_account.dart';
 import 'package:bileklik/data/feedback.dart';
 import 'package:bileklik/data/fhir.dart';
 import 'package:bileklik/data/health_store.dart';
@@ -42,6 +43,7 @@ class _Backend {
     api = portal.PortalApi(
       store,
       random: Random(9),
+      mailer: mailer,
       clock: () {
         if (started) {
           started = false;
@@ -53,7 +55,12 @@ class _Backend {
   }
 
   final store = portal.MemoryPortalStore();
+  final mailer = portal.MemoryMailer();
   late final portal.PortalApi api;
+
+  /// Son e-postadaki 6 haneli kod.
+  String lastCode() =>
+      RegExp(r'\b(\d{6})\b').firstMatch(mailer.sent.last.text)!.group(1)!;
   bool offline = false;
 
   http.Client get client => MockClient((r) async {
@@ -722,4 +729,58 @@ void main() {
       expect(settings.patientId, isNot(id));
     },
   );
+
+  test('e-postayla kayıt ve yeni telefonda e-postayla giriş', () async {
+    final b = _Backend();
+    final oldPhone = AppSettings.memory();
+    final oldClient = _client(b, oldPhone);
+    final connections = PortalConnectionService(oldClient);
+    final code = await b.invite(['heartRate']);
+    await connections.connect((await connections.lookup(code))!, {
+      ShareScope.heartRate,
+    });
+    final email = PortalEmailAccountService(oldClient);
+
+    await expectLater(
+      email.requestLink('yok', lang: 'tr'),
+      throwsA(isA<EmailInvalid>()),
+    );
+    await email.requestLink('Yener@Example.com', lang: 'tr');
+    expect(b.mailer.sent.last.to, 'yener@example.com');
+    await expectLater(
+      email.requestLink('yener@example.com'),
+      throwsA(isA<EmailTooSoon>()),
+    );
+    expect(await email.confirmLink(b.lastCode()), 'yener@example.com');
+    expect(oldPhone.accountEmail, 'yener@example.com');
+
+    // Yeni telefon: önce kendi boş hesabını açmış olabilir.
+    final newPhone = AppSettings.memory();
+    final newClient = _client(b, newPhone);
+    final newConnections = PortalConnectionService(newClient);
+    await newConnections.refresh();
+    final emptyId = newPhone.patientId;
+    expect(newConnections.connections, isEmpty);
+    final login = PortalEmailAccountService(
+      newClient,
+      onLoggedIn: newConnections.refresh,
+    );
+    await login.requestLogin('yener@example.com', lang: 'en');
+    expect(b.mailer.sent.last.subject, 'Your Bileklik sign-in code');
+    expect(await login.login('yener@example.com', '999999'), isFalse);
+    expect(await login.login('yener@example.com', b.lastCode()), isTrue);
+    expect(newPhone.patientId, oldPhone.patientId);
+    expect(newPhone.accountEmail, 'yener@example.com');
+    expect(newConnections.connections, hasLength(1));
+    // Boş hesap silindi; eski telefonun anahtarı artık geçmez.
+    expect(b.store.account(emptyId), isNull);
+    await expectLater(
+      connections.refresh(),
+      throwsA(isA<ConnectionUnavailable>()),
+    );
+
+    await login.unlink();
+    expect(newPhone.accountEmail, isNull);
+    expect(b.store.account(newPhone.patientId)!.email, isNull);
+  });
 }

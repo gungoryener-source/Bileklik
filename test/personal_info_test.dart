@@ -114,7 +114,7 @@ void main() {
 
     // Kilo elle girilen son ölçümden gelir; diğerleri boş.
     expect(find.text('81.4 kg'), findsOneWidget);
-    expect(find.text('Ekle'), findsNWidgets(4));
+    expect(find.text('Ekle'), findsNWidgets(5));
     expect(find.text('Yalnızca bu telefonda'), findsOneWidget);
     expect(find.textContaining('geri alınamaz'), findsOneWidget);
 
@@ -153,7 +153,8 @@ void main() {
     await s.setBirthDate(DateTime(1980, 10, 10));
     await tester.pumpAndSettle();
     expect(find.text('10 Ekim 1980'), findsOneWidget);
-    expect(find.text('Ekle'), findsNothing);
+    // Yalnızca e-posta boş kalır.
+    expect(find.text('Ekle'), findsOneWidget);
 
     // Profil menüsü resmi, takma adı ve özeti gösterir.
     tester.state<NavigatorState>(find.byType(Navigator).first).pop();
@@ -313,6 +314,102 @@ void main() {
       },
     );
   }
+
+  testWidgets('e-postayla kayıt: kod gönderilir, doğrulanır, kaldırılır', (
+    tester,
+  ) async {
+    final app = await _open(tester);
+    await tester.tap(find.text('E-posta'));
+    await tester.pumpAndSettle();
+    expect(find.text('E-postayla kayıt'), findsOneWidget);
+
+    await tester.enterText(find.byType(TextField), 'yanlis');
+    await tester.tap(find.text('Kod gönder'));
+    await tester.pumpAndSettle();
+    expect(find.text('Geçerli bir e-posta adresi yazın.'), findsOneWidget);
+
+    await tester.enterText(find.byType(TextField), 'dolu@example.com');
+    await tester.tap(find.text('Kod gönder'));
+    await tester.pump(const Duration(seconds: 1));
+    await tester.pumpAndSettle();
+    expect(find.text('Bu e-posta başka bir hesaba bağlı.'), findsOneWidget);
+
+    await tester.enterText(find.byType(TextField), 'yener@example.com');
+    await tester.tap(find.text('Kod gönder'));
+    await tester.pump(const Duration(seconds: 1));
+    await tester.pumpAndSettle();
+    expect(find.textContaining('yener@example.com adresine'), findsOneWidget);
+    expect(find.textContaining('kod 123456'), findsOneWidget);
+    final verify = find.widgetWithText(GlowButton, 'Doğrula');
+    expect(tester.widget<GlowButton>(verify).onTap, isNull);
+
+    await tester.enterText(find.byType(TextField), '111111');
+    await tester.pump();
+    await tester.tap(verify);
+    await tester.pump(const Duration(seconds: 1));
+    await tester.pumpAndSettle();
+    expect(find.text('Kod yanlış ya da süresi doldu.'), findsOneWidget);
+
+    await tester.enterText(find.byType(TextField), '123456');
+    await tester.pump();
+    await tester.tap(verify);
+    await tester.pump(const Duration(seconds: 1));
+    await tester.pumpAndSettle();
+    expect(app.settings.accountEmail, 'yener@example.com');
+    expect(find.text('Doğrulandı'), findsOneWidget);
+
+    // Kişisel bilgilerde görünür.
+    tester.state<NavigatorState>(find.byType(Navigator).first).pop();
+    await tester.pumpAndSettle();
+    expect(find.text('yener@example.com'), findsOneWidget);
+
+    await tester.tap(find.text('yener@example.com'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('E-postayı kaldır'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.widgetWithText(FilledButton, 'E-postayı kaldır'));
+    await tester.pump(const Duration(seconds: 1));
+    await tester.pumpAndSettle();
+    expect(app.settings.accountEmail, isNull);
+    expect(find.text('Kod gönder'), findsOneWidget);
+  });
+
+  testWidgets('ilk açılışta e-postayla giriş', (tester) async {
+    tester.view.physicalSize = const Size(1080, 2340);
+    tester.view.devicePixelRatio = 3;
+    addTearDown(tester.view.reset);
+    final settings = AppSettings.memory(languageChosen: false);
+    await tester.pumpWidget(
+      BileklikApp(
+        controller: DeviceController(
+          FakeDevice(random: Random(5)),
+          store: MemoryHealthStore(),
+        ),
+        settings: settings,
+      ),
+    );
+    await tester.pumpAndSettle();
+    expect(find.byType(LanguageScreen), findsOneWidget);
+    await tester.scrollUntilVisible(
+      find.text('Hesabım var: e-postayla giriş yap'),
+      200,
+    );
+    await tester.tap(find.text('Hesabım var: e-postayla giriş yap'));
+    await tester.pumpAndSettle();
+    await tester.enterText(find.byType(TextField), 'yener@example.com');
+    await tester.tap(find.text('Kod gönder'));
+    await tester.pump(const Duration(seconds: 1));
+    await tester.pumpAndSettle();
+    expect(find.textContaining('Bu adres bir hesaba bağlıysa'), findsOneWidget);
+    await tester.enterText(find.byType(TextField), '123456');
+    await tester.pump();
+    await tester.tap(find.widgetWithText(GlowButton, 'Giriş yap'));
+    await tester.pump(const Duration(seconds: 1));
+    await tester.pumpAndSettle();
+    expect(find.byType(LanguageScreen), findsOneWidget);
+    expect(find.text('Hesabınız bu telefona alındı.'), findsOneWidget);
+    expect(settings.accountEmail, 'yener@example.com');
+  });
 }
 
 /// Uç durum yardımcıları.
