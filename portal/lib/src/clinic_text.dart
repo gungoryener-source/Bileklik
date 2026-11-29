@@ -383,7 +383,7 @@ class ClinicText {
     'adminSignIn': 'Giriş yap',
     'adminBadKey': 'Anahtar hatalı.',
     'adminIntro':
-        'Kendi kaydolan hekim ve araştırma kurumu hesapları. Kimliği ve diploma tescil/sicil numarasını resmi kaynaktan kontrol ettikten sonra doğrulayın. Doğrulanan hesap hasta daveti üretebilir.',
+        'Portaldaki tüm hesaplar ve gruplar. Kendi kaydolan hekim ve kurumları, kimliği ve diploma tescil/sicil numarasını resmi kaynaktan kontrol ettikten sonra doğrulayın. Doğrulanan hesap hasta daveti üretebilir.',
     'adminPending': 'Doğrulama bekleyen',
     'adminVerified': 'Doğrulanmış',
     'adminNone': 'Bu listede hesap yok.',
@@ -400,6 +400,65 @@ class ClinicText {
     'adminOffTitle': 'Yönetici sayfası kapalı',
     'adminOffBody':
         'Sunucuda PORTAL_ADMIN_TOKEN ortam değişkeni tanımlı değil ya da 16 karakterden kısa. Render\'da servisin Environment sekmesinde bu değişkeni en az 16 karakterlik bir değerle ekleyin; servis yeniden başlayınca bu sayfada giriş formu görünür.',
+    'adminTabClinicians': 'Hekimler ve kurumlar',
+    'adminTabPatients': 'Hasta hesapları',
+    'adminTabFamily': 'Aile hesapları',
+    'adminTabGroups': 'Gruplar',
+    'adminSearch': 'Ara',
+    'adminSearchHint': 'Ad, e-posta, kurum ya da kimlik',
+    'adminColStatus': 'Durum',
+    'adminColConsents': 'Süren rıza',
+    'adminColData': 'Ölçüm',
+    'adminColGroups': 'Grup',
+    'adminColGroup': 'Grup',
+    'adminColOwner': 'Sahibi',
+    'adminColMembers': 'Üye',
+    'adminStatusActive': 'Etkin',
+    'adminStatusSuspended': 'Askıda',
+    'adminStatusUnverified': 'Doğrulanmadı',
+    'adminSuspend': 'Askıya al',
+    'adminUnsuspend': 'Askıyı kaldır',
+    'adminManage': 'Yönet',
+    'adminDelete': 'Sil',
+    'adminSave': 'Kaydet',
+    'adminBack': 'Listeye dön',
+    'adminEditTitle': 'Hesap bilgileri',
+    'adminSuspendedNotice':
+        '{name} askıya alındı. Panele ve uygulamayla portala giremez; verisi ve rızaları duruyor.',
+    'adminUnsuspendedNotice': '{name} yeniden etkin.',
+    'adminSavedNotice': '{name} kaydedildi.',
+    'adminDeletedNotice': '{name} silindi.',
+    'adminGroupDeletedNotice': '{name} grubu silindi.',
+    'adminEmailTaken': 'Bu e-posta geçersiz ya da başka bir hesapta kayıtlı.',
+    'adminNameRequired': 'Ad boş olamaz.',
+    'adminPatientLabel': 'Hasta {id}',
+    'adminPatientNote':
+        'Hasta hesapları takma kimliklidir; portalda adları tutulmaz. Düzenlenecek bilgi yoktur.',
+    'adminSuspendNote':
+        'Askıya alınan hesap panele ve uygulamayla portala giremez; verisi, rızaları ve kayıtları silinmez. Askı kalkınca kaldığı yerden sürer.',
+    'adminDeleteTitle': '{name} silinsin mi?',
+    'adminDeleteGroupTitle': '{name} grubu silinsin mi?',
+    'adminDeleteIntro': 'Bu işlem geri alınamaz. Silinince:',
+    'adminDeleteAccount':
+        'Hesap, oturum anahtarları, şifre ve kurtarma kodu silinir; bu hesapla bir daha girilemez.',
+    'adminDeletePatientData':
+        '{count} ölçüm ve uyarıları silinir; verdiği {consents} süren rıza sona erer, hekimler ve aile bu veriyi artık göremez.',
+    'adminDeleteConsentsActor':
+        'Bu hesaba verilmiş {count} süren rıza sona erer; hastaların verisini artık göremez.',
+    'adminDeleteRecords':
+        '{count} hasta kaydı, notları, görevleri, uyarıları ve davet kodları silinir. Hastaların bileklik verisi silinmez.',
+    'adminDeleteGroups':
+        'Sahibi olduğu {count} grup silinir ve {members} grup üyeliğinden çıkarılır.',
+    'adminDeleteAudit':
+        'Erişim kayıtları (kim neyi ne zaman gördü) yasal saklama yükümlülüğü nedeniyle silinmez.',
+    'adminDeleteGroupBody':
+        'Grup ve {count} üyeliği silinir; grup üzerinden yapılan paylaşım biter. Üyelerin hesapları silinmez.',
+    'adminDeleteType': 'Onaylamak için {word} yazın',
+    'adminDeleteWord': 'SİL',
+    'adminDeleteWrong': 'Onay sözcüğü eşleşmedi; hiçbir şey silinmedi.',
+    'adminDeleteConfirm': 'Kalıcı olarak sil',
+    'accountSuspended':
+        'Bu hesap portal yöneticisince askıya alındı. Yardım için yöneticiye yazın.',
   });
 
   static const en = ClinicText._('en', {
@@ -746,7 +805,7 @@ class ClinicText {
     'adminSignIn': 'Sign in',
     'adminBadKey': 'Wrong key.',
     'adminIntro':
-        'Clinician and research institution accounts that registered themselves. Verify an account after checking the identity and licence number against an official source. A verified account can create patient invitations.',
+        'All accounts and groups on the portal. Verify a self-registered clinician or institution after checking the identity and licence number against an official source. A verified account can create patient invitations.',
     'adminPending': 'Awaiting verification',
     'adminVerified': 'Verified',
     'adminNone': 'No accounts in this list.',
@@ -763,6 +822,67 @@ class ClinicText {
     'adminOffTitle': 'Administration page is off',
     'adminOffBody':
         'The server has no PORTAL_ADMIN_TOKEN environment variable, or it is shorter than 16 characters. Add it with a value of at least 16 characters in the service\'s Environment tab on Render; after the service restarts, the sign-in form appears on this page.',
+    'adminTabClinicians': 'Clinicians and institutions',
+    'adminTabPatients': 'Patient accounts',
+    'adminTabFamily': 'Family accounts',
+    'adminTabGroups': 'Groups',
+    'adminSearch': 'Search',
+    'adminSearchHint': 'Name, email, institution or ID',
+    'adminColStatus': 'Status',
+    'adminColConsents': 'Active consents',
+    'adminColData': 'Measurements',
+    'adminColGroups': 'Groups',
+    'adminColGroup': 'Group',
+    'adminColOwner': 'Owner',
+    'adminColMembers': 'Members',
+    'adminStatusActive': 'Active',
+    'adminStatusSuspended': 'Suspended',
+    'adminStatusUnverified': 'Not verified',
+    'adminSuspend': 'Suspend',
+    'adminUnsuspend': 'Lift suspension',
+    'adminManage': 'Manage',
+    'adminDelete': 'Delete',
+    'adminSave': 'Save',
+    'adminBack': 'Back to list',
+    'adminEditTitle': 'Account details',
+    'adminSuspendedNotice':
+        '{name} is suspended. They cannot sign in to the panel or reach the portal from the app; their data and consents remain.',
+    'adminUnsuspendedNotice': '{name} is active again.',
+    'adminSavedNotice': '{name} saved.',
+    'adminDeletedNotice': '{name} deleted.',
+    'adminGroupDeletedNotice': 'Group {name} deleted.',
+    'adminEmailTaken':
+        'This email is invalid or already used by another account.',
+    'adminNameRequired': 'Name cannot be empty.',
+    'adminPatientLabel': 'Patient {id}',
+    'adminPatientNote':
+        'Patient accounts are pseudonymous; the portal does not store their names. There is nothing to edit.',
+    'adminSuspendNote':
+        'A suspended account cannot sign in to the panel or reach the portal from the app; its data, consents and records are kept. Lifting the suspension picks up where it left off.',
+    'adminDeleteTitle': 'Delete {name}?',
+    'adminDeleteGroupTitle': 'Delete group {name}?',
+    'adminDeleteIntro': 'This cannot be undone. Deleting will:',
+    'adminDeleteAccount':
+        'Delete the account, session keys, password and recovery code; nobody can sign in with this account again.',
+    'adminDeletePatientData':
+        'Delete {count} measurements and their alerts; end the {consents} active consents they gave, so clinicians and family can no longer see this data.',
+    'adminDeleteConsentsActor':
+        'End {count} active consents given to this account; it can no longer see patients\' data.',
+    'adminDeleteRecords':
+        'Delete {count} patient records with their notes, tasks, alerts and invite codes. Patients\' wristband data is not deleted.',
+    'adminDeleteGroups':
+        'Delete {count} groups they own and remove them from {members} group memberships.',
+    'adminDeleteAudit':
+        'Access logs (who saw what and when) are kept because of the legal retention duty.',
+    'adminDeleteGroupBody':
+        'Delete the group and its {count} memberships; sharing through the group ends. Members\' accounts are not deleted.',
+    'adminDeleteType': 'Type {word} to confirm',
+    'adminDeleteWord': 'DELETE',
+    'adminDeleteWrong':
+        'The confirmation word did not match; nothing was deleted.',
+    'adminDeleteConfirm': 'Delete permanently',
+    'accountSuspended':
+        'This account has been suspended by the portal administrator. Contact the administrator for help.',
   });
 
   static const ar = ClinicText._('ar', {
@@ -1105,7 +1225,7 @@ class ClinicText {
     'adminSignIn': 'تسجيل الدخول',
     'adminBadKey': 'المفتاح غير صحيح.',
     'adminIntro':
-        'حسابات الأطباء ومؤسسات البحث التي سجّلت بنفسها. وثّق الحساب بعد التحقق من الهوية ورقم الترخيص من مصدر رسمي. يمكن للحساب الموثّق إنشاء دعوات للمرضى.',
+        'جميع الحسابات والمجموعات في البوابة. وثّق حساب الطبيب أو المؤسسة المسجّل ذاتيًا بعد التحقق من الهوية ورقم الترخيص من مصدر رسمي. يمكن للحساب الموثّق إنشاء دعوات للمرضى.',
     'adminPending': 'بانتظار التوثيق',
     'adminVerified': 'موثّق',
     'adminNone': 'لا توجد حسابات في هذه القائمة.',
@@ -1122,6 +1242,65 @@ class ClinicText {
     'adminOffTitle': 'صفحة الإدارة معطّلة',
     'adminOffBody':
         'لم يُعرَّف متغير البيئة PORTAL_ADMIN_TOKEN على الخادم أو أنه أقصر من 16 حرفًا. أضفه بقيمة لا تقل عن 16 حرفًا في تبويب Environment للخدمة على Render؛ بعد إعادة تشغيل الخدمة يظهر نموذج الدخول في هذه الصفحة.',
+    'adminTabClinicians': 'الأطباء والمؤسسات',
+    'adminTabPatients': 'حسابات المرضى',
+    'adminTabFamily': 'حسابات العائلة',
+    'adminTabGroups': 'المجموعات',
+    'adminSearch': 'بحث',
+    'adminSearchHint': 'الاسم أو البريد أو المؤسسة أو المعرّف',
+    'adminColStatus': 'الحالة',
+    'adminColConsents': 'الموافقات السارية',
+    'adminColData': 'القياسات',
+    'adminColGroups': 'المجموعات',
+    'adminColGroup': 'المجموعة',
+    'adminColOwner': 'المالك',
+    'adminColMembers': 'الأعضاء',
+    'adminStatusActive': 'نشط',
+    'adminStatusSuspended': 'معلّق',
+    'adminStatusUnverified': 'غير موثّق',
+    'adminSuspend': 'تعليق',
+    'adminUnsuspend': 'رفع التعليق',
+    'adminManage': 'إدارة',
+    'adminDelete': 'حذف',
+    'adminSave': 'حفظ',
+    'adminBack': 'العودة إلى القائمة',
+    'adminEditTitle': 'بيانات الحساب',
+    'adminSuspendedNotice':
+        'تم تعليق {name}. لا يمكنه دخول اللوحة أو الوصول إلى البوابة من التطبيق؛ تبقى بياناته وموافقاته.',
+    'adminUnsuspendedNotice': '{name} نشط من جديد.',
+    'adminSavedNotice': 'تم حفظ {name}.',
+    'adminDeletedNotice': 'تم حذف {name}.',
+    'adminGroupDeletedNotice': 'تم حذف المجموعة {name}.',
+    'adminEmailTaken': 'هذا البريد غير صالح أو مستخدم في حساب آخر.',
+    'adminNameRequired': 'لا يمكن أن يكون الاسم فارغًا.',
+    'adminPatientLabel': 'مريض {id}',
+    'adminPatientNote':
+        'حسابات المرضى بأسماء مستعارة؛ لا تحفظ البوابة أسماءهم. لا توجد بيانات للتعديل.',
+    'adminSuspendNote':
+        'لا يمكن للحساب المعلّق دخول اللوحة أو الوصول إلى البوابة من التطبيق؛ تبقى بياناته وموافقاته وسجلاته. عند رفع التعليق يستمر من حيث توقف.',
+    'adminDeleteTitle': 'حذف {name}؟',
+    'adminDeleteGroupTitle': 'حذف المجموعة {name}؟',
+    'adminDeleteIntro': 'لا يمكن التراجع عن هذا. عند الحذف:',
+    'adminDeleteAccount':
+        'يُحذف الحساب ومفاتيح الجلسة وكلمة المرور ورمز الاسترداد؛ لا يمكن الدخول بهذا الحساب مرة أخرى.',
+    'adminDeletePatientData':
+        'تُحذف {count} من القياسات وتنبيهاتها؛ وتنتهي {consents} من الموافقات السارية التي منحها، فلا يرى الأطباء والعائلة هذه البيانات بعد الآن.',
+    'adminDeleteConsentsActor':
+        'تنتهي {count} من الموافقات السارية الممنوحة لهذا الحساب؛ ولا يرى بيانات المرضى بعد الآن.',
+    'adminDeleteRecords':
+        'تُحذف {count} من سجلات المرضى مع ملاحظاتها ومهامها وتنبيهاتها ورموز الدعوة. لا تُحذف بيانات السوار للمرضى.',
+    'adminDeleteGroups':
+        'تُحذف {count} من المجموعات التي يملكها ويُزال من {members} من عضويات المجموعات.',
+    'adminDeleteAudit':
+        'تبقى سجلات الوصول (من رأى ماذا ومتى) بسبب واجب الحفظ القانوني.',
+    'adminDeleteGroupBody':
+        'تُحذف المجموعة و{count} من عضوياتها؛ وتنتهي المشاركة عبر المجموعة. لا تُحذف حسابات الأعضاء.',
+    'adminDeleteType': 'اكتب {word} للتأكيد',
+    'adminDeleteWord': 'حذف',
+    'adminDeleteWrong': 'كلمة التأكيد غير مطابقة؛ لم يُحذف شيء.',
+    'adminDeleteConfirm': 'حذف نهائي',
+    'accountSuspended':
+        'علّق مدير البوابة هذا الحساب. تواصل مع المدير للمساعدة.',
   });
 
   static const de = ClinicText._('de', {
@@ -1475,7 +1654,7 @@ class ClinicText {
     'adminSignIn': 'Anmelden',
     'adminBadKey': 'Falscher Schlüssel.',
     'adminIntro':
-        'Selbst registrierte Konten von Ärzten und Forschungseinrichtungen. Verifizieren Sie ein Konto erst, nachdem Sie Identität und Approbationsnummer an einer offiziellen Quelle geprüft haben. Ein verifiziertes Konto kann Patienteneinladungen erstellen.',
+        'Alle Konten und Gruppen im Portal. Verifizieren Sie selbst registrierte Ärzte und Einrichtungen erst, nachdem Sie Identität und Approbationsnummer an einer offiziellen Quelle geprüft haben. Ein verifiziertes Konto kann Patienteneinladungen erstellen.',
     'adminPending': 'Wartet auf Verifizierung',
     'adminVerified': 'Verifiziert',
     'adminNone': 'Keine Konten in dieser Liste.',
@@ -1492,5 +1671,67 @@ class ClinicText {
     'adminOffTitle': 'Verwaltungsseite ist deaktiviert',
     'adminOffBody':
         'Auf dem Server ist die Umgebungsvariable PORTAL_ADMIN_TOKEN nicht gesetzt oder kürzer als 16 Zeichen. Legen Sie sie im Tab „Environment“ des Dienstes bei Render mit mindestens 16 Zeichen an; nach dem Neustart erscheint hier das Anmeldeformular.',
+    'adminTabClinicians': 'Ärzte und Einrichtungen',
+    'adminTabPatients': 'Patientenkonten',
+    'adminTabFamily': 'Familienkonten',
+    'adminTabGroups': 'Gruppen',
+    'adminSearch': 'Suchen',
+    'adminSearchHint': 'Name, E-Mail, Einrichtung oder ID',
+    'adminColStatus': 'Status',
+    'adminColConsents': 'Laufende Einwilligungen',
+    'adminColData': 'Messungen',
+    'adminColGroups': 'Gruppen',
+    'adminColGroup': 'Gruppe',
+    'adminColOwner': 'Inhaber',
+    'adminColMembers': 'Mitglieder',
+    'adminStatusActive': 'Aktiv',
+    'adminStatusSuspended': 'Gesperrt',
+    'adminStatusUnverified': 'Nicht verifiziert',
+    'adminSuspend': 'Sperren',
+    'adminUnsuspend': 'Sperre aufheben',
+    'adminManage': 'Verwalten',
+    'adminDelete': 'Löschen',
+    'adminSave': 'Speichern',
+    'adminBack': 'Zurück zur Liste',
+    'adminEditTitle': 'Kontodaten',
+    'adminSuspendedNotice':
+        '{name} ist gesperrt und kann sich weder im Panel anmelden noch per App das Portal erreichen; Daten und Einwilligungen bleiben erhalten.',
+    'adminUnsuspendedNotice': '{name} ist wieder aktiv.',
+    'adminSavedNotice': '{name} gespeichert.',
+    'adminDeletedNotice': '{name} gelöscht.',
+    'adminGroupDeletedNotice': 'Gruppe {name} gelöscht.',
+    'adminEmailTaken':
+        'Diese E-Mail ist ungültig oder wird bereits von einem anderen Konto verwendet.',
+    'adminNameRequired': 'Der Name darf nicht leer sein.',
+    'adminPatientLabel': 'Patient {id}',
+    'adminPatientNote':
+        'Patientenkonten sind pseudonym; das Portal speichert keine Namen. Es gibt nichts zu bearbeiten.',
+    'adminSuspendNote':
+        'Ein gesperrtes Konto kann sich weder im Panel anmelden noch per App das Portal erreichen; Daten, Einwilligungen und Akten bleiben erhalten. Nach Aufheben der Sperre geht es dort weiter.',
+    'adminDeleteTitle': '{name} löschen?',
+    'adminDeleteGroupTitle': 'Gruppe {name} löschen?',
+    'adminDeleteIntro':
+        'Dies kann nicht rückgängig gemacht werden. Beim Löschen:',
+    'adminDeleteAccount':
+        'Konto, Sitzungsschlüssel, Passwort und Wiederherstellungscode werden gelöscht; mit diesem Konto ist keine Anmeldung mehr möglich.',
+    'adminDeletePatientData':
+        '{count} Messungen und ihre Warnungen werden gelöscht; {consents} laufende Einwilligungen enden, Ärzte und Familie sehen diese Daten nicht mehr.',
+    'adminDeleteConsentsActor':
+        '{count} laufende Einwilligungen für dieses Konto enden; es sieht keine Patientendaten mehr.',
+    'adminDeleteRecords':
+        '{count} Patientenakten mit Notizen, Aufgaben, Warnungen und Einladungscodes werden gelöscht. Die Armbanddaten der Patienten bleiben.',
+    'adminDeleteGroups':
+        '{count} eigene Gruppen werden gelöscht, und {members} Gruppenmitgliedschaften enden.',
+    'adminDeleteAudit':
+        'Zugriffsprotokolle (wer was wann gesehen hat) bleiben wegen der gesetzlichen Aufbewahrungspflicht erhalten.',
+    'adminDeleteGroupBody':
+        'Die Gruppe und ihre {count} Mitgliedschaften werden gelöscht; das Teilen über die Gruppe endet. Konten der Mitglieder bleiben.',
+    'adminDeleteType': 'Zum Bestätigen {word} eingeben',
+    'adminDeleteWord': 'LÖSCHEN',
+    'adminDeleteWrong':
+        'Das Bestätigungswort stimmt nicht; nichts wurde gelöscht.',
+    'adminDeleteConfirm': 'Endgültig löschen',
+    'accountSuspended':
+        'Dieses Konto wurde von der Portalverwaltung gesperrt. Wenden Sie sich an die Verwaltung.',
   });
 }

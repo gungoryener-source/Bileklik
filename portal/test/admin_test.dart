@@ -1,3 +1,5 @@
+import 'dart:convert';
+import 'dart:io';
 import 'dart:math';
 
 import 'package:bileklik_portal/portal.dart';
@@ -334,6 +336,315 @@ void main() {
     });
   });
 
+  group('üye yönetimi', () {
+    /// Hekim (doğrulanmış), hasta pt-1'in rızası ve ölçümü, aile hesabı ve
+    /// hastanın grubu.
+    Future<(_Portal, String, Account)> setup() async {
+      final p = _Portal();
+      final doctor = await p.register();
+      final me = p.store.accountByEmail('ayse@klinik.test')!;
+      p.store
+        ..updateAccount(me.copyWith(verified: true))
+        ..addAccount(
+          const Account(id: 'fam-1', role: Role.family, name: 'Elif Abla'),
+          'family',
+        )
+        ..addConsent(
+          Consent(
+            id: 'cs-1',
+            patientId: 'pt-1',
+            actorId: me.id,
+            scopes: {ShareScope.heartRate},
+            start: p.now.subtract(const Duration(days: 1)),
+            end: p.now.add(const Duration(days: 30)),
+          ),
+        )
+        ..addObservation(
+          StoredObservation(
+            patientId: 'pt-1',
+            identifier: 'o1',
+            code: '8867-4',
+            effective: p.now,
+            resource: const {'resourceType': 'Observation'},
+          ),
+        )
+        ..addGroup(
+          CareGroupRecord(
+            id: 'g-1',
+            name: 'Aile',
+            ownerId: 'pt-1',
+            code: 'ABC123',
+            created: p.now,
+          ),
+        )
+        ..putMember(
+          const GroupMember(
+            id: 'm-1',
+            groupId: 'g-1',
+            name: 'Elif',
+            accountId: 'fam-1',
+          ),
+        )
+        ..putRecord(
+          PatientRecord(
+            id: 'rec-1',
+            ownerId: me.id,
+            name: 'Zeynep',
+            created: p.now,
+            patientId: 'pt-1',
+          ),
+        );
+      return (p, doctor, me);
+    }
+
+    test(
+      'tüm hesaplar ve gruplar sekmelerde listelenir; arama süzer',
+      () async {
+        final (p, _, _) = await setup();
+        final admin = await p.adminLogin();
+        var html = await p.page('/admin', admin);
+        expect(html, contains('Dr. Ayşe Kaya'));
+        html = await p.page('/admin?tab=patients', admin);
+        expect(html, contains('Hasta pt-1'));
+        expect(html, contains('takma kimliklidir'));
+        html = await p.page('/admin?tab=family', admin);
+        expect(html, contains('Elif Abla'));
+        html = await p.page('/admin?tab=groups', admin);
+        expect(html, contains('Aile'));
+        expect(html, contains('/admin/groups/g-1/delete'));
+        html = await p.page('/admin?tab=clinicians&q=yok-boyle', admin);
+        expect(html, isNot(contains('Dr. Ayşe Kaya')));
+        html = await p.page('/admin?tab=clinicians&q=klinik.test', admin);
+        expect(html, contains('Dr. Ayşe Kaya'));
+        // Oturumsuz yönetim sayfaları açılmaz.
+        expect((await p.send('GET', '/admin/accounts/pt-1')).statusCode, 401);
+      },
+    );
+
+    test(
+      'askıya alınan hekim panele, hasta API\'ye giremez; geri açılır',
+      () async {
+        final (p, doctor, me) = await setup();
+        expect(
+          await p.page('/panel', doctor),
+          isNot(contains('name="password"')),
+        );
+        final admin = await p.adminLogin();
+        final html = await p.page('/admin', admin);
+        final csrf = _Portal.csrf(html);
+        var r = await p.send(
+          'POST',
+          '/admin/accounts/${me.id}/suspend',
+          cookie: admin,
+          form: {'csrf': csrf, 'tab': 'clinicians'},
+        );
+        expect(await r.readAsString(), contains('askıya alındı'));
+        expect(p.store.account(me.id)!.suspended, isTrue);
+        // Açık oturum kapandı; şifreyle giriş de reddedilir.
+        expect(await p.page('/panel', doctor), contains('name="password"'));
+        r = await p.send(
+          'POST',
+          '/panel/login',
+          form: {'email': 'ayse@klinik.test', 'password': 'cok-gizli-sifre'},
+        );
+        expect(r.statusCode, 403);
+        expect(await r.readAsString(), contains('askıya alındı'));
+
+        await p.send(
+          'POST',
+          '/admin/accounts/pt-1/suspend',
+          cookie: admin,
+          form: {'csrf': csrf},
+        );
+        r = await p.send('GET', '/Consent', bearer: 'patient');
+        expect(r.statusCode, 403);
+        expect(await r.readAsString(), contains('askıya alındı'));
+
+        await p.send(
+          'POST',
+          '/admin/accounts/pt-1/unsuspend',
+          cookie: admin,
+          form: {'csrf': csrf},
+        );
+        r = await p.send('GET', '/Consent', bearer: 'patient');
+        expect(r.statusCode, isNot(403));
+        // Veri ve rıza askıdan etkilenmedi.
+        expect(p.store.observations('pt-1'), hasLength(1));
+        expect(p.store.consent('cs-1')!.activeAt(p.now), isTrue);
+      },
+    );
+
+    test('hesap düzenlenir; başka hesabın e-postası alınamaz', () async {
+      final (p, _, me) = await setup();
+      final admin = await p.adminLogin();
+      var html = await p.page('/admin/accounts/${me.id}', admin);
+      expect(html, contains('value="TR-123"'));
+      final csrf = _Portal.csrf(html);
+      p.store.addAccount(
+        const Account(
+          id: 'dr-2',
+          role: Role.clinician,
+          name: 'Dr. B',
+          email: 'b@klinik.test',
+        ),
+        'dr2',
+      );
+      var r = await p.send(
+        'POST',
+        '/admin/accounts/${me.id}/edit',
+        cookie: admin,
+        form: {
+          'csrf': csrf,
+          'name': 'Dr. Ayşe Yılmaz',
+          'email': 'b@klinik.test',
+        },
+      );
+      expect(await r.readAsString(), contains('başka bir hesapta'));
+      expect(p.store.account(me.id)!.name, 'Dr. Ayşe Kaya');
+      r = await p.send(
+        'POST',
+        '/admin/accounts/${me.id}/edit',
+        cookie: admin,
+        form: {
+          'csrf': csrf,
+          'name': 'Dr. Ayşe Yılmaz',
+          'organization': '',
+          'specialty': 'Kardiyoloji',
+          'license': 'TR-999',
+          'email': 'yeni@klinik.test',
+        },
+      );
+      html = await r.readAsString();
+      expect(html, contains('Dr. Ayşe Yılmaz kaydedildi.'));
+      final a = p.store.account(me.id)!;
+      expect(a.organization, isNull);
+      expect(a.specialty, 'Kardiyoloji');
+      expect(a.licenseNo, 'TR-999');
+      expect(a.email, 'yeni@klinik.test');
+      expect(a.emailConfirmed, isTrue);
+    });
+
+    test(
+      'hekim silinir: onay sözcüğü gerekir, rızalar biter, kayıtlar gider',
+      () async {
+        final (p, doctor, me) = await setup();
+        final admin = await p.adminLogin();
+        final page = await p.page('/admin/accounts/${me.id}/delete', admin);
+        expect(page, contains('1 süren rıza sona erer'));
+        expect(page, contains('1 hasta kaydı'));
+        expect(page, contains('Erişim kayıtları'));
+        final csrf = _Portal.csrf(page);
+        var r = await p.send(
+          'POST',
+          '/admin/accounts/${me.id}/delete',
+          cookie: admin,
+          form: {'csrf': csrf, 'confirm': 'evet'},
+        );
+        expect(r.statusCode, 400);
+        expect(p.store.account(me.id), isNotNull);
+        r = await p.send(
+          'POST',
+          '/admin/accounts/${me.id}/delete',
+          cookie: admin,
+          form: {'csrf': csrf, 'confirm': 'sil'},
+        );
+        expect(await r.readAsString(), contains('Dr. Ayşe Kaya silindi.'));
+        expect(p.store.account(me.id), isNull);
+        expect(p.store.accountByEmail('ayse@klinik.test'), isNull);
+        expect(p.store.record('rec-1'), isNull);
+        expect(p.store.consent('cs-1')!.activeAt(p.now), isFalse);
+        // Hastanın verisi kalır; hekimin oturumu kapanır.
+        expect(p.store.observations('pt-1'), hasLength(1));
+        expect(await p.page('/panel', doctor), contains('name="password"'));
+      },
+    );
+
+    test(
+      'hasta silinir: ölçümler ve grupları gider, erişim kaydı kalır',
+      () async {
+        final (p, _, _) = await setup();
+        final admin = await p.adminLogin();
+        final page = await p.page('/admin/accounts/pt-1/delete', admin);
+        expect(page, contains('1 ölçüm'));
+        expect(page, contains('1 grup silinir'));
+        final r = await p.send(
+          'POST',
+          '/admin/accounts/pt-1/delete',
+          cookie: admin,
+          form: {'csrf': _Portal.csrf(page), 'confirm': 'SİL'},
+        );
+        expect(r.statusCode, 200);
+        expect(p.store.account('pt-1'), isNull);
+        expect(p.store.accountByToken('patient'), isNull);
+        expect(p.store.observations('pt-1'), isEmpty);
+        expect(p.store.group('g-1'), isNull);
+        expect(p.store.membershipsOf('fam-1'), isEmpty);
+        expect(p.store.consent('cs-1')!.activeAt(p.now), isFalse);
+        expect(
+          p.store.auditForPatient('pt-1').map((e) => e.action),
+          contains(AuditAction.delete),
+        );
+        // Aile hesabı silinmez.
+        expect(p.store.account('fam-1'), isNotNull);
+      },
+    );
+
+    test('grup onayla silinir, üyelerin hesabı kalır', () async {
+      final (p, _, _) = await setup();
+      final admin = await p.adminLogin();
+      final page = await p.page('/admin/groups/g-1/delete?lang=en', admin);
+      expect(page, contains('Type DELETE to confirm'));
+      final r = await p.send(
+        'POST',
+        '/admin/groups/g-1/delete?lang=en',
+        cookie: admin,
+        form: {'csrf': _Portal.csrf(page), 'confirm': 'delete'},
+      );
+      expect(await r.readAsString(), contains('Group Aile deleted.'));
+      expect(p.store.group('g-1'), isNull);
+      expect(p.store.account('fam-1'), isNotNull);
+    });
+
+    test('şifreli depoda silinen hesap dosyadan da çıkar', () async {
+      final dir = await Directory.systemTemp.createTemp('admin');
+      addTearDown(() => dir.delete(recursive: true));
+      final file = File('${dir.path}/p.log');
+      final key = base64.decode(EncryptedPortalStore.newKey());
+      final s = await EncryptedPortalStore.open(file, key);
+      s
+        ..addAccount(
+          const Account(
+            id: 'dr',
+            role: Role.clinician,
+            name: 'Dr',
+            email: 'dr@x.test',
+          ),
+          'tok',
+        )
+        ..setPassword('dr', 'hash')
+        ..putRecord(
+          PatientRecord(
+            id: 'r',
+            ownerId: 'dr',
+            name: 'A',
+            created: DateTime.utc(2026),
+          ),
+        )
+        ..updateAccount(s.account('dr')!.copyWith(suspended: true));
+      await s.flush();
+      var again = await EncryptedPortalStore.open(file, key);
+      expect(again.account('dr')!.suspended, isTrue);
+      again.deleteAccount('dr');
+      await again.flush();
+      again = await EncryptedPortalStore.open(file, key);
+      expect(again.account('dr'), isNull);
+      expect(again.accountByToken('tok'), isNull);
+      expect(again.passwordOf('dr'), isNull);
+      expect(again.record('r'), isNull);
+      expect(again.eventCount, 0);
+    });
+  });
+
   test('yeni metinler dört dilde, aynı yer tutucularla', () {
     final ph = RegExp(r'\{(\w+)\}');
     final tr = ClinicText.tr.strings;
@@ -346,7 +657,8 @@ void main() {
             k.startsWith('email') ||
             k == 'inviteBlocked' ||
             k == 'resendConfirm' ||
-            k == 'toPanel',
+            k == 'toPanel' ||
+            k == 'accountSuspended',
       )) {
         expect(t.containsKey(k), isTrue, reason: '$lang.$k');
         expect(

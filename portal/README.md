@@ -147,7 +147,11 @@ bağlanılan ülke > tarayıcı dili (`Accept-Language`) > İngilizce.
 - **Doğrulama:** Kendi kaydolan hesap "doğrulanmadı" başlar ve doğrulanana
   kadar davet ya da hasta kodu üretemez (panel ve `POST /invites` 403).
   Yönetici kimliği ve sicil numarasını kontrol edip `/admin` sayfasından
-  doğrular ya da doğrulamayı geri alır (`panel_admin.dart`). Sayfa yalnızca
+  doğrular ya da doğrulamayı geri alır (`panel_admin.dart`). Aynı sayfa tüm
+  hesapları (hekim/kurum, hasta, aile) ve grupları listeler; askıya alma
+  (`Account.suspended`: panel ve API 403), düzenleme ve onay sözcüklü silme
+  (`PortalStore.deleteAccount`, rızalar sona erer, erişim kayıtları kalır)
+  yapar. Sayfa yalnızca
   `PORTAL_ADMIN_TOKEN` (en az 16 karakter) verilince açılır; giriş
   anahtarla, çerez `Path=/admin`, 15 dakikada 5 hatalı denemeden sonra
   kilit. Kalıcı depoda sunucu komutu da çalışır:

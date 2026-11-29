@@ -65,6 +65,7 @@ class Account {
     this.licenseNo,
     this.verified = true,
     this.emailConfirmed = true,
+    this.suspended = false,
   });
 
   /// Hastada uygulamanın takma kimliği (FHIR Patient id); diğerlerinde
@@ -97,18 +98,39 @@ class Account {
   /// Yöneticinin açtığı ve eski hesaplar teyitli sayılır.
   final bool emailConfirmed;
 
-  Account copyWith({bool? verified, bool? emailConfirmed, String? email}) =>
-      Account(
-        id: id,
-        role: role,
-        name: name,
-        organization: organization,
-        email: email ?? this.email,
-        specialty: specialty,
-        licenseNo: licenseNo,
-        verified: verified ?? this.verified,
-        emailConfirmed: emailConfirmed ?? this.emailConfirmed,
-      );
+  /// Portal yöneticisi askıya aldıysa true: panele ve API'ye giremez,
+  /// verisi ve rızaları silinmez. Geri açılınca kaldığı yerden sürer.
+  final bool suspended;
+
+  /// Boş metin verilen isteğe bağlı alan (kurum, uzmanlık, sicil) silinir.
+  Account copyWith({
+    bool? verified,
+    bool? emailConfirmed,
+    bool? suspended,
+    String? email,
+    String? name,
+    String? organization,
+    String? specialty,
+    String? licenseNo,
+  }) {
+    String? opt(String? v, String? old) => v == null
+        ? old
+        : v.isEmpty
+        ? null
+        : v;
+    return Account(
+      id: id,
+      role: role,
+      name: name ?? this.name,
+      organization: opt(organization, this.organization),
+      email: email ?? this.email,
+      specialty: opt(specialty, this.specialty),
+      licenseNo: opt(licenseNo, this.licenseNo),
+      verified: verified ?? this.verified,
+      emailConfirmed: emailConfirmed ?? this.emailConfirmed,
+      suspended: suspended ?? this.suspended,
+    );
+  }
 }
 
 enum Sex { female, male, other }

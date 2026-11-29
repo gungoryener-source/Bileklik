@@ -54,6 +54,12 @@ extension _PanelAccount on PanelApi {
       return _html(401, _loginPage(t, error: c['badLogin'], email: email));
     }
     _loginFailures.remove(email);
+    if (account.suspended) {
+      return _html(
+        403,
+        _loginPage(t, error: c['accountSuspended'], email: email),
+      );
+    }
     return Response(
       303,
       headers: {'location': '/panel', 'set-cookie': _startSession(account)},

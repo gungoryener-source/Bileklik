@@ -105,6 +105,12 @@ details.pop > .pop-body { position: absolute; inset-inline-end: 0; top: calc(100
 .pop-body.note p { margin: 0; color: var(--fg-2); }
 main.admin { max-width: 1120px; margin: 0 auto; padding: 24px 20px 56px; display: grid; gap: 18px; }
 main.admin .page-head { margin: 8px 0 0; }
+main.admin form.inline { display: inline; margin: 0; }
+main.admin .actions-row { gap: 6px 8px; align-items: center; }
+main.admin .actions-row .button, main.admin .actions-row button { margin: 0; vertical-align: middle; }
+main.admin .admin-search { align-items: center; }
+main.admin .admin-search input[type=search] { flex: 1 1 220px; margin: 0; min-height: 40px; }
+main.admin ul { margin: 0 0 14px; padding-inline-start: 20px; display: grid; gap: 6px; }
 form.warn.row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 14px; }
 form.warn.row span { flex: 1 1 260px; }
 .pop-body .langswitch { display: grid; background: none; border: 0; padding: 0; gap: 2px; }

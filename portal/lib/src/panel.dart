@@ -139,6 +139,38 @@ class PanelApi {
     ..get('/admin/', (Request r) => Response.found('/admin'))
     ..post('/admin/login', (Request r) => _adminLogin(r))
     ..post('/admin/logout', (Request r) => _adminLogout(r))
+    ..get(
+      '/admin/accounts/<id>',
+      (Request r, String id) => _adminAccount(r, id),
+    )
+    ..post(
+      '/admin/accounts/<id>/edit',
+      (Request r, String id) => _adminEdit(r, id),
+    )
+    ..post(
+      '/admin/accounts/<id>/suspend',
+      (Request r, String id) => _adminSuspend(r, id, true),
+    )
+    ..post(
+      '/admin/accounts/<id>/unsuspend',
+      (Request r, String id) => _adminSuspend(r, id, false),
+    )
+    ..get(
+      '/admin/accounts/<id>/delete',
+      (Request r, String id) => _adminDeletePage(r, id),
+    )
+    ..post(
+      '/admin/accounts/<id>/delete',
+      (Request r, String id) => _adminDelete(r, id),
+    )
+    ..get(
+      '/admin/groups/<id>/delete',
+      (Request r, String id) => _adminGroupDeletePage(r, id),
+    )
+    ..post(
+      '/admin/groups/<id>/delete',
+      (Request r, String id) => _adminGroupDelete(r, id),
+    )
     ..post(
       '/admin/clinicians/<id>/verify',
       (Request r, String id) => _adminSetVerified(r, id, true),
@@ -249,6 +281,12 @@ class PanelApi {
       _sessions.remove(id);
       return null;
     }
+    // Silinen ya da askıya alınan hesabın açık oturumu hemen kapanır.
+    final a = store.account(s.accountId);
+    if (a == null || a.suspended) {
+      _sessions.remove(id);
+      return null;
+    }
     return s;
   }
 
@@ -294,6 +332,9 @@ class PanelApi {
     if (account == null ||
         (account.role != Role.clinician && account.role != Role.researcher)) {
       return _html(401, _loginPage(t, error: t.badToken));
+    }
+    if (account.suspended) {
+      return _html(403, _loginPage(t, error: _c(r)['accountSuspended']));
     }
     return Response(
       303,

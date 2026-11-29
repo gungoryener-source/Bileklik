@@ -186,6 +186,14 @@ class PortalApi {
         'Geçerli bir oturum anahtarı gerekli',
       );
     }
+    if (account.suspended) {
+      return _outcome(
+        403,
+        'error',
+        'suspended',
+        'Hesap portal yöneticisince askıya alındı',
+      );
+    }
     return inner(request.change(context: {'account': account}));
   };
 

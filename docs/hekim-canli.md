@@ -103,6 +103,30 @@ doğrulanmamış hesabın davet ekranında uyarı çıkar.
 4. Gerekirse **Doğrulamayı geri al**: hesap yeni davet üretemez, hastaların
    verdiği rızalar sürer.
 
+### Üyeleri yönetme
+
+`/admin` sayfasında dört sekme var: **Hekimler ve kurumlar**, **Hasta
+hesapları** (takma kimlikli, ad yok), **Aile hesapları** ve **Gruplar**. Üstteki
+kutu ad, e-posta, kurum ya da kimliğe göre süzer. Her hesapta:
+
+- **Askıya al / Askıyı kaldır:** askıdaki hesap panele ve uygulamayla portala
+  giremez (açık oturumu hemen kapanır); verisi, rızaları ve kayıtları silinmez.
+- **Yönet:** ad, kurum, uzmanlık, sicil no ve e-posta düzenlenir (hasta
+  hesabında düzenlenecek bilgi yoktur).
+- **Sil:** onay sayfası neyin silineceğini sayılarla yazar ve **SİL**
+  yazılmasını ister; geri alınamaz.
+  - Hasta: ölçümler ve uyarılar silinir, verdiği rızalar sona erer, sahibi
+    olduğu gruplar silinir.
+  - Hekim ve kurum: onlara verilen rızalar sona erer; hasta kayıtları,
+    notları, görevleri, uyarıları ve davet kodları silinir. Hastaların
+    bileklik verisi kalır.
+  - Aile: rızaları biter, grup üyelikleri kalkar.
+  - Hepsinde oturum anahtarları, şifre ve kurtarma kodu silinir. Erişim
+    kayıtları yasal saklama için kalır.
+- Gruplar sekmesinde grup da aynı onayla silinir; üyelerin hesapları kalır.
+
+Silinen hasta uygulamayı yeniden açarsa telefon yeni ve boş bir hesap açar.
+
 ### E-posta teyidi
 
 Kayıtta hekime 48 saat geçerli, tek kullanımlık bir teyit bağlantısı

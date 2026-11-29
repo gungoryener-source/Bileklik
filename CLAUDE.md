@@ -163,7 +163,8 @@ ve Render adımları `docs/topluluk-canli.md`. Hekim portalında hasta kaydı i�
 ortak) telefonda girilince kayıt bilekliğe bağlanır; hatalı kod hesap başına
 dakikada 10 (`ConnectionThrottled`). Kendi kaydolan hekim yönetici
 `/admin` sayfasından (`PORTAL_ADMIN_TOKEN`) doğrulayana kadar davet ya da kod
-üretemez; e-posta teyidi bağlantıyla (`Mailer`, Resend ya da sunucu günlüğü).
+üretemez; `/admin` ayrıca tüm hesapları ve grupları listeler, askıya alır,
+düzenler ve onayla siler (rızalar biter, erişim kayıtları kalır); e-posta teyidi bağlantıyla (`Mailer`, Resend ya da sunucu günlüğü).
 Adımlar `docs/hekim-canli.md`. Uygulama testleri gerçek portal
 API'sini bellekte, `MockClient` üzerinden çalıştırır (`test/portal_test.dart`).
 

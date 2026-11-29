@@ -15,6 +15,15 @@ abstract class PortalStore {
   /// Hekim ve araştırma kurumu hesapları.
   List<Account> clinicians();
 
+  /// Tüm hesaplar (yönetici sayfası).
+  List<Account> accounts();
+
+  /// Hesabı ve yalnızca ona ait olanları siler: oturum anahtarları, şifre,
+  /// kurtarma kodu, ürettiği davet kodları, hasta kayıtları ve notları,
+  /// uyarıları. Rızalar, ölçümler, gruplar ve erişim kayıtları ayrı
+  /// yöntemlerle ele alınır (erişim kayıtları silinmez).
+  void deleteAccount(String id);
+
   /// Hesabın bilgilerini değiştirir (ör. doğrulama); oturum anahtarları kalır.
   void updateAccount(Account a);
 
@@ -66,6 +75,9 @@ abstract class PortalStore {
 
   /// Grubu ve tüm üyeliklerini siler.
   void deleteGroup(String id);
+
+  /// Tüm gruplar (yönetici sayfası).
+  List<CareGroupRecord> groups();
 
   /// Üyeliği ekler ya da aynı kimlikliyi değiştirir.
   void putMember(GroupMember m);
@@ -182,6 +194,26 @@ class MemoryPortalStore implements PortalStore {
     if (e.isEmpty) return null;
     return _accounts.values.where((a) => a.email == e).firstOrNull;
   }
+
+  @override
+  List<Account> accounts() => [..._accounts.values];
+
+  @override
+  void deleteAccount(String id) {
+    if (_accounts.remove(id) == null) return;
+    _tokens.removeWhere((_, a) => a.id == id);
+    _passwords.remove(id);
+    _recovery.removeWhere((_, a) => a == id);
+    _invites.removeWhere((_, i) => i.actorId == id);
+    for (final r in recordsOf(id)) {
+      deleteRecord(r.id);
+    }
+    _alerts.removeWhere((_, a) => a.ownerId == id);
+    _care.removeWhere((_, e) => e.ownerId == id);
+  }
+
+  @override
+  List<CareGroupRecord> groups() => [..._groups.values];
 
   @override
   List<Account> clinicians() => [
