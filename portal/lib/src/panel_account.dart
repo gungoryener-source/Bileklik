@@ -131,6 +131,7 @@ ${error == null ? '' : '<p class="error" role="alert">${PanelApi._h(error)}</p>'
       specialty: _field(form, 'specialty', 80),
       licenseNo: _field(form, 'license', 40),
       verified: false,
+      emailConfirmed: false,
     );
     // Oturum anahtarıyla giriş kullanılmaz; rastgele ve kimseye verilmeyen
     // bir anahtar yazılır.
@@ -139,6 +140,7 @@ ${error == null ? '' : '<p class="error" role="alert">${PanelApi._h(error)}</p>'
       account.id,
       await passwords.hash(password, random: _random),
     );
+    await _sendConfirm(r, account);
     return Response(
       303,
       headers: {'location': '/panel', 'set-cookie': _startSession(account)},
@@ -165,6 +167,7 @@ ${error == null ? '' : '<p class="error" role="alert">${PanelApi._h(error)}</p>'
       _page(t, me, s, c['myAccount'], active: '/panel/account', bare: true, '''
 <div class="page-head"><div class="titles"><div class="eyebrow">${PanelApi._h(MonitorText.of(t.lang)['navManage'])}</div><h1>${PanelApi._h(c['myAccount'])}</h1></div></div>
 ${me.verified ? '' : '<p class="warn" role="status">${PanelApi._h(c['unverified'])}</p>'}
+${me.emailConfirmed || me.email == null ? '' : '<form method="post" action="/panel/account/confirm-email" class="warn row" role="status"><span>${PanelApi._h(c.f('emailUnconfirmed', {'email': me.email!}))}</span><input type="hidden" name="csrf" value="${PanelApi._h(s.csrf)}"><button type="submit" class="secondary small">${PanelApi._h(c['resendConfirm'])}</button></form>'}
 ${notice == null ? '' : '<p class="notice" role="status">${PanelApi._h(notice)}</p>'}
 ${error == null ? '' : '<p class="error" role="alert">${PanelApi._h(error)}</p>'}
 <div class="grid cols-2">
@@ -178,6 +181,7 @@ ${fact('specialty', me.specialty)}
 ${fact('organization', me.organization)}
 ${fact('licenseNo', me.licenseNo)}
 ${fact('email', me.email)}
+${me.email == null ? '' : '<dt></dt><dd>${me.emailConfirmed ? '<span class="badge on">${PanelApi._h(c['emailConfirmedBadge'])}</span>' : '<span class="badge wait">${PanelApi._h(c['emailNotConfirmed'])}</span>'}</dd>'}
 </dl>
 </div>
 </section>
@@ -234,20 +238,82 @@ ${hasPassword ? '<label>${PanelApi._h(c['currentPassword'])}<input type="passwor
     }
     if (error != null) return _accountPage(r, error: error, status: 400);
     if (me.email == null) {
-      store.updateAccount(
-        Account(
-          id: me.id,
-          role: me.role,
-          name: me.name,
-          organization: me.organization,
-          email: email,
-          specialty: me.specialty,
-          licenseNo: me.licenseNo,
-          verified: me.verified,
-        ),
-      );
+      final updated = me.copyWith(email: email, emailConfirmed: false);
+      store.updateAccount(updated);
+      await _sendConfirm(r, updated);
     }
     store.setPassword(me.id, await passwords.hash(password, random: _random));
     return _accountPage(r, notice: c['passwordChanged']);
+  }
+
+  /// Teyit bağlantısının geçerlilik süresi.
+  static const confirmValid = Duration(hours: 48);
+
+  /// E-posta teyit bağlantısını üretir ve gönderir. Gönderildiyse true.
+  Future<bool> _sendConfirm(Request r, Account a) async {
+    final email = a.email;
+    if (email == null) return false;
+    final c = PanelApi._c(r);
+    final now = _now();
+    _emailTokens.removeWhere((_, v) => v.$1 == a.id || !now.isBefore(v.$2));
+    final token = _randomHex(24);
+    _emailTokens[token] = (a.id, now.add(confirmValid));
+    var base = publicUrl ?? r.requestedUri.origin;
+    if (publicUrl == null && secureCookie && base.startsWith('http://')) {
+      base = 'https://${base.substring(7)}';
+    }
+    if (base.endsWith('/')) base = base.substring(0, base.length - 1);
+    final link = '$base/panel/confirm-email?t=$token';
+    return mailer.send(
+      Mail(
+        to: email,
+        subject: c['confirmMailSubject'],
+        text: c.f('confirmMailBody', {'name': a.name, 'link': link}),
+      ),
+    );
+  }
+
+  /// `GET /panel/confirm-email?t=…`: bağlantı geçerliyse e-postayı teyit
+  /// eder. Bağlantı tek kullanımlıktır; oturum gerekmez.
+  Response _confirmEmail(Request r) {
+    final t = PanelApi._t(r);
+    final c = PanelApi._c(r);
+    final token = r.url.queryParameters['t'] ?? '';
+    final entry = _emailTokens.remove(token);
+    final a = entry == null ? null : store.account(entry.$1);
+    final ok = a != null && _now().isBefore(entry!.$2);
+    if (ok) store.updateAccount(a.copyWith(emailConfirmed: true));
+    return _html(
+      ok ? 200 : 400,
+      PanelApi._document(t, c[ok ? 'confirmDoneTitle' : 'confirmBadTitle'], '''
+<main class="narrow solo">
+<div class="row" style="justify-content:space-between;align-items:center"><a href="/panel" style="text-decoration:none">${PanelApi._brand()}</a>${PanelApi._languages(t)}</div>
+<h1>${PanelApi._h(c[ok ? 'confirmDoneTitle' : 'confirmBadTitle'])}</h1>
+<p class="muted">${PanelApi._h(c[ok ? 'confirmDoneBody' : 'confirmBadBody'])}</p>
+<p><a class="button" href="/panel">${PanelApi._h(c['toPanel'])}</a></p>
+</main>
+'''),
+    );
+  }
+
+  /// Hesabım sayfasından teyit bağlantısını yeniden gönderir.
+  Future<Response> _resendConfirm(Request r) async {
+    final t = PanelApi._t(r);
+    final c = PanelApi._c(r);
+    final auth = _auth(r);
+    if (auth == null) return _html(401, _loginPage(t));
+    final (s, me) = auth;
+    final form = await PanelApi._form(r);
+    if (form['csrf']?.firstOrNull != s.csrf) {
+      return _html(
+        403,
+        _page(t, me, s, t.error, '<p>${PanelApi._h(t.formExpired)}</p>'),
+      );
+    }
+    if (me.emailConfirmed || me.email == null) return _accountPage(r);
+    final sent = await _sendConfirm(r, me);
+    return sent
+        ? _accountPage(r, notice: c.f('confirmSent', {'email': me.email!}))
+        : _accountPage(r, error: c['confirmSendFailed'], status: 502);
   }
 }

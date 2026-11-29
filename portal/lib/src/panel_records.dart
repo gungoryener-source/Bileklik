@@ -302,8 +302,9 @@ ${patientId == null ? '' : '<input type="hidden" name="patient" value="${PanelAp
         : _activeConsent(me.id, rec.patientId!);
     final csrf = '<input type="hidden" name="csrf" value="${esc(s.csrf)}">';
 
-    final inviteForm =
-        '''
+    final inviteForm = !me.verified
+        ? '<p class="warn small" role="status">${esc(c['inviteBlocked'])}</p>'
+        : '''
 <form method="post" action="/panel/records/$enc/invite">
 $csrf
 <label>${esc(c['invitePurpose'])}<input name="purpose" value="${esc(c['consentPurposeDefault'])}" required maxlength="500"></label>
@@ -472,6 +473,14 @@ $manage
       return _html(
         403,
         _page(t, me, s, t.error, '<p>${PanelApi._h(t.formExpired)}</p>'),
+      );
+    }
+    if (!me.verified) {
+      return _recordPage(
+        r,
+        id,
+        error: PanelApi._c(r)['inviteBlocked'],
+        status: 403,
       );
     }
     final purpose = form['purpose']?.firstOrNull?.trim() ?? '';

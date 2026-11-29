@@ -177,7 +177,7 @@ extension _PanelMonitor on PanelApi {
 <div class="titles"><div class="eyebrow">${_h(m['navPatients'])}${demoData ? ' <span class="demo-tag" title="${_h(m['demoTitle'])}">${_h(m['demoTag'])}</span>' : ''}</div>
 <h1>${_h(t.myPatients)} <span class="faint" style="font-weight:600">${board.patients.length}</span></h1>
 <p class="sub">${_h(m['patientsIntro'])}</p></div>
-<div class="actions">${_inviteModal(t, c, m, s, named: Invite.singleUseFor(me.role))}<a class="button" href="/panel/records/new">${_PanelUi.icon('plus')} ${_h(c['newPatient'])}</a></div>
+<div class="actions">${_inviteModal(t, c, m, s, named: Invite.singleUseFor(me.role), allowed: me.verified)}<a class="button" href="/panel/records/new">${_PanelUi.icon('plus')} ${_h(c['newPatient'])}</a></div>
 </div>
 <section class="panel">
 <div class="toolbar">

@@ -153,6 +153,7 @@ class EncryptedPortalStore implements PortalStore {
     licenseNo: e['licenseNo'] as String?,
     // Eski kayıtlarda alan yok: yöneticinin açtığı hesap, doğrulanmış.
     verified: e['verified'] as bool? ?? true,
+    emailConfirmed: e['emailConfirmed'] as bool? ?? true,
   );
 
   static Map<String, Object?> _accountJson(Account a) => {
@@ -164,6 +165,7 @@ class EncryptedPortalStore implements PortalStore {
     'specialty': a.specialty,
     'licenseNo': a.licenseNo,
     'verified': a.verified,
+    'emailConfirmed': a.emailConfirmed,
   };
 
   void _apply(Map<String, Object?> e) {

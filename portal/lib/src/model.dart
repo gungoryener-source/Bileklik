@@ -64,6 +64,7 @@ class Account {
     this.specialty,
     this.licenseNo,
     this.verified = true,
+    this.emailConfirmed = true,
   });
 
   /// Hastada uygulamanın takma kimliği (FHIR Patient id); diğerlerinde
@@ -92,16 +93,22 @@ class Account {
   /// doğrulanmış sayılır.
   final bool verified;
 
-  Account copyWith({bool? verified}) => Account(
-    id: id,
-    role: role,
-    name: name,
-    organization: organization,
-    email: email,
-    specialty: specialty,
-    licenseNo: licenseNo,
-    verified: verified ?? this.verified,
-  );
+  /// Kendi kaydolan hekim e-postasına gelen bağlantıyı açana kadar false.
+  /// Yöneticinin açtığı ve eski hesaplar teyitli sayılır.
+  final bool emailConfirmed;
+
+  Account copyWith({bool? verified, bool? emailConfirmed, String? email}) =>
+      Account(
+        id: id,
+        role: role,
+        name: name,
+        organization: organization,
+        email: email ?? this.email,
+        specialty: specialty,
+        licenseNo: licenseNo,
+        verified: verified ?? this.verified,
+        emailConfirmed: emailConfirmed ?? this.emailConfirmed,
+      );
 }
 
 enum Sex { female, male, other }

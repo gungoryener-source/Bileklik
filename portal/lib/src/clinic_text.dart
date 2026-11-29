@@ -63,7 +63,7 @@ class ClinicText {
     'tooManyAttempts':
         'Çok fazla hatalı deneme. 15 dakika sonra yeniden deneyin.',
     'unverified':
-        'Hesabınız henüz doğrulanmadı. Hastalarınız davet ekranında bu uyarıyı görür; doğrulama için portal yöneticisine başvurun.',
+        'Hesabınız henüz doğrulanmadı. Portal yöneticisi kimliğinizi ve sicil bilgilerinizi kontrol edene kadar hasta daveti ve hasta kodu üretemezsiniz.',
     'verified': 'Doğrulanmış hesap',
     'notVerified': 'Doğrulanmadı',
     'myAccount': 'Hesabım',
@@ -354,6 +354,46 @@ class ClinicText {
     'tasksMore': '{n} görev daha; hasta kayıtlarında.',
     // HL7
     'downloadHl7': 'HL7 v2 indir',
+    'emailUnconfirmed':
+        'E-posta adresiniz teyit edilmedi. {email} adresine gönderdiğimiz bağlantıyı açın.',
+    'emailConfirmedBadge': 'E-posta teyitli',
+    'emailNotConfirmed': 'E-posta teyit edilmedi',
+    'resendConfirm': 'Teyit bağlantısını yeniden gönder',
+    'confirmSent': 'Teyit bağlantısı {email} adresine gönderildi.',
+    'confirmSendFailed': 'E-posta gönderilemedi. Biraz sonra yeniden deneyin.',
+    'confirmMailSubject': 'Bileklik: e-posta adresinizi teyit edin',
+    'confirmMailBody':
+        'Merhaba {name},\n\nBileklik hekim portalındaki hesabınızın e-posta adresini teyit etmek için bu bağlantıyı açın:\n{link}\n\nBağlantı 48 saat geçerlidir. Bu hesabı siz açmadıysanız bu e-postayı yok sayın.',
+    'confirmDoneTitle': 'E-posta adresiniz teyit edildi',
+    'confirmDoneBody':
+        'Hesabınızın doğrulanması için portal yöneticisi kimlik ve sicil bilgilerinizi kontrol edecek. Doğrulanınca hasta daveti üretebilirsiniz.',
+    'confirmBadTitle': 'Bağlantı geçersiz',
+    'confirmBadBody':
+        'Bağlantının süresi dolmuş ya da daha önce kullanılmış. Hesabım sayfasından yeni bağlantı isteyin.',
+    'toPanel': 'Panele git',
+    'inviteBlocked':
+        'Hesabınız portal yöneticisince doğrulanana kadar davet ve hasta kodu üretemezsiniz. Hesabım sayfasında diploma tescil/sicil numaranızın ve kurumunuzun yazılı olduğundan emin olun.',
+    'adminTitle': 'Portal yönetimi',
+    'adminLoginIntro':
+        'Yönetici anahtarıyla giriş yapın. Anahtar sunucunun PORTAL_ADMIN_TOKEN ortam değişkenindedir.',
+    'adminKey': 'Yönetici anahtarı',
+    'adminSignIn': 'Giriş yap',
+    'adminBadKey': 'Anahtar hatalı.',
+    'adminIntro':
+        'Kendi kaydolan hekim ve araştırma kurumu hesapları. Kimliği ve diploma tescil/sicil numarasını resmi kaynaktan kontrol ettikten sonra doğrulayın. Doğrulanan hesap hasta daveti üretebilir.',
+    'adminPending': 'Doğrulama bekleyen',
+    'adminVerified': 'Doğrulanmış',
+    'adminNone': 'Bu listede hesap yok.',
+    'adminVerify': 'Doğrula',
+    'adminRevoke': 'Doğrulamayı geri al',
+    'adminVerifiedNotice': '{name} doğrulandı.',
+    'adminRevokedNotice': '{name} için doğrulama geri alındı.',
+    'adminSignOut': 'Çıkış',
+    'adminColAccount': 'Hesap',
+    'adminColEmail': 'E-posta',
+    'adminColAction': 'İşlem',
+    'adminRevokeNote':
+        'Doğrulama geri alınınca hesap yeni davet üretemez; hastaların verdiği rızalar sürer.',
   });
 
   static const en = ClinicText._('en', {
@@ -387,7 +427,7 @@ class ClinicText {
     'badLogin': 'Wrong email or password.',
     'tooManyAttempts': 'Too many failed attempts. Try again in 15 minutes.',
     'unverified':
-        'Your account is not verified yet. Your patients see this warning on the invitation screen; contact the portal administrator to get verified.',
+        'Your account is not verified yet. Until the portal administrator checks your identity and licence, you cannot create patient invitations or codes.',
     'verified': 'Verified account',
     'notVerified': 'Not verified',
     'myAccount': 'My account',
@@ -671,6 +711,46 @@ class ClinicText {
     'tasksMore': '{n} more tasks in patient records.',
     // HL7
     'downloadHl7': 'Download HL7 v2',
+    'emailUnconfirmed':
+        'Your email address is not confirmed. Open the link we sent to {email}.',
+    'emailConfirmedBadge': 'Email confirmed',
+    'emailNotConfirmed': 'Email not confirmed',
+    'resendConfirm': 'Send the confirmation link again',
+    'confirmSent': 'Confirmation link sent to {email}.',
+    'confirmSendFailed': 'The email could not be sent. Try again shortly.',
+    'confirmMailSubject': 'Bileklik: confirm your email address',
+    'confirmMailBody':
+        'Hello {name},\n\nOpen this link to confirm the email address of your Bileklik clinician portal account:\n{link}\n\nThe link is valid for 48 hours. If you did not create this account, ignore this email.',
+    'confirmDoneTitle': 'Your email address is confirmed',
+    'confirmDoneBody':
+        'To verify your account, the portal administrator will check your identity and licence details. Once verified, you can create patient invitations.',
+    'confirmBadTitle': 'Invalid link',
+    'confirmBadBody':
+        'The link has expired or was already used. Request a new link on the My account page.',
+    'toPanel': 'Go to the panel',
+    'inviteBlocked':
+        'You cannot create invitations or patient codes until the portal administrator verifies your account. Make sure your licence number and institution are filled in on the My account page.',
+    'adminTitle': 'Portal administration',
+    'adminLoginIntro':
+        'Sign in with the administrator key. The key is in the server\'s PORTAL_ADMIN_TOKEN environment variable.',
+    'adminKey': 'Administrator key',
+    'adminSignIn': 'Sign in',
+    'adminBadKey': 'Wrong key.',
+    'adminIntro':
+        'Clinician and research institution accounts that registered themselves. Verify an account after checking the identity and licence number against an official source. A verified account can create patient invitations.',
+    'adminPending': 'Awaiting verification',
+    'adminVerified': 'Verified',
+    'adminNone': 'No accounts in this list.',
+    'adminVerify': 'Verify',
+    'adminRevoke': 'Revoke verification',
+    'adminVerifiedNotice': '{name} verified.',
+    'adminRevokedNotice': 'Verification revoked for {name}.',
+    'adminSignOut': 'Sign out',
+    'adminColAccount': 'Account',
+    'adminColEmail': 'Email',
+    'adminColAction': 'Action',
+    'adminRevokeNote':
+        'After revoking, the account cannot create new invitations; consents patients already gave remain.',
   });
 
   static const ar = ClinicText._('ar', {
@@ -704,7 +784,7 @@ class ClinicText {
     'badLogin': 'البريد الإلكتروني أو كلمة المرور غير صحيحة.',
     'tooManyAttempts': 'محاولات خاطئة كثيرة. حاول مجددًا بعد 15 دقيقة.',
     'unverified':
-        'لم يتم توثيق حسابك بعد. يرى مرضاك هذا التنبيه في شاشة الدعوة؛ تواصل مع مدير البوابة للتوثيق.',
+        'لم يتم توثيق حسابك بعد. لا يمكنك إنشاء دعوات أو رموز للمرضى حتى يتحقق مدير البوابة من هويتك وترخيصك.',
     'verified': 'حساب موثّق',
     'notVerified': 'غير موثّق',
     'myAccount': 'حسابي',
@@ -984,6 +1064,46 @@ class ClinicText {
     'tasksMore': '{n} مهام أخرى في سجلات المرضى.',
     // HL7
     'downloadHl7': 'تنزيل HL7 v2',
+    'emailUnconfirmed':
+        'لم يتم تأكيد بريدك الإلكتروني. افتح الرابط الذي أرسلناه إلى {email}.',
+    'emailConfirmedBadge': 'البريد مؤكَّد',
+    'emailNotConfirmed': 'البريد غير مؤكَّد',
+    'resendConfirm': 'أعد إرسال رابط التأكيد',
+    'confirmSent': 'أُرسل رابط التأكيد إلى {email}.',
+    'confirmSendFailed': 'تعذّر إرسال البريد. حاول مجددًا بعد قليل.',
+    'confirmMailSubject': 'Bileklik: أكّد بريدك الإلكتروني',
+    'confirmMailBody':
+        'مرحبًا {name}،\n\nافتح هذا الرابط لتأكيد البريد الإلكتروني لحسابك في بوابة الأطباء Bileklik:\n{link}\n\nالرابط صالح لمدة 48 ساعة. إن لم تُنشئ هذا الحساب فتجاهل هذه الرسالة.',
+    'confirmDoneTitle': 'تم تأكيد بريدك الإلكتروني',
+    'confirmDoneBody':
+        'لتوثيق حسابك سيتحقق مدير البوابة من هويتك وبيانات ترخيصك. بعد التوثيق يمكنك إنشاء دعوات للمرضى.',
+    'confirmBadTitle': 'رابط غير صالح',
+    'confirmBadBody':
+        'انتهت صلاحية الرابط أو استُخدم من قبل. اطلب رابطًا جديدًا من صفحة حسابي.',
+    'toPanel': 'انتقل إلى اللوحة',
+    'inviteBlocked':
+        'لا يمكنك إنشاء دعوات أو رموز للمرضى حتى يوثّق مدير البوابة حسابك. تأكد من إدخال رقم الترخيص والمؤسسة في صفحة حسابي.',
+    'adminTitle': 'إدارة البوابة',
+    'adminLoginIntro':
+        'سجّل الدخول بمفتاح المدير. المفتاح موجود في متغير البيئة PORTAL_ADMIN_TOKEN على الخادم.',
+    'adminKey': 'مفتاح المدير',
+    'adminSignIn': 'تسجيل الدخول',
+    'adminBadKey': 'المفتاح غير صحيح.',
+    'adminIntro':
+        'حسابات الأطباء ومؤسسات البحث التي سجّلت بنفسها. وثّق الحساب بعد التحقق من الهوية ورقم الترخيص من مصدر رسمي. يمكن للحساب الموثّق إنشاء دعوات للمرضى.',
+    'adminPending': 'بانتظار التوثيق',
+    'adminVerified': 'موثّق',
+    'adminNone': 'لا توجد حسابات في هذه القائمة.',
+    'adminVerify': 'وثّق',
+    'adminRevoke': 'إلغاء التوثيق',
+    'adminVerifiedNotice': 'تم توثيق {name}.',
+    'adminRevokedNotice': 'أُلغي توثيق {name}.',
+    'adminSignOut': 'خروج',
+    'adminColAccount': 'الحساب',
+    'adminColEmail': 'البريد الإلكتروني',
+    'adminColAction': 'الإجراء',
+    'adminRevokeNote':
+        'بعد الإلغاء لا يستطيع الحساب إنشاء دعوات جديدة؛ وتبقى موافقات المرضى السابقة.',
   });
 
   static const de = ClinicText._('de', {
@@ -1018,7 +1138,7 @@ class ClinicText {
     'tooManyAttempts':
         'Zu viele Fehlversuche. Versuchen Sie es in 15 Minuten erneut.',
     'unverified':
-        'Ihr Konto ist noch nicht verifiziert. Ihre Patienten sehen diesen Hinweis auf dem Einladungsbildschirm; wenden Sie sich zur Verifizierung an die Portalverwaltung.',
+        'Ihr Konto ist noch nicht verifiziert. Bis die Portalverwaltung Ihre Identität und Approbation geprüft hat, können Sie keine Patienteneinladungen oder Codes erstellen.',
     'verified': 'Verifiziertes Konto',
     'notVerified': 'Nicht verifiziert',
     'myAccount': 'Mein Konto',
@@ -1307,5 +1427,46 @@ class ClinicText {
     'tasksMore': '{n} weitere Aufgaben in den Patientenakten.',
     // HL7
     'downloadHl7': 'HL7 v2 herunterladen',
+    'emailUnconfirmed':
+        'Ihre E-Mail-Adresse ist nicht bestätigt. Öffnen Sie den Link, den wir an {email} gesendet haben.',
+    'emailConfirmedBadge': 'E-Mail bestätigt',
+    'emailNotConfirmed': 'E-Mail nicht bestätigt',
+    'resendConfirm': 'Bestätigungslink erneut senden',
+    'confirmSent': 'Bestätigungslink an {email} gesendet.',
+    'confirmSendFailed':
+        'Die E-Mail konnte nicht gesendet werden. Versuchen Sie es gleich noch einmal.',
+    'confirmMailSubject': 'Bileklik: Bestätigen Sie Ihre E-Mail-Adresse',
+    'confirmMailBody':
+        'Hallo {name},\n\nÖffnen Sie diesen Link, um die E-Mail-Adresse Ihres Kontos im Bileklik-Arztportal zu bestätigen:\n{link}\n\nDer Link ist 48 Stunden gültig. Wenn Sie dieses Konto nicht angelegt haben, ignorieren Sie diese E-Mail.',
+    'confirmDoneTitle': 'Ihre E-Mail-Adresse ist bestätigt',
+    'confirmDoneBody':
+        'Zur Verifizierung prüft die Portalverwaltung Ihre Identität und Approbationsdaten. Danach können Sie Patienteneinladungen erstellen.',
+    'confirmBadTitle': 'Ungültiger Link',
+    'confirmBadBody':
+        'Der Link ist abgelaufen oder wurde schon verwendet. Fordern Sie auf der Seite „Mein Konto“ einen neuen Link an.',
+    'toPanel': 'Zum Panel',
+    'inviteBlocked':
+        'Bis die Portalverwaltung Ihr Konto verifiziert, können Sie keine Einladungen oder Patientencodes erstellen. Achten Sie darauf, dass Approbationsnummer und Einrichtung unter „Mein Konto“ eingetragen sind.',
+    'adminTitle': 'Portalverwaltung',
+    'adminLoginIntro':
+        'Melden Sie sich mit dem Verwaltungsschlüssel an. Der Schlüssel steht in der Umgebungsvariable PORTAL_ADMIN_TOKEN des Servers.',
+    'adminKey': 'Verwaltungsschlüssel',
+    'adminSignIn': 'Anmelden',
+    'adminBadKey': 'Falscher Schlüssel.',
+    'adminIntro':
+        'Selbst registrierte Konten von Ärzten und Forschungseinrichtungen. Verifizieren Sie ein Konto erst, nachdem Sie Identität und Approbationsnummer an einer offiziellen Quelle geprüft haben. Ein verifiziertes Konto kann Patienteneinladungen erstellen.',
+    'adminPending': 'Wartet auf Verifizierung',
+    'adminVerified': 'Verifiziert',
+    'adminNone': 'Keine Konten in dieser Liste.',
+    'adminVerify': 'Verifizieren',
+    'adminRevoke': 'Verifizierung zurücknehmen',
+    'adminVerifiedNotice': '{name} verifiziert.',
+    'adminRevokedNotice': 'Verifizierung für {name} zurückgenommen.',
+    'adminSignOut': 'Abmelden',
+    'adminColAccount': 'Konto',
+    'adminColEmail': 'E-Mail',
+    'adminColAction': 'Aktion',
+    'adminRevokeNote':
+        'Nach dem Zurücknehmen kann das Konto keine neuen Einladungen erstellen; bereits erteilte Einwilligungen bleiben bestehen.',
   });
 }

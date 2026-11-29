@@ -6,6 +6,8 @@ import 'package:bileklik_portal/portal.dart';
 import 'package:shelf/shelf.dart';
 import 'package:shelf/shelf_io.dart' as io;
 
+import 'resend_mailer.dart';
+
 /// Portal sunucusu.
 ///
 /// ```sh
@@ -128,6 +130,19 @@ Future<void> main(List<String> args) async {
     assistant: AssistantEndpoint(
       apiKey: Platform.environment['ANTHROPIC_API_KEY'],
     ),
+    // E-posta teyidi: Resend anahtarı ve gönderen adres verilirse gerçek
+    // e-posta, yoksa bağlantı sunucu günlüğüne yazılır.
+    mailer: switch ((
+      Platform.environment['RESEND_API_KEY'],
+      Platform.environment['PORTAL_MAIL_FROM'],
+    )) {
+      (final String k, final String f) when k.isNotEmpty && f.isNotEmpty =>
+        ResendMailer(k, f),
+      _ => const LogMailer(),
+    },
+    // Yönetici sayfası (/admin): anahtar verilmezse kapalı.
+    adminToken: Platform.environment['PORTAL_ADMIN_TOKEN'],
+    publicUrl: Platform.environment['PORTAL_PUBLIC_URL'],
   );
   // Deneme verisi bir kez kurulur; kalıcı depoda yeniden başlatınca
   // tekrarlanmaz.

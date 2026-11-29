@@ -144,14 +144,26 @@ bağlanılan ülke > tarayıcı dili (`Accept-Language`) > İngilizce.
   no, e-posta ve şifre (en az 10 karakter) ile hekim ya da araştırma kurumu
   hesabı açılır. Şifrenin yalnızca tuzlu PBKDF2-SHA256 özeti saklanır
   (`PasswordHasher`, 120 000 tur).
-- **Doğrulama:** Kendi kaydolan hesap "doğrulanmadı" başlar. Panelde uyarı
-  görünür; hasta davet ekranında da uyarılır (`GET /invites/<kod>` yanıtında
-  `verified: false`). Yönetici kimliği kontrol edince onaylar:
+- **Doğrulama:** Kendi kaydolan hesap "doğrulanmadı" başlar ve doğrulanana
+  kadar davet ya da hasta kodu üretemez (panel ve `POST /invites` 403).
+  Yönetici kimliği ve sicil numarasını kontrol edip `/admin` sayfasından
+  doğrular ya da doğrulamayı geri alır (`panel_admin.dart`). Sayfa yalnızca
+  `PORTAL_ADMIN_TOKEN` (en az 16 karakter) verilince açılır; giriş
+  anahtarla, çerez `Path=/admin`, 15 dakikada 5 hatalı denemeden sonra
+  kilit. Kalıcı depoda sunucu komutu da çalışır:
 
   ```sh
   dart run bin/server.dart --list-clinicians
   dart run bin/server.dart --verify-clinician=ayse@klinik.test
   ```
+
+- **E-posta teyidi:** Kayıtta 48 saat geçerli, tek kullanımlık bağlantı
+  gider (`Account.emailConfirmed`); Hesabım sayfasından yeniden istenir.
+  `RESEND_API_KEY` ve `PORTAL_MAIL_FROM` verilirse Resend ile gönderilir
+  (`bin/resend_mailer.dart`), yoksa bağlantı sunucu günlüğüne yazılır
+  (`LogMailer`). `PORTAL_PUBLIC_URL` bağlantının kökünü sabitler. Bağlantı
+  anahtarları bellekte tutulur; sunucu yeniden başlarsa yenisi istenir.
+  Render adımları `docs/hekim-canli.md`.
 
 - **Giriş:** e-posta ve şifreyle. Aynı e-postaya 15 dakikada 5 hatalı
   denemeden sonra giriş geçici olarak kapanır. Eski oturum anahtarıyla giriş

@@ -10,6 +10,7 @@ import 'alerts.dart';
 import 'clinic_text.dart';
 import 'hl7.dart';
 import 'locale.dart';
+import 'mailer.dart';
 import 'model.dart';
 import 'monitor.dart';
 import 'monitor_text.dart';
@@ -21,6 +22,7 @@ import 'report.dart';
 import 'store.dart';
 
 part 'panel_account.dart';
+part 'panel_admin.dart';
 part 'panel_alerts.dart';
 part 'panel_care.dart';
 part 'panel_monitor.dart';
@@ -53,8 +55,25 @@ class PanelApi {
     Random? random,
     this.secureCookie = false,
     this.passwords = const PasswordHasher(),
+    this.mailer = const LogMailer(),
+    String? adminToken,
+    this.publicUrl,
   }) : _now = clock ?? DateTime.now,
-       _random = random ?? Random.secure();
+       _random = random ?? Random.secure(),
+       adminToken = (adminToken?.trim().length ?? 0) >= 16
+           ? adminToken!.trim()
+           : null;
+
+  /// E-posta teyit bağlantısını gönderir.
+  final Mailer mailer;
+
+  /// Yönetici sayfasının (`/admin`) anahtarı (`PORTAL_ADMIN_TOKEN`, en az 16
+  /// karakter). Yoksa yönetici sayfası kapalıdır (404).
+  final String? adminToken;
+
+  /// E-postadaki bağlantının kökü (ör. `https://portal.example`); yoksa
+  /// isteğin adresinden kurulur.
+  final String? publicUrl;
 
   /// Şifre özeti; testler ve tarayıcı demosu daha az tur kullanır.
   final PasswordHasher passwords;
@@ -75,6 +94,12 @@ class PanelApi {
   static const sessionLength = Duration(hours: 8);
 
   final _sessions = <String, _Session>{};
+
+  /// Yönetici oturumları ([adminToken] ile açılır).
+  final _adminSessions = <String, _Session>{};
+
+  /// E-posta teyit bağlantıları: anahtar -> (hesap, son geçerlilik).
+  final _emailTokens = <String, (String, DateTime)>{};
 
   /// Uyarı kuralları; panel açıldığında hekimin hastaları taranır.
   late final AlertEngine _engine = AlertEngine(store);
@@ -106,6 +131,19 @@ class PanelApi {
     ..get('/panel/alerts', (Request r) => _alertsPage(r))
     ..post('/panel/alerts/<id>/ack', (Request r, String id) => _ackAlert(r, id))
     ..post('/panel/account/password', (Request r) => _changePassword(r))
+    ..post('/panel/account/confirm-email', (Request r) => _resendConfirm(r))
+    ..get('/panel/confirm-email', (Request r) => _confirmEmail(r))
+    ..get('/admin', (Request r) => _adminHome(r))
+    ..post('/admin/login', (Request r) => _adminLogin(r))
+    ..post('/admin/logout', (Request r) => _adminLogout(r))
+    ..post(
+      '/admin/clinicians/<id>/verify',
+      (Request r, String id) => _adminSetVerified(r, id, true),
+    )
+    ..post(
+      '/admin/clinicians/<id>/revoke',
+      (Request r, String id) => _adminSetVerified(r, id, false),
+    )
     ..post('/panel/invites', _createInvite)
     ..get('/panel/records/new', (Request r) => _newRecordPage(r))
     ..post('/panel/records', (Request r) => _createRecord(r))
@@ -290,6 +328,19 @@ class PanelApi {
       return _html(
         403,
         _page(t, me, s, t.error, '<p>${_h(t.formExpired)}</p>'),
+      );
+    }
+    if (!me.verified) {
+      return _html(
+        403,
+        _page(
+          t,
+          me,
+          s,
+          t.error,
+          '<p>${_h(_c(r)['inviteBlocked'])}</p>'
+          '<p><a href="/panel">${_h(t.back)}</a></p>',
+        ),
       );
     }
     final purpose = form['purpose']?.firstOrNull?.trim() ?? '';
@@ -565,6 +616,7 @@ ${nav('/panel/account', 'account', c['navAccount'])}
 </header>
 <main>
 ${bare || me.verified ? '' : '<p class="warn noprint" role="status">${_h(c['unverified'])}</p>'}
+${bare || me.emailConfirmed || me.email == null ? '' : '<p class="warn noprint" role="status">${_h(c.f('emailUnconfirmed', {'email': me.email!}))} <a href="/panel/account">${_h(c['myAccount'])}</a></p>'}
 ${bare ? body : '<div class="legacy">$body</div>'}
 </main>
 </div>

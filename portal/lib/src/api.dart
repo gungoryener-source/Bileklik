@@ -13,6 +13,7 @@ import 'inquiry.dart';
 import 'locale.dart';
 import 'model.dart';
 import 'openapi.dart';
+import 'mailer.dart';
 import 'panel.dart';
 import 'passwords.dart';
 import 'privacy_page.dart';
@@ -60,6 +61,9 @@ class PortalApi {
     bool secureCookie = false,
     PasswordHasher passwords = const PasswordHasher(),
     AssistantEndpoint? assistant,
+    Mailer mailer = const LogMailer(),
+    String? adminToken,
+    String? publicUrl,
   }) : _now = clock ?? DateTime.now,
        assistant = assistant ?? AssistantEndpoint(),
        _random = random ?? Random.secure(),
@@ -69,6 +73,9 @@ class PortalApi {
          random: random,
          secureCookie: secureCookie,
          passwords: passwords,
+         mailer: mailer,
+         adminToken: adminToken,
+         publicUrl: publicUrl,
        );
 
   final PortalStore store;
@@ -945,6 +952,14 @@ class PortalApi {
         'error',
         'forbidden',
         'Davet yalnızca hekim ya da araştırmacı oluşturur',
+      );
+    }
+    if (!me.verified) {
+      return _outcome(
+        403,
+        'error',
+        'forbidden',
+        'Hesap portal yöneticisince doğrulanmadan davet oluşturulamaz',
       );
     }
     final body = await _body(request);
