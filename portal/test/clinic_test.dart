@@ -633,6 +633,23 @@ void main() {
         expect(p.store.record(id)!.patientId, _patientId);
         final list = await p.page('/panel/patients', cookie);
         expect(list, contains('Ayşe Yılmaz'));
+        // Hasta sayfasının başında düzenle ve sil düğmeleri; kayıt
+        // sayfasında ilgili bölümü açık getirir.
+        final monitor = await p.page('/panel/patients/$_patientId', cookie);
+        expect(monitor, contains('href="$path?edit=1"'));
+        expect(monitor, contains('href="$path?del=1"'));
+        expect(
+          await p.page('$path?del=1', cookie),
+          contains(
+            '<details class="panel" open>\n<summary class="panel-head" style="border-bottom:0"><h2>Kaydı sil',
+          ),
+        );
+        expect(
+          await p.page('$path?edit=1', cookie),
+          contains(
+            '<details class="panel" open>\n<summary class="panel-head" style="border-bottom:0"><h2>Kaydı düzenle',
+          ),
+        );
         expect(list, isNot(contains('>6f1c2a3e</a>')));
         expect(await p.page('$path?w=1', cookie), contains('Telefon bağlandı'));
       },

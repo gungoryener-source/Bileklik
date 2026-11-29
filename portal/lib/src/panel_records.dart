@@ -410,13 +410,13 @@ $wristband
 </section>''';
     final manage =
         '''
-<details class="panel"${form == null ? '' : ' open'}>
+<details class="panel"${form != null || r.url.queryParameters['edit'] == '1' ? ' open' : ''}>
 <summary class="panel-head" style="border-bottom:0"><h2>${esc(c['editRecord'])}</h2></summary>
 <div class="panel-body" style="border-top:1px solid var(--line)">
 ${_recordForm(t, s, action: '/panel/records/${rec.id}', rec: rec, form: form).replaceFirst('class="card"', '')}
 </div>
 </details>
-<details class="panel">
+<details class="panel"${r.url.queryParameters['del'] == '1' || error == c['deleteConfirm'] ? ' open' : ''}>
 <summary class="panel-head" style="border-bottom:0"><h2>${esc(c['deleteRecord'])}</h2></summary>
 <div class="panel-body" style="border-top:1px solid var(--line)">
 <p class="muted">${esc(c['deleteNote'])}</p>
