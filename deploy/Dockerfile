@@ -1,5 +1,5 @@
 # Bileklik test portalı: portal sunucusu + uygulamanın web sürümü.
-# Bu dosya portal-deploy dalında, CI'ın derlediği dosyalarla birlikte durur
+# Bu dosya portal-canli dalında, CI'ın derlediği dosyalarla birlikte durur
 # (server: derlenmiş portal, site/: açılış sayfası ve uygulama). Burada
 # derleme yapılmaz; Render gibi küçük makinelerde hızlı açılır.
 FROM debian:bookworm-slim

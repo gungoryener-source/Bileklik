@@ -1,10 +1,10 @@
-# Render şablonu: portal-deploy dalından ücretsiz web servisi.
+# Render şablonu: portal-canli dalından ücretsiz web servisi.
 services:
   - type: web
     name: bileklik-test
     runtime: docker
     plan: free
-    branch: portal-deploy
+    branch: portal-canli
     dockerfilePath: ./Dockerfile
     healthCheckPath: /health
     autoDeploy: true

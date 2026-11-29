@@ -401,12 +401,18 @@ class DeviceController extends ChangeNotifier {
     notifyListeners();
   }
 
-  /// Bileklikten son birkaç saniyede anlık veri geldi mi. Geliyorsa
+  /// Bileklikten son birkaç saniyede anlık veri ya da herhangi bir paket
+  /// (pil, saat, geçmiş kaydı…) geldi mi. Geliyorsa
   /// bileklik konuşuyordur; geçmiş kayıtlarının alınamaması "iletişim
   /// kurulamadı" diye gösterilmez, yalnızca tanılama kaydına yazılır.
-  bool get _heardRecently {
-    final t = lastUpdate;
-    return t != null && DateTime.now().difference(t) < liveGrace;
+  /// [since] verilirse o andan beri gelen her paket de sayılır (uzun süren
+  /// bir eşitlemenin başından beri).
+  bool _heardRecently({DateTime? since}) {
+    final now = DateTime.now();
+    bool recent(DateTime? t) =>
+        t != null &&
+        (now.difference(t) < liveGrace || (since != null && t.isAfter(since)));
+    return recent(lastUpdate) || recent(_client.lastHeard);
   }
 
   /// Anlık verinin "bileklik konuşuyor" sayıldığı süre.
@@ -416,6 +422,7 @@ class DeviceController extends ChangeNotifier {
   Future<void> sync() async {
     if (!isConnected || syncing) return;
     syncing = true;
+    final started = DateTime.now();
     error = null;
     notifyListeners();
     try {
@@ -429,7 +436,7 @@ class DeviceController extends ChangeNotifier {
       // Senkron sırasında bağlantı koptuysa bağlantı durumu bunu zaten
       // gösterir; "iletişim kurulamadı" yalnızca bağlıyken ve bileklik
       // hiçbir isteğe yanıt vermediyse çıkar.
-      if (isConnected && !_heardRecently) {
+      if (isConnected && !_heardRecently(since: started)) {
         error = e.toString();
         _syncIssue = true;
       }

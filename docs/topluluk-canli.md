@@ -23,7 +23,9 @@ ile sınırlı. Her paylaşım değişikliği erişim kaydına (AuditEvent) geç
 
 ## Sunucu (Render)
 
-`deploy.yml` her PR'da derlenmiş portalı `portal-deploy` dalına yazar;
+`deploy.yml` derlenmiş portalı `portal-canli` dalına yazar; yalnızca yığının
+en üstündeki PR yazar (`.github/scripts/yayin-sirasi.sh`), alttaki bir PR'a
+gelen commit canlıyı geri almaz. Elle (Run workflow) çalıştırma her zaman yazar;
 `deploy/render.yaml` ile kurulan `bileklik-test` servisi bu dalı izler ve
 kendiliğinden yeniden yayına alır. Sağlık kontrolü: `https://<adres>/health`.
 

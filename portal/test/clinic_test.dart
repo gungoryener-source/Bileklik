@@ -566,16 +566,264 @@ void main() {
           'POST',
           '$path/delete',
           cookie: cookie,
-          form: {'csrf': _Portal.csrfOf(html), 'confirm': 'SİL'},
+          // Küçük harfle ve noktasız yazılan onay da geçer.
+          form: {'csrf': _Portal.csrfOf(html), 'confirm': ' sil '},
         );
-        expect(await del.readAsString(), contains('Kayıt silindi'));
+        expect(await del.readAsString(), contains('silindi'));
         expect(p.store.record(id), isNull);
+        // Silmede bu hekime verilen erişim biter; hasta listeden çıkar.
         expect(
           p.store.consentsForPatient(_patientId).single.activeAt(_now),
-          isTrue,
+          isFalse,
+        );
+        expect(
+          await p.page('/panel/patients', cookie),
+          isNot(contains('>6f1c2a3e</a>')),
         );
       },
     );
+  });
+
+  group('davette ad soyad', () {
+    test(
+      'genel davette ad soyad yazılınca kayıt açılır, telefon bağlanınca listede ad görünür',
+      () async {
+        final p = _Portal();
+        final cookie = await p.register();
+        final home = await p.page('/panel', cookie);
+        expect(home, contains('name="given"'));
+        expect(home, contains('name="family"'));
+        final r = await p.send(
+          'POST',
+          '/panel/invites',
+          cookie: cookie,
+          form: {
+            'csrf': _Portal.csrfOf(home),
+            'given': ' Ayşe ',
+            'family': 'Yılmaz',
+            'purpose': 'Ritim takibi',
+            'scope': ['heartRate'],
+            'days': '90',
+          },
+        );
+        expect(r.statusCode, 303);
+        final path = r.headers['location']!;
+        final id = Uri.decodeComponent(path.split('/').last);
+        final rec = p.store.record(id)!;
+        expect(rec.name, 'Ayşe Yılmaz');
+        expect(rec.givenName, 'Ayşe');
+        expect(rec.familyName, 'Yılmaz');
+        final code = rec.inviteCode!;
+        final page = await p.page(path, cookie);
+        expect(page, contains(code));
+        expect(page, contains('http-equiv="refresh"'));
+
+        // Telefon kodu görür ama hastanın adını görmez.
+        final info = await p.send('GET', '/invites/$code', bearer: 'patient');
+        expect(await info.readAsString(), isNot(contains('Yılmaz')));
+
+        final accept = await p.send(
+          'POST',
+          '/invites/$code/accept',
+          bearer: 'patient',
+          json: {
+            'scopes': ['heartRate'],
+          },
+        );
+        expect(accept.statusCode, 201);
+        expect(p.store.record(id)!.patientId, _patientId);
+        final list = await p.page('/panel/patients', cookie);
+        expect(list, contains('Ayşe Yılmaz'));
+        // Hasta sayfasının başında düzenle ve sil düğmeleri; kayıt
+        // sayfasında ilgili bölümü açık getirir.
+        final monitor = await p.page('/panel/patients/$_patientId', cookie);
+        expect(monitor, contains('href="$path?edit=1"'));
+        expect(monitor, contains('href="$path?del=1"'));
+        expect(
+          await p.page('$path?del=1', cookie),
+          contains(
+            '<details class="panel" open>\n<summary class="panel-head" style="border-bottom:0"><h2>Kaydı sil',
+          ),
+        );
+        expect(
+          await p.page('$path?edit=1', cookie),
+          contains(
+            '<details class="panel" open>\n<summary class="panel-head" style="border-bottom:0"><h2>Kaydı düzenle',
+          ),
+        );
+        expect(list, isNot(contains('>6f1c2a3e</a>')));
+        expect(await p.page('$path?w=1', cookie), contains('Telefon bağlandı'));
+      },
+    );
+
+    test('ad soyad ayrı düzenlenir', () async {
+      final p = _Portal();
+      final cookie = await p.register();
+      var html = await p.page('/panel/records/new', cookie);
+      final path = (await p.send(
+        'POST',
+        '/panel/records',
+        cookie: cookie,
+        form: {
+          'csrf': _Portal.csrfOf(html),
+          'given': 'Mehmet',
+          'family': 'Kaya',
+        },
+      )).headers['location']!;
+      final id = Uri.decodeComponent(path.split('/').last);
+      html = await p.page(path, cookie);
+      expect(html, contains('value="Mehmet"'));
+      expect(html, contains('value="Kaya"'));
+      final missing = await p.send(
+        'POST',
+        path,
+        cookie: cookie,
+        form: {'csrf': _Portal.csrfOf(html), 'given': ' ', 'family': 'Kaya'},
+      );
+      expect(missing.statusCode, 400);
+      await p.send(
+        'POST',
+        path,
+        cookie: cookie,
+        form: {
+          'csrf': _Portal.csrfOf(html),
+          'given': 'Mehmet Ali',
+          'family': 'Kaya',
+        },
+      );
+      expect(p.store.record(id)!.name, 'Mehmet Ali Kaya');
+      expect(p.store.record(id)!.familyName, 'Kaya');
+    });
+
+    test(
+      'kayda bağlı olmayan bağlantıya ad verilir; başkasınınki verilemez',
+      () async {
+        final p = _Portal();
+        final cookie = await p.register();
+        var html = await p.page('/panel', cookie);
+        final r = await p.send(
+          'POST',
+          '/panel/invites',
+          cookie: cookie,
+          form: {
+            'csrf': _Portal.csrfOf(html),
+            'purpose': 'Takip',
+            'scope': ['heartRate'],
+            'days': '30',
+          },
+        );
+        expect(r.statusCode, 201, reason: 'adsız kod eskisi gibi');
+        final code = RegExp(
+          r'class="code">([A-Z2-9]{7})<',
+        ).firstMatch(await r.readAsString())!.group(1)!;
+        await p.send(
+          'POST',
+          '/invites/$code/accept',
+          bearer: 'patient',
+          json: {
+            'scopes': ['heartRate'],
+          },
+        );
+        final patient = await p.page('/panel/patients/$_patientId', cookie);
+        expect(patient, contains('/panel/records/new?patient=$_patientId'));
+        html = await p.page('/panel/records/new?patient=$_patientId', cookie);
+        expect(html, contains('name="patient" value="$_patientId"'));
+        // Rızası olmayan takma kimlik forma girmez, gönderilse de bağlanmaz.
+        expect(
+          await p.page('/panel/records/new?patient=$_patient2', cookie),
+          isNot(contains('name="patient"')),
+        );
+        final stray = await p.send(
+          'POST',
+          '/panel/records',
+          cookie: cookie,
+          form: {
+            'csrf': _Portal.csrfOf(html),
+            'given': 'Yabancı',
+            'patient': _patient2,
+          },
+        );
+        final strayId = Uri.decodeComponent(
+          stray.headers['location']!.split('/').last,
+        );
+        expect(p.store.record(strayId)!.patientId, isNull);
+
+        final made = await p.send(
+          'POST',
+          '/panel/records',
+          cookie: cookie,
+          form: {
+            'csrf': _Portal.csrfOf(html),
+            'given': 'Elif',
+            'family': 'Demir',
+            'patient': _patientId,
+          },
+        );
+        final id = Uri.decodeComponent(
+          made.headers['location']!.split('/').last,
+        );
+        expect(p.store.record(id)!.patientId, _patientId);
+        expect(await p.page('/panel/patients', cookie), contains('Elif Demir'));
+      },
+    );
+
+    test('kayda bağlı olmayan hasta onayla listeden kaldırılır', () async {
+      final p = _Portal();
+      final cookie = await p.register();
+      final html = await p.page('/panel', cookie);
+      final r = await p.send(
+        'POST',
+        '/panel/invites',
+        cookie: cookie,
+        form: {
+          'csrf': _Portal.csrfOf(html),
+          'purpose': 'Takip',
+          'scope': ['heartRate'],
+          'days': '30',
+        },
+      );
+      final code = RegExp(
+        r'class="code">([A-Z2-9]{7})<',
+      ).firstMatch(await r.readAsString())!.group(1)!;
+      await p.send(
+        'POST',
+        '/invites/$code/accept',
+        bearer: 'patient',
+        json: {
+          'scopes': ['heartRate'],
+        },
+      );
+      final patient = await p.page('/panel/patients/$_patientId', cookie);
+      expect(patient, contains('/panel/patients/$_patientId/remove'));
+      final page = await p.page('/panel/patients/$_patientId/remove', cookie);
+      expect(page, contains('Hastayı kaldır'));
+      final wrong = await p.send(
+        'POST',
+        '/panel/patients/$_patientId/remove',
+        cookie: cookie,
+        form: {'csrf': _Portal.csrfOf(page), 'confirm': 'hayır'},
+      );
+      expect(wrong.statusCode, 400);
+      expect(
+        p.store.consentsForPatient(_patientId).single.activeAt(_now),
+        isTrue,
+      );
+      final ok = await p.send(
+        'POST',
+        '/panel/patients/$_patientId/remove',
+        cookie: cookie,
+        form: {'csrf': _Portal.csrfOf(page), 'confirm': 'SIL'},
+      );
+      expect(ok.statusCode, 200);
+      expect(
+        p.store.consentsForPatient(_patientId).single.activeAt(_now),
+        isFalse,
+      );
+      expect(
+        await p.page('/panel/patients', cookie),
+        isNot(contains('>6f1c2a3e</a>')),
+      );
+    });
   });
 
   group('rapor', () {
@@ -1070,12 +1318,20 @@ void main() {
         id: 'rec-1',
         ownerId: 'dr-1',
         name: 'Gizli Ad Soyad',
+        givenName: 'Gizli Ad',
+        familyName: 'Soyad',
         created: _now,
         birthDate: DateTime.utc(1980, 1, 2),
         sex: Sex.female,
       );
       store.putRecord(rec);
-      store.putRecord(rec.copyWith(name: 'Düzeltilmiş Ad'));
+      store.putRecord(
+        rec.copyWith(
+          name: 'Düzeltilmiş Ad',
+          givenName: 'Düzeltilmiş',
+          familyName: 'Ad',
+        ),
+      );
       store.putRecord(
         PatientRecord(
           id: 'rec-2',
@@ -1096,6 +1352,8 @@ void main() {
         isTrue,
       );
       expect(store.record('rec-1')!.name, 'Düzeltilmiş Ad');
+      expect(store.record('rec-1')!.givenName, 'Düzeltilmiş');
+      expect(store.record('rec-1')!.familyName, 'Ad');
       expect(store.record('rec-1')!.sex, Sex.female);
       expect(store.recordsOf('dr-1'), hasLength(2));
       store.deleteRecord('rec-2');

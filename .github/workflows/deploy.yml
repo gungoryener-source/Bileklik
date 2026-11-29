@@ -1,7 +1,9 @@
 name: Test portalı
 
-# Test portalının çalışır paketini portal-deploy dalına yazar: derlenmiş
+# Test portalının çalışır paketini portal-canli dalına yazar: derlenmiş
 # portal sunucusu, portala bağlı uygulamanın web sürümü ve açılış sayfası.
+# Dal adı portal-canli: eski iş akışı dosyasıyla çalışan alttaki PR'lar
+# hâlâ portal-deploy dalına yazar, Render onu izlemediği için canlı bozulmaz.
 # Render bu dalı izler; her güncellemede yeniden yayına alır.
 on:
   push:
@@ -14,6 +16,7 @@ jobs:
     runs-on: ubuntu-latest
     permissions:
       contents: write
+      pull-requests: read
     steps:
       - uses: actions/checkout@v4
       - uses: subosito/flutter-action@v2
@@ -50,15 +53,24 @@ jobs:
           cp deploy/index.html website/i18n.js pkg/site/
           cp -r build/web pkg/site/uygulama
           du -sh pkg
-      - name: portal-deploy dalına yaz
+      # Yalnızca yığının en üstündeki PR test portalı dalına yazar; alttaki PR'a
+      # gelen commit üstteki özellikleri canlıdan silmesin.
+      - name: Yayın sırası
+        id: sira
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PR_NUMBER: ${{ github.event.pull_request.number }}
+        run: .github/scripts/yayin-sirasi.sh
+      - name: portal-canli dalına yaz
+        if: steps.sira.outputs.publish == 'true'
         run: |
           cp -r pkg /tmp/pkg
           git config user.name "github-actions"
           git config user.email "github-actions@users.noreply.github.com"
-          git checkout --orphan portal-deploy
+          git checkout --orphan portal-canli
           git rm -rfq --cached .
           find . -mindepth 1 -maxdepth 1 ! -name .git -exec rm -rf {} +
           cp -r /tmp/pkg/. .
           git add -A
           git commit -qm "Test portalı: ${GITHUB_SHA::7}"
-          git push -f origin HEAD:portal-deploy
+          git push -f origin HEAD:portal-canli

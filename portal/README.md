@@ -273,11 +273,11 @@ destek içindir, tanı koymaz. Hasta verisini silince uyarıları da silinir.
 ## Test portalı (Render)
 
 `Test portalı` iş akışı (`.github/workflows/deploy.yml`) çalışır paketi
-`portal-deploy` dalına yazar: derlenmiş sunucu, portala bağlı uygulamanın web
+`portal-canli` dalına yazar: derlenmiş sunucu, portala bağlı uygulamanın web
 sürümü (`/uygulama/`), açılış sayfası, `Dockerfile` ve `render.yaml`.
 
 1. render.com'da GitHub hesabıyla oturum açın.
-2. New > Blueprint > `gungoryener-source/Bileklik`, dal `portal-deploy`
+2. New > Blueprint > `gungoryener-source/Bileklik`, dal `portal-canli`
    (ya da New > Web Service > aynı depo ve dal, Docker, Free).
 3. Yayına girince adres `https://bileklik-test.onrender.com` gibi olur:
    - `/`: açılış sayfası

@@ -140,6 +140,14 @@ class PanelApi {
     )
     ..get('/panel/patients/<id>', (Request r, String id) => _patient(r, id))
     ..get(
+      '/panel/patients/<id>/remove',
+      (Request r, String id) => _removePatientPage(r, id),
+    )
+    ..post(
+      '/panel/patients/<id>/remove',
+      (Request r, String id) => _removePatient(r, id),
+    )
+    ..get(
       '/panel/patients/<id>/report',
       (Request r, String id) => _report(r, id),
     )
@@ -325,6 +333,26 @@ class PanelApi {
         expires: _now().add(Invite.lifetimeFor(me.role)),
       ),
     );
+    // Hekim kodu tek hastaya verilir: ad soyad girildiyse kayıt açılır ve
+    // kod o kayda bağlanır; telefon bağlanınca listede bu ad görünür.
+    final given = _clip(form['given']?.firstOrNull, 40);
+    if (given != null && Invite.singleUseFor(me.role)) {
+      final family = _clip(form['family']?.firstOrNull, 40);
+      final rec = PatientRecord(
+        id: store.nextId('rec'),
+        ownerId: me.id,
+        name: PatientRecord.fullName(given, family),
+        givenName: given,
+        familyName: family,
+        created: _now(),
+        inviteCode: code,
+      );
+      store.putRecord(rec);
+      return Response(
+        303,
+        headers: {'location': '/panel/records/${Uri.encodeComponent(rec.id)}'},
+      );
+    }
     return _html(
       201,
       _page(t, me, s, t.inviteCode, '''
@@ -338,6 +366,13 @@ class PanelApi {
   }
 
   // ----------------------------------------------------------- yardımcılar
+
+  /// Kırpılmış form değeri; boşsa null.
+  static String? _clip(String? v, int max) {
+    final x = v?.trim() ?? '';
+    if (x.isEmpty) return null;
+    return x.length > max ? x.substring(0, max) : x;
+  }
 
   void _audit(String actorId, String patientId, bool ok, String text) =>
       store.addAudit(
@@ -498,11 +533,9 @@ ${error == null ? '' : '<p class="error" role="alert">${_h(error)}</p>'}
     String nav(String href, String icon, String label, {String extra = ''}) =>
         '<a href="$href"${href == active ? ' aria-current="page"' : ''}>'
         '${_PanelUi.icon(icon)}<span>${_h(label)}</span>$extra</a>';
-    final trail = crumbs ??
-        [
-          if (active != '/panel') ('/panel', m['navOverview']),
-          (null, title),
-        ];
+    final trail =
+        crumbs ??
+        [if (active != '/panel') ('/panel', m['navOverview']), (null, title)];
     final crumbHtml = [
       for (final (href, label) in trail)
         href == null
