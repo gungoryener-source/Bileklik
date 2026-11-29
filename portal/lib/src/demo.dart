@@ -815,11 +815,14 @@ Map<String, Object?> _bundle(
           as String,
     );
     if (profile.silentHours > 0 && at.isAfter(quietFrom)) return false;
+    // Gün, panelin saydığı gibi yerel saate göre ([MonitorBoard]); UTC
+    // günüyle ayıklanırsa UTC dışı bölgede boşluklar komşu güne kayar.
+    final ln = now.toLocal(), la = at.toLocal();
     final ago = DateTime(
-      now.year,
-      now.month,
-      now.day,
-    ).difference(DateTime(at.year, at.month, at.day)).inDays;
+      ln.year,
+      ln.month,
+      ln.day,
+    ).difference(DateTime(la.year, la.month, la.day)).inDays;
     return !(profile.everyOtherDay && ago.isOdd);
   }
 

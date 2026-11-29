@@ -128,7 +128,7 @@ extension _PanelMonitor on PanelApi {
       }
       final on = key == sort;
       return '<th${cls.isEmpty ? '' : ' class="$cls"'}${on ? ' aria-sort="${key == 'adherence' || key == 'name' ? 'ascending' : 'descending'}"' : ''}>'
-          '<a href="${_h(href(so: key))}"${on ? ' aria-sort="true"' : ''}>${_h(label)}${on ? ' ▾' : ''}</a></th>';
+          '<a href="${_h(href(so: key))}">${_h(label)}${on ? ' <span aria-hidden="true">▾</span>' : ''}</a></th>';
     }
 
     final rows = StringBuffer();
@@ -152,14 +152,14 @@ extension _PanelMonitor on PanelApi {
                 )
               : _PanelUi.empty(
                   'search',
-                  c['noMatch'],
+                  q.isEmpty ? m['noFilterMatch'] : c['noMatch'],
                   m['noMatchBody'],
                   action:
                       '<a class="button small secondary" href="/panel/patients">${_h(m['clearFilters'])}</a>',
                 ))
         : '''
 <div class="table-wrap"><table class="cards">
-<thead><tr>${th(m['colPatient'], 'name')}${th(m['colStatus'], 'priority')}${th(m['colReason'], null)}${th(m['colVitals'], null)}${th(m['colAdherence'], 'adherence')}${th(m['colLastData'], 'last')}<th class="cell-go"><span class="sr">${_h(m['open'])}</span></th></tr></thead>
+<thead><tr>${th(m['colPatient'], 'name')}${th(m['colStatus'], 'priority', cls: 'hide-n')}${th(m['colReason'], null)}${th(m['colVitals'], null)}${th(m['colAdherence'], 'adherence')}${th(m['colLastData'], 'last', cls: 'hide-n')}<th class="cell-go"><span class="sr">${_h(m['open'])}</span></th></tr></thead>
 <tbody>$rows</tbody></table></div>''';
     return _html(
       200,
@@ -181,7 +181,7 @@ extension _PanelMonitor on PanelApi {
 </div>
 <section class="panel">
 <div class="toolbar">
-<form method="get" action="/panel/patients" role="search">
+<form method="get" action="/panel/patients" role="search" aria-label="${_h(m['filter'])}">
 ${status == 'all' ? '' : '<input type="hidden" name="status" value="${_h(status)}">'}
 ${sort == 'priority' ? '' : '<input type="hidden" name="sort" value="${_h(sort)}">'}
 <label class="sr" for="pq">${_h(c['search'])}</label>
@@ -244,12 +244,12 @@ ${_PanelUi.pager(m, page, pages, list.length, per, (p) => _h(href(p: p)))}
         ? ' class="row-attn"'
         : '';
     return '<tr$rowCls>'
-        '<td>${ident(m, c, p, now)}</td>'
-        '<td data-l="${_h(m['colStatus'])}">${_PanelUi.statusBadge(m, p.status)}</td>'
+        '<td>${ident(m, c, p, now)}<div class="n-inline st-row">${_PanelUi.statusBadge(m, p.status)}</div></td>'
+        '<td class="hide-n" data-l="${_h(m['colStatus'])}">${_PanelUi.statusBadge(m, p.status)}</td>'
         '<td class="c-wide" data-l="${_h(m['colReason'])}">$reason</td>'
-        '<td class="c-wide" data-l="${_h(m['colVitals'])}">${vitals.isEmpty ? '<span class="faint">—</span>' : '<div class="vals">$vitals</div>'}</td>'
+        '<td class="c-wide" data-l="${_h(m['colVitals'])}">${vitals.isEmpty ? '<span class="faint">—</span>' : '<div class="vals">$vitals</div>'}${p.lastData == null ? '' : '<span class="n-inline faint tiny">${_h(m['colLastData'])} · ${_PanelUi.ago(m, t, p.lastData!, now)}</span>'}</td>'
         '<td data-l="${_h(m['colAdherence'])}">${_PanelUi.adherence(m, p)}</td>'
-        '<td data-l="${_h(m['colLastData'])}" class="nowrap small">${p.lastData == null ? '<span class="faint">—</span>' : _PanelUi.ago(m, t, p.lastData!, now)}</td>'
+        '<td data-l="${_h(m['colLastData'])}" class="nowrap small hide-n">${p.lastData == null ? '<span class="faint">—</span>' : _PanelUi.ago(m, t, p.lastData!, now)}</td>'
         '<td class="cell-go"><a class="go" href="${_PanelUi.patientHref(p)}" aria-label="${_h(m.f('openPatient', {'name': p.displayName}))}">${_PanelUi.icon('chevron', size: 16)}</a></td>'
         '</tr>';
   }
@@ -658,7 +658,7 @@ $actions
     final label = _PanelUi.vitalLabel(t, v);
     final chart = s1.isEmpty
         ? _PanelUi.empty('data', m['noDataRange'], m['noDataRangeBody'])
-        : '<div class="chart-scroll">${timeChart(
+        : '<div class="chart-scroll" tabindex="0" role="region" aria-label="${_h(label)}">${timeChart(
             series: [s1, if (s2.isNotEmpty) s2],
             classes: ['m-${v.name}', 'm-${v.name} second'],
             from: start,
@@ -714,7 +714,7 @@ $actions
     return '''
 <section class="panel" aria-labelledby="chart-h">
 <div class="panel-head"><h2 id="chart-h"><span class="dot m-${v.name}"></span>${_h(label)}</h2><nav class="seg" aria-label="${_h(m['rangeLabel'])}">$rangeSeg</nav></div>
-<div class="toolbar" style="padding-block:8px"><nav class="seg" aria-label="${_h(m['metricLabel'])}" style="max-width:100%;overflow-x:auto;flex-wrap:nowrap">$metricSeg</nav></div>
+<div class="toolbar" style="padding-block:8px"><nav class="seg seg-wrap" aria-label="${_h(m['metricLabel'])}">$metricSeg</nav></div>
 <div class="panel-body m-${v.name}">
 $chart
 <ul class="chart-legend">$legend</ul>
@@ -755,7 +755,7 @@ $stats
 <section class="panel" aria-labelledby="hist-h">
 <details${qp.containsKey('hp') ? ' open' : ''}>
 <summary class="panel-head" style="border-bottom:0"><h2 id="hist-h">${_h(m['historyTitle'])}</h2><span class="faint small">${_h(m.f('historyCount', {'n': obs.length}))}</span></summary>
-<div class="table-wrap"><table class="compact">
+<div class="table-wrap" tabindex="0"><table class="compact">
 <thead><tr><th>${_h(t.colTime)}</th><th class="num">${_h(t.colValue)}</th><th>${_h(m['colFlag'])}</th></tr></thead>
 <tbody>$rows</tbody></table></div>
 ${_PanelUi.pager(m, page, pages, obs.length, per, (p) => _h(link(hp: p)))}
@@ -839,7 +839,12 @@ ${mine.isEmpty ? _PanelUi.empty('check', m['noAlerts'], m['noAlertsBody']) : '<u
           '<span class="${cls[i]}" style="width:${(v / longest * 100).toStringAsFixed(1)}%" title="${_h('${m['stage.${stages[i]}']}: ${t.duration(v.round())}')}"></span>',
         );
       }
-      final day = o.effective.toLocal();
+      // Gece uyanılan günle anılır: uykuya dalma gece yarısının iki
+      // yanına düşebildiğinden başlangıç günü aynı tarihi iki kez gösterir.
+      final endRaw = (o.resource['effectivePeriod'] as Map?)?['end'];
+      final day =
+          (endRaw is String ? DateTime.tryParse(endRaw) : null)?.toLocal() ??
+          o.effective.toLocal();
       rows.write(
         '<div class="night"><span class="faint">${_h(m.lang == 'ar' ? m['wd${day.weekday}'] : m['wd${day.weekday}'].substring(0, min(3, m['wd${day.weekday}'].length)))} ${PanelApi._two(day.day)}.${PanelApi._two(day.month)}</span>'
         '<span class="bar">$spans</span><b>${_h(t.duration(asleep.round()))}</b></div>',
@@ -953,7 +958,7 @@ ${note == null ? '' : '<div class="panel-foot"><b style="color:var(--fg-2)">${_h
     return '''
 <section class="panel" aria-labelledby="ecg-h">
 <div class="panel-head"><h2 id="ecg-h">${_h(m['ecgTitle'])}</h2><a class="more" href="/panel/patients/$enc/report">${_h(m['tabReport'])} ›</a></div>
-<div class="table-wrap"><table class="compact"><thead><tr><th>${_h(t.colTime)}</th><th class="num">${_h(m['ecgHr'])}</th><th class="num">HRV</th></tr></thead><tbody>$rows</tbody></table></div>
+<div class="table-wrap" tabindex="0"><table class="compact"><thead><tr><th>${_h(t.colTime)}</th><th class="num">${_h(m['ecgHr'])}</th><th class="num">HRV</th></tr></thead><tbody>$rows</tbody></table></div>
 </section>''';
   }
 }

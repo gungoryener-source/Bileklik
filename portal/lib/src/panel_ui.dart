@@ -30,6 +30,7 @@ extension _PanelUi on PanelApi {
         'M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8zM14 2v6h6M16 13H8M16 17H8M10 9H8',
     'note': 'M12 20h9M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4z',
     'check': 'M20 6L9 17l-5-5',
+    'x': 'M18 6L6 18M6 6l12 12',
     'link':
         'M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71',
     'data': 'M21 12h-4l-3 9L8 3l-3 9H1',
@@ -288,6 +289,7 @@ extension _PanelUi on PanelApi {
     bool bars = false,
     Duration? gap,
     double? floor,
+    double? ceil,
     double w = 860,
     double h = 260,
   }) {
@@ -301,6 +303,8 @@ extension _PanelUi on PanelApi {
     if (all.isEmpty) return '';
     var lo = all.reduce(min), hi = all.reduce(max);
     if (bars || floor != null) lo = min(lo, floor ?? 0);
+    // Yüzde gibi üst sınırı belli eksenlerde ölçek o sınırda biter.
+    if (ceil != null) hi = max(hi, ceil);
     if (hi - lo < 1e-9) {
       hi += 1;
       lo -= bars ? 0 : 1;

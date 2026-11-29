@@ -166,6 +166,7 @@ class PatientSnapshot {
     this.openWarning = 0,
     this.openTasks = 0,
     this.overdueTasks = 0,
+    this.trackedDays = 0,
   });
 
   /// Hekimin hasta kaydı; kayda bağlanmamış bağlantıda null.
@@ -187,12 +188,18 @@ class PatientSnapshot {
 
   bool get monitored => status != MonitorStatus.inactive;
 
+  /// Pencerede rızanın sürdüğü gün sayısı (uyumun paydası). Rıza öncesi
+  /// günler [coverage] içinde hep false'tur; geçmiş veri yüklense de oran
+  /// %100'ü aşmaz.
+  final int trackedDays;
+
   /// Veri gelen gün sayısı.
   int get adherenceDays => coverage.where((d) => d).length;
 
   /// Uyum oranı (0-1); izlenmiyorsa null.
-  double? get adherence =>
-      coverage.isEmpty ? null : adherenceDays / coverage.length;
+  double? get adherence => coverage.isEmpty
+      ? null
+      : adherenceDays / (trackedDays > 0 ? trackedDays : coverage.length);
 
   /// Sıralama ve arama için ad; kaydı yoksa takma kimliğin başı.
   String get displayName =>
@@ -381,9 +388,13 @@ class MonitorBoard {
       (a, o) => a == null || o.effective.isAfter(a) ? o.effective : a,
     );
     final days = <DateTime>{for (final o in items) _day(o.effective)};
+    // Rıza başlamadan önceki günler sayılmaz: hasta bağlanınca geçmiş veriyi
+    // yükleyebilir; o günler kapsama ve uyumun paydasında yoktur.
+    final consentStart = _day(consent.start);
     final coverage = [
       for (var i = 0; i < window; i++)
-        days.contains(first.add(Duration(days: i))),
+        !first.add(Duration(days: i)).isBefore(consentStart) &&
+            days.contains(first.add(Duration(days: i))),
     ];
     final vitals = summarize(items, now);
     final signals = <Signal>[];
@@ -629,6 +640,7 @@ class MonitorBoard {
       openWarning: warn,
       openTasks: openTasks,
       overdueTasks: overdue,
+      trackedDays: consentDays,
     );
   }
 

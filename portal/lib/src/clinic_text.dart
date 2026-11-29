@@ -339,7 +339,7 @@ class ClinicText {
     'taskText': 'Görev',
     'taskDueLabel': 'Son gün',
     'taskAdd': 'Görev ekle',
-    'taskDone': 'Tamamlandı',
+    'taskDone': 'Tamamla',
     'taskToday': 'Bugün',
     'taskDue': '{date}',
     'taskOverdue': 'Gecikti ({date})',

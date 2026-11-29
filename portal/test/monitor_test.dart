@@ -154,6 +154,44 @@ void main() {
       ];
       expect(data.toSet(), hasLength(data.length));
     });
+
+    test('rıza öncesi geçmiş veri kapsamayı %100 üstüne taşımaz', () {
+      // Hasta bugün bağlanıp 30 günlük geçmişini yüklemiş gibi: rıza şimdi
+      // başlar, ölçümler daha eski.
+      final zeynep = d.board().patients.firstWhere(
+        (p) => p.displayName == 'Zeynep Örnek',
+      );
+      final k = zeynep.consent!;
+      d.store.addConsent(
+        Consent(
+          id: k.id,
+          patientId: k.patientId,
+          actorId: k.actorId,
+          scopes: k.scopes,
+          start: _now.subtract(const Duration(hours: 2)),
+          end: k.end,
+          purpose: k.purpose,
+          inviteCode: k.inviteCode,
+          requested: k.requested,
+        ),
+      );
+      final board = d.board();
+      for (var i = 0; i < MonitorBoard.window; i++) {
+        expect(
+          board.coverageDaily[i],
+          lessThanOrEqualTo(board.monitoredDaily[i]),
+          reason: 'gün $i',
+        );
+      }
+      final z = board.patients.firstWhere(
+        (p) => p.displayName == 'Zeynep Örnek',
+      );
+      expect(z.trackedDays, 1);
+      expect(z.adherence, 1.0);
+      for (final p in board.monitored) {
+        expect(p.adherence, lessThanOrEqualTo(1.0));
+      }
+    });
   });
 
   group('panel sayfaları', () {
@@ -172,6 +210,8 @@ void main() {
         expect(html, contains('Öncelikli hastalar'));
         final queue = _names(html);
         expect(queue.first, anyOf('Elif Örnek', 'a8c41d7e'));
+        // Açık kritik uyarı varken "yanıt bekleyen yok" denmez.
+        expect(html, isNot(contains('Yanıt bekleyen yok')));
         expect(
           queue,
           isNot(contains('Zeynep Örnek')),
