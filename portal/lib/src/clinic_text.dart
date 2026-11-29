@@ -92,6 +92,9 @@ class ClinicText {
     'nameForLink':
         '{id} bağlantısına ad verin. Kayıt açılınca listede bu ad görünür.',
     'addName': 'Ad soyad ekle',
+    'removePatient': 'Hastayı kaldır',
+    'removeNote':
+        'Bu hastanın size verdiği erişim biter ve hasta listenizden çıkar. Hastanın telefonundaki veri silinmez; yeniden takip için yeni davet kodu gerekir.',
     'deletedName':
         '{name} silindi. Bu hastanın size verdiği erişim bitti; bilekliği artık listenizde görünmez.',
     'birthDate': 'Doğum tarihi',
@@ -454,6 +457,9 @@ class ClinicText {
     'nameForLink':
         'Give connection {id} a name. Once the record is created, the list shows this name.',
     'addName': 'Add name',
+    'removePatient': 'Remove patient',
+    'removeNote':
+        'This patient\'s access for you ends and they leave your list. Data on the patient\'s phone is not deleted; following them again needs a new invite code.',
     'deletedName':
         '{name} was deleted. This patient\'s access for you has ended; the wristband no longer appears in your list.',
     'birthDate': 'Date of birth',
@@ -811,6 +817,9 @@ class ClinicText {
     'nameForLink':
         'أعطِ الاتصال {id} اسمًا. بعد إنشاء السجل يظهر هذا الاسم في القائمة.',
     'addName': 'إضافة الاسم',
+    'removePatient': 'إزالة المريض',
+    'removeNote':
+        'ينتهي وصولك إلى هذا المريض ويخرج من قائمتك. لا تُحذف البيانات على هاتف المريض؛ تتطلب المتابعة مجددًا رمز دعوة جديدًا.',
     'deletedName':
         'تم حذف {name}. انتهى وصولك إلى هذا المريض؛ لم يعد السوار يظهر في قائمتك.',
     'birthDate': 'تاريخ الميلاد',
@@ -1165,6 +1174,9 @@ class ClinicText {
     'nameForLink':
         'Geben Sie der Verbindung {id} einen Namen. Nach dem Anlegen der Akte zeigt die Liste diesen Namen.',
     'addName': 'Namen hinzufügen',
+    'removePatient': 'Patient entfernen',
+    'removeNote':
+        'Ihr Zugriff auf diesen Patienten endet und er verschwindet aus Ihrer Liste. Daten auf dem Telefon des Patienten werden nicht gelöscht; für eine erneute Betreuung ist ein neuer Einladungscode nötig.',
     'deletedName':
         '{name} wurde gelöscht. Ihr Zugriff auf diesen Patienten ist beendet; das Armband erscheint nicht mehr in Ihrer Liste.',
     'birthDate': 'Geburtsdatum',
