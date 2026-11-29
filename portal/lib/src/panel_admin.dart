@@ -241,7 +241,7 @@ ${error == null ? '' : '<p class="error" role="alert">${PanelApi._h(error)}</p>'
           [
             for (final a in family)
               '<tr>'
-                  '<td class="c-wide"><strong>${h(a.name)}</strong><br><span class="muted small" dir="ltr">${h(a.id)}</span></td>'
+                  '<td class="c-wide"><strong>${h(a.name)}</strong><br><span class="muted small" dir="ltr">${h(a.email ?? a.id)}</span></td>'
                   '${cell(c['adminColConsents'], '${activeConsents(store.consentsForActor(a.id))}', cls: 'num')}'
                   '${cell(c['adminColGroups'], '${store.membershipsOf(a.id).length}', cls: 'num')}'
                   '${cell(c['adminColStatus'], _statusBadges(c, a))}'
