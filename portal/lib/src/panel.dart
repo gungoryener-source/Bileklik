@@ -134,6 +134,9 @@ class PanelApi {
     ..post('/panel/account/confirm-email', (Request r) => _resendConfirm(r))
     ..get('/panel/confirm-email', (Request r) => _confirmEmail(r))
     ..get('/admin', (Request r) => _adminHome(r))
+    // Sondaki eğik çizgi panelde yakalanmazsa API'ye düşer ve JSON
+    // "oturum anahtarı gerekli" hatası görünür; /admin'e yönlendirilir.
+    ..get('/admin/', (Request r) => Response.found('/admin'))
     ..post('/admin/login', (Request r) => _adminLogin(r))
     ..post('/admin/logout', (Request r) => _adminLogout(r))
     ..post(

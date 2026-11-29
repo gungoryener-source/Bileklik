@@ -201,7 +201,13 @@ void main() {
 
     test('yanlış anahtar reddedilir; 5 denemeden sonra kilit', () async {
       final p = _Portal();
-      expect((await p.send('GET', '/admin')).statusCode, 401);
+      final login = await p.send('GET', '/admin');
+      expect(login.statusCode, 401);
+      expect(login.headers['content-type'], contains('text/html'));
+      // Sondaki eğik çizgi JSON hatasına düşmez, /admin'e gider.
+      final slash = await p.send('GET', '/admin/');
+      expect(slash.statusCode, 302);
+      expect(slash.headers['location'], '/admin');
       for (var i = 0; i < 5; i++) {
         final r = await p.send(
           'POST',
