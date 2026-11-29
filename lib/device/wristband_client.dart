@@ -53,8 +53,14 @@ class WristbandClient {
   Stream<WearEvent> get wearEvents => _wear.stream;
   Completer<void>? _wearAck;
 
+  /// Bileklikten herhangi bir paketin en son geldiği an. Bileklik bir
+  /// şey gönderiyorsa bağlantı canlıdır; bazı komutların yanıtsız kalması
+  /// "iletişim yok" demek değildir.
+  DateTime? lastHeard;
+
   void _onData(List<int> raw) {
     if (raw.isEmpty) return;
+    lastHeard = DateTime.now();
     // 0x86'nın 7. biti zaten 1; hata yanıtı sanılmasın diye önce bakılır.
     if (raw[0] == SettingsCmd.wearDetection) {
       final ack = _wearAck;
