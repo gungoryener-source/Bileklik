@@ -417,7 +417,7 @@ class PanelApi {
       // sayfasında yalnızca özeti bilinen yazdırma betiği çalışır.
       'content-security-policy':
           "default-src 'none'; style-src 'unsafe-inline'; img-src data:; "
-          "${printScript ? "script-src '$_printScriptHash'; " : ''}"
+          "${_scriptSrc(body, printScript)}"
           "form-action 'self'; frame-ancestors 'none'; base-uri 'none'",
       'x-content-type-options': 'nosniff',
       'referrer-policy': 'no-referrer',
@@ -560,7 +560,7 @@ ${nav('/panel/account', 'account', c['navAccount'])}
 <header class="topbar noprint">
 <label for="navtoggle" class="burger" title="${_h(m['navLabel'])}">${_PanelUi.icon('menu', size: 20)}<span class="sr">${_h(m['navLabel'])}</span></label>
 <nav class="crumbs" aria-label="${_h(m['breadcrumbs'])}">$crumbHtml</nav>
-<form class="gsearch" method="get" action="/panel/patients" role="search">${_PanelUi.icon('search', size: 16)}<input type="search" name="q" value="${_h(search)}" placeholder="${_h(m['searchPatients'])}" aria-label="${_h(m['searchPatients'])}" maxlength="80"></form>
+<form class="gsearch" method="get" action="/panel/patients" role="search" aria-label="${_h(m['searchPatients'])}">${_PanelUi.icon('search', size: 16)}<input type="search" name="q" value="${_h(search)}" placeholder="${_h(m['searchPatients'])}" aria-label="${_h(m['searchPatients'])}" maxlength="80"></form>
 <details class="pop"><summary title="${_h(m['language'])}">${_PanelUi.icon('globe', size: 16)} ${_h(lang)}</summary><div class="pop-body">${_languages(t, query)}</div></details>
 </header>
 <main>
@@ -591,10 +591,40 @@ ${panelCss()}
 </head>
 <body>
 $body
+${body.contains('<details class="modal"') || body.contains('<details class="pop"') ? '<script>$_dialogScript</script>' : ''}
 </body>
 </html>
 """;
 }
+
+/// Açılır pencereler (`details.modal`, `details.pop`): Esc ve "Vazgeç" ile
+/// kapanır, açılınca odak ilk alana, kapanınca düğmeye döner. Betik yoksa
+/// pencere arka plana tıklanarak yine kapanır. CSP yalnızca bu betiğin
+/// özetine izin verir.
+const _dialogScript =
+    "(function(){var D=document;"
+    "function shut(d){d.open=false;var s=d.querySelector('summary');if(s)s.focus();}"
+    "D.addEventListener('keydown',function(e){if(e.key!=='Escape')return;"
+    "var d=D.querySelector('details.modal[open],details.pop[open]');if(d){e.preventDefault();shut(d);}});"
+    "D.addEventListener('click',function(e){var b=e.target.closest&&e.target.closest('[data-close]');"
+    "if(b){var d=b.closest('details');if(d)shut(d);}});"
+    "D.addEventListener('toggle',function(e){var d=e.target;"
+    "if(d.open&&d.classList&&d.classList.contains('modal')){"
+    "var f=d.querySelector('.dialog input:not([type=hidden]),.dialog textarea,.dialog select');if(f)f.focus();}},true);"
+    "})();";
+
+/// Sayfadaki betiklerin CSP kaynağı; betik yoksa boş (hiçbir betik çalışmaz).
+String _scriptSrc(String body, bool printScript) {
+  final hashes = [
+    if (body.contains('<script>$_dialogScript</script>'))
+      "'$_dialogScriptHash'",
+    if (printScript) "'$_printScriptHash'",
+  ];
+  return hashes.isEmpty ? '' : 'script-src ${hashes.join(' ')}; ';
+}
+
+final String _dialogScriptHash =
+    "sha256-${base64.encode(crypto.sha256.convert(utf8.encode(_dialogScript)).bytes)}";
 
 class _Session {
   _Session(this.accountId, this.csrf, this.expires);

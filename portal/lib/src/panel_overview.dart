@@ -62,7 +62,11 @@ extension _PanelOverview on PanelApi {
 <section class="panel" aria-label="${_h(m['kpiAria'])}"><div class="kpis">
 ${kpi(m['kpiMonitored'], '$monitored<small>/ $total</small>', m.f('kpiMonitoredFoot', {'n': total - monitored}), href: '/panel/patients')}
 ${kpi(m['kpiNeed'], '$needNow', m.f('kpiNeedFoot', {'c': counts[MonitorStatus.critical]!, 'a': counts[MonitorStatus.attention]!}), cls: needNow > 0 ? 'attn' : 'stable', href: '/panel/patients?status=need')}
-${kpi(m['kpiCritAlerts'], '${critAlerts.length}', overdueAlerts > 0 ? m.f('kpiOverdueFoot', {'n': overdueAlerts}) : m['kpiCritFootNone'], cls: critAlerts.isEmpty ? 'stable' : 'crit', href: '/panel/alerts')}
+${kpi(m['kpiCritAlerts'], '${critAlerts.length}', critAlerts.isEmpty
+            ? m['kpiCritFootNone']
+            : overdueAlerts > 0
+            ? m.f('kpiOverdueFoot', {'n': overdueAlerts})
+            : m['kpiCritFootOnTime'], cls: critAlerts.isEmpty ? 'stable' : 'crit', href: '/panel/alerts')}
 ${kpi(m['kpiFresh'], monitored == 0 ? '—' : _h(_PanelUi.pct(m, board.fresh / monitored * 100)), m.f('kpiFreshFoot', {'n': board.fresh, 'total': monitored}), href: '/panel/patients?sort=last')}
 ${kpi(m['kpiAdherence'], adh == null ? '—' : _h(_PanelUi.pct(m, adh * 100)), m.f('kpiAdherenceFoot', {'days': MonitorBoard.window}), title: m['kpiAdherenceTitle'], href: '/panel/patients?sort=adherence')}
 ${kpi(m['kpiTasks'], '${tasks.length}', overdueTasks > 0 ? m.f('kpiTasksFoot', {'n': overdueTasks}) : m['kpiTasksFootNone'], cls: overdueTasks > 0 ? 'attn' : '')}
@@ -161,7 +165,7 @@ ${_inviteModal(t, c, m, s, named: Invite.singleUseFor(me.role))}
 <p class="hint">${_h(m['queueHint'])}</p></div>
 ${list.isEmpty ? _PanelUi.empty('check', m['queueEmpty'], m['queueEmptyBody']) : '''
 <div class="table-wrap"><table class="cards">
-<thead><tr><th>${_h(m['colPatient'])}</th><th>${_h(m['colReason'])}</th><th>${_h(m['colLatest'])}</th><th>${_h(m['colLastData'])}</th><th class="cell-go"><span class="sr">${_h(m['open'])}</span></th></tr></thead>
+<thead><tr><th>${_h(m['colPatient'])}</th><th>${_h(m['colReason'])}</th><th>${_h(m['colLatest'])}</th><th class="hide-n">${_h(m['colLastData'])}</th><th class="cell-go"><span class="sr">${_h(m['open'])}</span></th></tr></thead>
 <tbody>$rows</tbody></table></div>$more'''}
 </section>''';
   }
@@ -202,10 +206,10 @@ ${list.isEmpty ? _PanelUi.empty('check', m['queueEmpty'], m['queueEmptyBody']) :
         ? ' class="row-attn"'
         : '';
     return '<tr$rowCls>'
-        '<td>${ident(m, c, p, now)}<div style="margin:6px 0 0 46px">${_PanelUi.statusBadge(m, p.status)}</div></td>'
-        '<td class="c-wide" data-l="${_h(m['colReason'])}" style="min-width:220px"><span class="reason">${_h(title)}$more</span><span class="faint">${_h(why)}</span></td>'
-        '<td data-l="${_h(m['colLatest'])}"><div style="display:flex;align-items:center;gap:12px;justify-content:space-between">$latestBlock$sparkHtml</div></td>'
-        '<td data-l="${_h(m['colLastData'])}" class="nowrap small">${p.lastData == null ? '—' : _PanelUi.ago(m, t, p.lastData!, now)}</td>'
+        '<td>${ident(m, c, p, now)}<div class="st-row">${_PanelUi.statusBadge(m, p.status)}</div></td>'
+        '<td class="c-wide minw" data-l="${_h(m['colReason'])}"><span class="reason">${_h(title)}$more</span><span class="faint">${_h(why)}</span></td>'
+        '<td data-l="${_h(m['colLatest'])}"><div class="latest">$latestBlock$sparkHtml</div>${p.lastData == null ? '' : '<span class="n-inline faint tiny">${_h(m['colLastData'])} · ${_PanelUi.ago(m, t, p.lastData!, now)}</span>'}</td>'
+        '<td data-l="${_h(m['colLastData'])}" class="nowrap small hide-n">${p.lastData == null ? '—' : _PanelUi.ago(m, t, p.lastData!, now)}</td>'
         '<td class="cell-go"><a class="go" href="${_PanelUi.patientHref(p)}" aria-label="${_h(m.f('openPatient', {'name': p.displayName}))}">${_PanelUi.icon('chevron', size: 16)}</a></td>'
         '</tr>';
   }
@@ -276,6 +280,7 @@ ${total == 0 ? _PanelUi.empty('patients', m['noPatientsYet'], m['noPatientsYetBo
       ticks: ticks,
       label: m['covTitle'],
       floor: 0,
+      ceil: 100,
       w: 440,
       h: 220,
       gap: const Duration(days: 2),
@@ -601,7 +606,8 @@ ${_PanelUi.pager(m, page, pages, events.length, per, (p) => _h(href(p: p)))}
       '''
 <details class="modal">
 <summary class="button secondary" role="button">${_PanelUi.icon('key', size: 16)} ${_h(t.createInvite)}</summary>
-<div class="dialog" role="dialog" aria-labelledby="inv-h">
+<div class="dialog" role="dialog" aria-modal="true" aria-labelledby="inv-h">
+<button type="button" class="dlg-x" data-close aria-label="${_h(c['cancel'])}">${_PanelUi.icon('x', size: 18)}</button>
 <h2 id="inv-h">${_h(t.createInvite)}</h2>
 <p class="muted small">${_h(m['inviteIntro'])}</p>
 <form method="post" action="/panel/invites">
@@ -610,7 +616,7 @@ ${named ? '<div class="grid2"><label>${_h(c['givenName'])}<input name="given" re
 <label>${_h(t.purpose)}<textarea name="purpose" required maxlength="500" rows="3"></textarea></label>
 <fieldset><legend>${_h(t.requestedData)}</legend>${PanelApi._scopeBoxes(t, ShareScope.values, checked: const {})}</fieldset>
 <label>${_h(t.durationDays)}<input type="number" name="days" value="90" min="1" max="730" required></label>
-<button type="submit">${_h(t.createCode)}</button>
+<div class="actions-row"><button type="submit">${_h(t.createCode)}</button><button type="button" class="secondary" data-close>${_h(c['cancel'])}</button></div>
 </form>
 </div>
 </details>''';

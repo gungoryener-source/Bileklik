@@ -326,7 +326,7 @@ ${fact('source', c['sourceValue'])}
 <section class="card">
 <h2>${esc(c['summary'])}</h2>
 <p class="muted small">${esc(c.f('completeness', {'n': report.daysWithData, 'total': report.periodDays}))} · ${esc(c.f('recordsInPeriod', {'n': report.observationCount}))}</p>
-<div class="table-wrap"><table>
+<div class="table-wrap" tabindex="0"><table>
 <thead><tr><th>${esc(c['colMetric'])}</th><th class="num">${esc(c['colCount'])}</th><th class="num">${esc(c['colMin'])}</th><th class="num">${esc(c['colMax'])}</th><th class="num">${esc(c['colMean'])}</th><th class="num">${esc(c['colLatest'])}</th><th class="num">${esc(c['colChange'])}</th></tr></thead>
 <tbody>$rows</tbody>
 </table></div>
@@ -467,7 +467,7 @@ ${fact('source', c['sourceValue'])}
 <p class="muted small">${esc(c['colMin'])} ${esc(_withUnit(t, c, m, st.min))} · ${esc(c['colMax'])} ${esc(_withUnit(t, c, m, st.max))} · ${esc(c['colLatest'])} ${esc(_withUnit(t, c, m, st.latest))} (${esc(PanelApi._dateTime(t, st.latestAt))})</p>
 $extra
 ${_chart(t, c, report, st.days, m, bars: bars)}
-${table ? '<details class="daily"><summary>${esc(c['daily'])}</summary><div class="table-wrap"><table class="compact"><thead>$head</thead><tbody>$rows</tbody></table></div></details>' : ''}
+${table ? '<details class="daily"><summary>${esc(c['daily'])}</summary><div class="table-wrap" tabindex="0"><table class="compact"><thead>$head</thead><tbody>$rows</tbody></table></div></details>' : ''}
 </section>''';
   }
 
@@ -503,7 +503,7 @@ ${table ? '<details class="daily"><summary>${esc(c['daily'])}</summary><div clas
 ${_chart(t, c, report, bp.systolic.days, m, second: bp.diastolic.days)}
 <h3>${esc(c['bpCategories'])}</h3>
 <table class="compact"><tbody>$cats</tbody></table>
-<details class="daily"><summary>${esc(c['daily'])}</summary><div class="table-wrap"><table class="compact">
+<details class="daily"><summary>${esc(c['daily'])}</summary><div class="table-wrap" tabindex="0"><table class="compact">
 <thead><tr><th>${esc(c['colDate'])}</th><th class="num">${esc(c['colMean'])}</th><th class="num">${esc(c['colMax'])}</th><th class="num">${esc(c['colCount'])}</th></tr></thead>
 <tbody>$rows</tbody></table></div></details>
 </section>''';
@@ -535,7 +535,7 @@ ${_chart(t, c, report, bp.systolic.days, m, second: bp.diastolic.days)}
 <p class="muted small">${esc(c['colMin'])} ${esc(t.duration(sl.duration.min.round()))} · ${esc(c['colMax'])} ${esc(t.duration(sl.duration.max.round()))} · ${sl.nights.length} ${esc(c['nights'])}</p>
 ${stages.isEmpty ? '' : '<h3>${esc(c['sleepStages'])}</h3><dl class="facts">$stages</dl>'}
 ${_chart(t, c, report, sl.duration.days, m, bars: true)}
-<details class="daily"><summary>${esc(c['daily'])}</summary><div class="table-wrap"><table class="compact">
+<details class="daily"><summary>${esc(c['daily'])}</summary><div class="table-wrap" tabindex="0"><table class="compact">
 <thead><tr><th>${esc(c['nights'])}</th><th class="num">${esc(c['sleepTotal'])}</th>${[for (final s in PatientReport.sleepStages) '<th class="num">${esc(c['sleep.$s'])}</th>'].join()}</tr></thead>
 <tbody>$rows</tbody></table></div></details>
 </section>''';
@@ -561,7 +561,7 @@ ${_chart(t, c, report, sl.duration.days, m, bars: true)}
     return '''
 <section class="card">
 <h2>${esc(c['workoutsTitle'])} (${report.workouts.length})</h2>
-<div class="table-wrap"><table class="compact">
+<div class="table-wrap" tabindex="0"><table class="compact">
 <thead><tr><th>${esc(t.colTime)}</th><th>${esc(c['colType'])}</th><th class="num">${esc(c['colDuration'])}</th><th class="num">${esc(c['colAvgHr'])}</th><th class="num">${esc(c['colSteps'])}</th><th class="num">${esc(c['colDistance'])}</th><th class="num">${esc(c['colCalories'])}</th></tr></thead>
 <tbody>$rows</tbody></table></div>
 </section>''';
@@ -582,7 +582,7 @@ ${_chart(t, c, report, sl.duration.days, m, bars: true)}
     return '''
 <section class="card">
 <h2>${esc(c['ecgTitle'])} (${report.ecgs.length})</h2>
-<div class="table-wrap"><table class="compact">
+<div class="table-wrap" tabindex="0"><table class="compact">
 <thead><tr><th>${esc(t.colTime)}</th><th class="num">${esc(c['colDuration'])}</th><th class="num">${esc(c['colAvgHr'])}</th><th class="num">${esc(c['colSdnn'])}</th></tr></thead>
 <tbody>$rows</tbody></table></div>
 <p class="muted small">${esc(c['ecgNote'])}</p>

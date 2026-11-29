@@ -76,7 +76,7 @@ p { margin: 8px 0; }
 .who small { display: block; color: var(--fg-3); font-size: 12px; line-height: 1.3; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .who > span:last-child { min-width: 0; }
 .side-links { display: flex; flex-wrap: wrap; gap: 2px 12px; padding: 0 10px; font-size: .78rem; }
-.side-links a { color: var(--fg-3); text-decoration: none; } .side-links a:hover { color: var(--fg); }
+.side-links a { display: inline-block; padding: 6px 0; color: var(--fg-3); text-decoration: none; } .side-links a:hover { color: var(--fg); }
 .side-foot form { margin: 0; }
 .content { min-width: 0; display: flex; flex-direction: column; }
 .topbar { position: sticky; top: 0; z-index: 5; display: flex; align-items: center; gap: 12px; min-height: 60px; padding: 10px clamp(16px, 2.6vw, 32px); background: rgba(14,19,27,.72); border-bottom: 1px solid var(--line); backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px); }
@@ -138,6 +138,12 @@ details.pop > .pop-body { position: absolute; inset-inline-end: 0; top: calc(100
 .kpis { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); }
 .kpi { padding: 16px 18px; border-inline-end: 1px solid var(--line); display: grid; gap: 4px; text-decoration: none; color: inherit; min-width: 0; }
 .kpi:last-child { border-inline-end: 0; }
+/* Altı kartlık şerit orta genişlikte 4+2 dağılıp boşluk bırakmasın: 3+3. */
+@media (min-width: 721px) and (max-width: 1340px) {
+  .kpis:has(> :nth-child(6):last-child) { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .kpis:has(> :nth-child(6):last-child) > :nth-child(3n) { border-inline-end: 0; }
+  .kpis:has(> :nth-child(6):last-child) > :nth-child(-n+3) { border-bottom: 1px solid var(--line); }
+}
 a.kpi:hover { background: var(--surface-2); color: inherit; }
 .kpi .label { font-size: .8rem; font-weight: 650; color: var(--fg-2); display: flex; align-items: center; gap: 6px; }
 .kpi .value { font-size: 1.9rem; line-height: 1.1; font-weight: 800; letter-spacing: -.02em; font-variant-numeric: tabular-nums; }
@@ -178,7 +184,7 @@ table { width: 100%; border-collapse: collapse; }
 th, td { text-align: start; padding: 11px 14px; border-bottom: 1px solid var(--line); vertical-align: middle; }
 thead th { position: sticky; top: 0; font-size: .7rem; font-weight: 750; letter-spacing: .08em; text-transform: uppercase; color: var(--fg-3); background: rgba(16,21,29,.6); white-space: nowrap; }
 thead th a { color: inherit; text-decoration: none; display: inline-flex; align-items: center; gap: 4px; }
-thead th a:hover, thead th a[aria-sort] { color: var(--fg); }
+thead th a:hover, thead th[aria-sort] a { color: var(--fg); }
 tbody tr:hover td { background: var(--surface-2); }
 tbody tr:last-child td { border-bottom: 0; }
 td a { font-weight: 700; text-decoration: none; }
@@ -193,6 +199,20 @@ table.compact th, table.compact td { padding: 7px 12px; font-size: .88rem; }
 td .reason { display: block; font-weight: 650; }
 td .reason + .faint { display: block; font-size: .78rem; }
 .cell-go { width: 44px; text-align: end; }
+td.minw { min-width: 220px; }
+td .latest { display: flex; align-items: center; gap: 12px; justify-content: space-between; }
+/* Kart tablosu dar bir sütuna düşünce (ör. 1024-1440 genişlikte genel bakış)
+   yatay kaydırma yerine ikincil sütunlar hücre içine iner. */
+.table-wrap { container: tw / inline-size; }
+.n-inline { display: none; }
+.st-row { margin-block-start: 6px; margin-inline-start: 46px; }
+@container tw (max-width: 940px) {
+  table.cards th, table.cards td { padding-inline: 10px; }
+  table.cards .hide-n { display: none; }
+  table.cards .n-inline { display: block; margin-block-start: 4px; }
+  table.cards td.minw { min-width: 0; }
+  table.cards .spark { width: 64px; }
+}
 .go { display: inline-grid; place-items: center; width: 32px; height: 32px; border-radius: 8px; color: var(--fg-2); border: 1px solid var(--line-2); text-decoration: none; }
 .go:hover { color: var(--fg); background: var(--surface-3); text-decoration: none; }
 [dir="rtl"] .go svg { transform: scaleX(-1); }
@@ -241,7 +261,7 @@ td .reason + .faint { display: block; font-size: .78rem; }
 
 /* ---------- Grafikler ---------- */
 .spark { display: block; width: 120px; height: 30px; overflow: visible; color: var(--accent); }
-.spark .ln { fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linejoin: round; stroke-linecap: round; }
+.spark .ln { vector-effect: non-scaling-stroke; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linejoin: round; stroke-linecap: round; }
 .spark .ar { fill: currentColor; opacity: .12; }
 .spark .pt { fill: currentColor; }
 .chart { width: 100%; height: auto; max-height: 320px; margin: 4px 0; color: var(--accent); overflow: visible; }
@@ -262,6 +282,7 @@ td .reason + .faint { display: block; font-size: .78rem; }
 .chart .bar2 { fill: currentColor; opacity: .25; }
 .chart .hit { fill: transparent; }
 .chart .hit:hover { fill: rgba(255,255,255,.06); }
+.seg.seg-wrap { max-width: 100%; flex-wrap: wrap; }
 .chart-scroll { overflow-x: auto; overscroll-behavior-x: contain; }
 .chart-legend { display: flex; flex-wrap: wrap; gap: 6px 16px; font-size: .8rem; color: var(--fg-2); margin: 6px 0 0; padding: 0; list-style: none; }
 .chart-legend li { display: inline-flex; align-items: center; gap: 6px; }
@@ -331,6 +352,7 @@ ol.timeline time { font-size: .76rem; color: var(--fg-3); white-space: nowrap; f
 .tabs .off { opacity: .4; }
 .facts-inline { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 0; }
 .facts-inline div { padding: 12px 18px; border-inline-end: 1px solid var(--line); }
+.facts-inline div:last-child { border-inline-end: 0; }
 .facts-inline dt { font-size: .74rem; color: var(--fg-3); font-weight: 650; } .facts-inline dd { margin: 2px 0 0; font-weight: 700; font-variant-numeric: tabular-nums; }
 .chart-stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(110px, 1fr)); border-top: 1px solid var(--line); }
 .chart-stats div { padding: 10px 18px; border-inline-end: 1px solid var(--line); }
@@ -390,6 +412,10 @@ details.modal > summary::-webkit-details-marker { display: none; }
 details.modal[open] > summary::before { content: ""; position: fixed; inset: 0; z-index: 40; background: rgba(5,8,12,.62); backdrop-filter: blur(3px); cursor: default; }
 details.modal > .dialog { position: fixed; z-index: 41; top: 50%; left: 50%; transform: translate(-50%, -50%); width: min(560px, calc(100vw - 24px)); max-height: calc(100vh - 32px); overflow-y: auto; padding: 22px; border-radius: var(--r-lg); background: var(--solid); border: 1px solid var(--edge); box-shadow: 0 30px 80px rgba(0,0,0,.6); text-align: start; }
 .dialog h2 { margin-bottom: 4px; }
+.dialog .dlg-x { position: absolute; top: 12px; inset-inline-end: 12px; display: inline-grid; place-items: center; width: 40px; height: 40px; min-height: 0; padding: 0; border-radius: 10px; background: transparent; border: 1px solid transparent; color: var(--fg-3); box-shadow: none; }
+.dialog .dlg-x:hover { background: var(--surface-3); color: var(--fg); }
+.dialog h2 { padding-inline-end: 44px; }
+.actions-row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
 
 /* ---------- Boş durum ---------- */
 .empty { display: grid; justify-items: center; gap: 6px; padding: 28px 18px; text-align: center; color: var(--fg-2); }
@@ -485,11 +511,18 @@ ${PortalLocale.switcherCss}
   .panel-head, .panel-body, .toolbar, .pager { padding-inline: 14px; }
   .phead { grid-template-columns: auto minmax(0, 1fr); align-items: start; padding: 14px; }
   .vitals { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+  /* Dar kartta mini grafik metni sıkıştırmasın: grafik alta, tam genişlik. */
+  a.vital .vf { display: grid; gap: 6px; }
+  a.vital .spark { width: 100%; height: 24px; }
+  a.vital .vh { flex-wrap: wrap; row-gap: 4px; }
+  a.vital .vh .status { margin-inline-start: 0; }
   .chart-scroll .chart { min-width: 600px; }
   .seg { max-width: 100%; overflow-x: auto; }
   .phead .actions { grid-column: 1 / -1; }
   .avatar.lg { width: 52px; height: 52px; font-size: 18px; }
   /* Tablolar telefonda karta dönüşür */
+  .seg.seg-wrap { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; -webkit-mask-image: linear-gradient(to right, #000 calc(100% - 28px), transparent); mask-image: linear-gradient(to right, #000 calc(100% - 28px), transparent); }
+  [dir="rtl"] .seg.seg-wrap { -webkit-mask-image: linear-gradient(to left, #000 calc(100% - 28px), transparent); mask-image: linear-gradient(to left, #000 calc(100% - 28px), transparent); }
   table.cards thead { display: none; }
   table.cards, table.cards tbody, table.cards tr, table.cards td { display: block; width: 100%; }
   table.cards tr { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 6px 10px; padding: 12px 14px; border-bottom: 1px solid var(--line); }
@@ -498,6 +531,8 @@ ${PortalLocale.switcherCss}
   table.cards td.c-wide { grid-column: 1 / -1; }
   table.cards td.cell-go { grid-row: 1; grid-column: 2; }
   table.cards td.hide-m { display: none; }
+  table.cards td.hide-n { display: block; }
+  table.cards .n-inline { display: none; }
   table.cards tr.row-alert, table.cards tr.row-attn { box-shadow: none; }
   table.cards tr.row-alert td:first-child, table.cards tr.row-attn td:first-child { box-shadow: none; }
   ul.insights .body { padding-inline: 18px; }

@@ -233,9 +233,9 @@ ${open.isEmpty ? _PanelUi.empty('check', c['alertsNone'], m['noAlertsBody']) : '
 <div class="kpi stable"><span class="label">${_h(c['alertStatMedian'])}</span><span class="value">${median == null ? '—' : _h(c.f('alertMinutes', {'n': median}))}</span><span class="foot">${_h(m.f('alertsTarget', {'n': rules.overdueAfter.inMinutes}))}</span></div>
 </div></section>
 <section class="panel mt">
-<div class="toolbar"><nav class="seg" aria-label="${_h(m['filter'])}">$stateSeg</nav><nav class="seg" aria-label="${_h(m['filter'])}">$levelSeg</nav></div>
+<div class="toolbar"><nav class="seg" aria-label="${_h('${m['filter']}: ${m['colStatus']}')}">$stateSeg</nav><nav class="seg" aria-label="${_h('${m['filter']}: ${c['alertColLevel']}')}">$levelSeg</nav></div>
 ${shown.isEmpty ? _PanelUi.empty('alerts', all.isEmpty ? c['alertLogEmpty'] : m['alertsNoMatch'], all.isEmpty ? m['noAlertsBody'] : m['noMatchBody']) : """
-<div class="table-wrap"><table class="cards">
+<div class="table-wrap" tabindex="0"><table class="cards">
 <thead><tr><th>${_h(c['alertColCreated'])}</th><th>${_h(t.colPatient)}</th><th>${_h(c['alertColAlert'])}</th><th>${_h(c['alertColOutcome'])}</th></tr></thead>
 <tbody>$rows</tbody>
 </table></div>"""}
