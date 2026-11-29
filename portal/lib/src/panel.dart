@@ -140,6 +140,14 @@ class PanelApi {
     )
     ..get('/panel/patients/<id>', (Request r, String id) => _patient(r, id))
     ..get(
+      '/panel/patients/<id>/remove',
+      (Request r, String id) => _removePatientPage(r, id),
+    )
+    ..post(
+      '/panel/patients/<id>/remove',
+      (Request r, String id) => _removePatient(r, id),
+    )
+    ..get(
       '/panel/patients/<id>/report',
       (Request r, String id) => _report(r, id),
     )

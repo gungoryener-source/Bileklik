@@ -329,7 +329,9 @@ ${_PanelUi.pager(m, page, pages, list.length, per, (p) => _h(href(p: p)))}
         ? null
         : '/panel/records/${_h(Uri.encodeComponent(rec.id))}';
     final manage = recHref == null
-        ? ''
+        ? live
+              ? '<a class="button ghost" href="/panel/patients/$enc/remove">${_h(c['removePatient'])}</a>'
+              : ''
         : '<a class="button secondary" href="$recHref?edit=1">${_h(c['editRecord'])}</a>'
               '<a class="button ghost" href="$recHref?del=1">${_h(c['deleteRecord'])}</a>';
     final actions = live

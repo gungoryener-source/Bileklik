@@ -563,6 +563,123 @@ $manage
     return _recordPage(r, id, notice: c['saved']);
   }
 
+  /// Silme onayı: dört dilin onay sözcüğünden biri; büyük-küçük harf ve
+  /// Türkçe i/İ/ı/I farkı gözetilmez ("sil", "Sil", "SIL", "SİL" geçer).
+  static bool _deleteConfirmed(String? word) {
+    String fold(String v) => v
+        .trim()
+        .replaceAll('İ', 'i')
+        .replaceAll('I', 'i')
+        .replaceAll('ı', 'i')
+        .toLowerCase();
+    final w = fold(word ?? '');
+    if (w.isEmpty) return false;
+    return [
+      for (final l in const ['tr', 'en', 'ar', 'de'])
+        fold(ClinicText.of(l)['deleteWord']),
+    ].contains(w);
+  }
+
+  /// Bu hekime verilen süren rızaları hekim tarafından bitirir.
+  void _endAccess(Account me, String patientId, String note) {
+    final now = _now();
+    for (final k in store.consentsForPatient(patientId)) {
+      if (k.actorId == me.id && k.activeAt(now)) {
+        store.revokeConsent(k.id, now);
+      }
+    }
+    _audit(me.id, patientId, true, note);
+  }
+
+  /// Kayda bağlı olmayan bir bağlantıyı listeden kaldırma onay sayfası.
+  Response _removePatientPage(Request r, String pid, {String? error}) {
+    final t = PanelApi._t(r);
+    final c = PanelApi._c(r);
+    final m = PanelApi._m(r);
+    final auth = _auth(r);
+    if (auth == null) return _html(401, _loginPage(t));
+    final (s, me) = auth;
+    final rec = _recordFor(me.id, pid);
+    if (rec != null) {
+      return Response(
+        303,
+        headers: {
+          'location': '/panel/records/${Uri.encodeComponent(rec.id)}?del=1',
+        },
+      );
+    }
+    if (_activeConsent(me.id, pid) == null) return _recordMissing(r);
+    final esc = PanelApi._h;
+    final enc = esc(Uri.encodeComponent(pid));
+    return _html(
+      error == null ? 200 : 400,
+      _page(
+        t,
+        me,
+        s,
+        c['removePatient'],
+        bare: true,
+        active: '/panel/patients',
+        crumbs: [
+          ('/panel/patients', m['navPatients']),
+          ('/panel/patients/$enc', PanelApi._shortId(pid)),
+          (null, c['removePatient']),
+        ],
+        '''
+<section class="panel" style="max-width:640px">
+<div class="panel-head"><h1 style="font-size:1.2rem;margin:0">${esc(c['removePatient'])} <span dir="ltr" class="faint">${esc(PanelApi._shortId(pid))}</span></h1></div>
+<div class="panel-body">
+${error == null ? '' : '<p class="error" role="alert">${esc(error)}</p>'}
+<p class="muted">${esc(c['removeNote'])}</p>
+<form method="post" action="/panel/patients/$enc/remove" class="row">
+<input type="hidden" name="csrf" value="${esc(s.csrf)}">
+<label>${esc(c['deleteConfirm'])}<input name="confirm" required autocomplete="off"></label>
+<button type="submit" class="danger">${esc(c['removePatient'])}</button>
+</form>
+<p><a href="/panel/patients/$enc">${esc(t.back)}</a></p>
+</div>
+</section>''',
+      ),
+    );
+  }
+
+  Future<Response> _removePatient(Request r, String pid) async {
+    final t = PanelApi._t(r);
+    final c = PanelApi._c(r);
+    final auth = _auth(r);
+    if (auth == null) return _html(401, _loginPage(t));
+    final (s, me) = auth;
+    final form = await PanelApi._form(r);
+    if (form['csrf']?.firstOrNull != s.csrf) {
+      return _html(
+        403,
+        _page(t, me, s, t.error, '<p>${PanelApi._h(t.formExpired)}</p>'),
+      );
+    }
+    if (_recordFor(me.id, pid) != null || _activeConsent(me.id, pid) == null) {
+      return _removePatientPage(r, pid);
+    }
+    if (!_deleteConfirmed(form['confirm']?.firstOrNull)) {
+      return _removePatientPage(r, pid, error: c['deleteConfirm']);
+    }
+    _endAccess(
+      me,
+      pid,
+      'Panel: kayda bağlı olmayan hasta kaldırıldı, erişim bitti',
+    );
+    return _html(
+      200,
+      _page(
+        t,
+        me,
+        s,
+        c['deleted'],
+        '<p class="notice" role="status">${PanelApi._h(c.f('deletedName', {'name': PanelApi._shortId(pid)}))}</p>'
+        '<p><a class="button" href="/panel/patients">${PanelApi._h(PanelApi._m(r)['navPatients'])}</a></p>',
+      ),
+    );
+  }
+
   Future<Response> _deleteRecord(Request r, String id) async {
     final t = PanelApi._t(r);
     final c = PanelApi._c(r);
@@ -576,9 +693,7 @@ $manage
         _page(t, me, s, t.error, '<p>${PanelApi._h(t.formExpired)}</p>'),
       );
     }
-    final word = (form['confirm']?.firstOrNull ?? '').trim();
-    if (word.toUpperCase() != c['deleteWord'].toUpperCase() &&
-        word != c['deleteWord']) {
+    if (!_deleteConfirmed(form['confirm']?.firstOrNull)) {
       return _recordPage(r, id, error: c['deleteConfirm'], status: 400);
     }
     // Kullanılmamış kod artık kimseyi bu hekime bağlamaz.
@@ -589,13 +704,7 @@ $manage
     // takipçilere verdiği rızalar olduğu gibi kalır.
     final pid = rec.patientId;
     if (pid != null) {
-      final now = _now();
-      for (final k in store.consentsForPatient(pid)) {
-        if (k.actorId == me.id && k.activeAt(now)) {
-          store.revokeConsent(k.id, now);
-        }
-      }
-      _audit(me.id, pid, true, 'Panel: hasta kaydı silindi, erişim bitti');
+      _endAccess(me, pid, 'Panel: hasta kaydı silindi, erişim bitti');
     }
     store.deleteRecord(rec.id);
     return _html(

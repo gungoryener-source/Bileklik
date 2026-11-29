@@ -566,7 +566,8 @@ void main() {
           'POST',
           '$path/delete',
           cookie: cookie,
-          form: {'csrf': _Portal.csrfOf(html), 'confirm': 'SİL'},
+          // Küçük harfle ve noktasız yazılan onay da geçer.
+          form: {'csrf': _Portal.csrfOf(html), 'confirm': ' sil '},
         );
         expect(await del.readAsString(), contains('silindi'));
         expect(p.store.record(id), isNull);
@@ -765,6 +766,64 @@ void main() {
         expect(await p.page('/panel/patients', cookie), contains('Elif Demir'));
       },
     );
+
+    test('kayda bağlı olmayan hasta onayla listeden kaldırılır', () async {
+      final p = _Portal();
+      final cookie = await p.register();
+      final html = await p.page('/panel', cookie);
+      final r = await p.send(
+        'POST',
+        '/panel/invites',
+        cookie: cookie,
+        form: {
+          'csrf': _Portal.csrfOf(html),
+          'purpose': 'Takip',
+          'scope': ['heartRate'],
+          'days': '30',
+        },
+      );
+      final code = RegExp(
+        r'class="code">([A-Z2-9]{7})<',
+      ).firstMatch(await r.readAsString())!.group(1)!;
+      await p.send(
+        'POST',
+        '/invites/$code/accept',
+        bearer: 'patient',
+        json: {
+          'scopes': ['heartRate'],
+        },
+      );
+      final patient = await p.page('/panel/patients/$_patientId', cookie);
+      expect(patient, contains('/panel/patients/$_patientId/remove'));
+      final page = await p.page('/panel/patients/$_patientId/remove', cookie);
+      expect(page, contains('Hastayı kaldır'));
+      final wrong = await p.send(
+        'POST',
+        '/panel/patients/$_patientId/remove',
+        cookie: cookie,
+        form: {'csrf': _Portal.csrfOf(page), 'confirm': 'hayır'},
+      );
+      expect(wrong.statusCode, 400);
+      expect(
+        p.store.consentsForPatient(_patientId).single.activeAt(_now),
+        isTrue,
+      );
+      final ok = await p.send(
+        'POST',
+        '/panel/patients/$_patientId/remove',
+        cookie: cookie,
+        form: {'csrf': _Portal.csrfOf(page), 'confirm': 'SIL'},
+      );
+      expect(ok.statusCode, 200);
+      expect(
+        p.store.consentsForPatient(_patientId).single.activeAt(_now),
+        isFalse,
+      );
+      expect(
+        await p.page('/panel/patients', cookie),
+        isNot(contains('>6f1c2a3e</a>')),
+      );
+    });
   });
 
   group('rapor', () {
