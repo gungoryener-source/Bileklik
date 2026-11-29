@@ -397,6 +397,9 @@ class ClinicText {
     'adminColAction': 'İşlem',
     'adminRevokeNote':
         'Doğrulama geri alınınca hesap yeni davet üretemez; hastaların verdiği rızalar sürer.',
+    'adminOffTitle': 'Yönetici sayfası kapalı',
+    'adminOffBody':
+        'Sunucuda PORTAL_ADMIN_TOKEN ortam değişkeni tanımlı değil ya da 16 karakterden kısa. Render\'da servisin Environment sekmesinde bu değişkeni en az 16 karakterlik bir değerle ekleyin; servis yeniden başlayınca bu sayfada giriş formu görünür.',
   });
 
   static const en = ClinicText._('en', {
@@ -757,6 +760,9 @@ class ClinicText {
     'adminColAction': 'Action',
     'adminRevokeNote':
         'After revoking, the account cannot create new invitations; consents patients already gave remain.',
+    'adminOffTitle': 'Administration page is off',
+    'adminOffBody':
+        'The server has no PORTAL_ADMIN_TOKEN environment variable, or it is shorter than 16 characters. Add it with a value of at least 16 characters in the service\'s Environment tab on Render; after the service restarts, the sign-in form appears on this page.',
   });
 
   static const ar = ClinicText._('ar', {
@@ -1113,6 +1119,9 @@ class ClinicText {
     'adminColAction': 'الإجراء',
     'adminRevokeNote':
         'بعد الإلغاء لا يستطيع الحساب إنشاء دعوات جديدة؛ وتبقى موافقات المرضى السابقة.',
+    'adminOffTitle': 'صفحة الإدارة معطّلة',
+    'adminOffBody':
+        'لم يُعرَّف متغير البيئة PORTAL_ADMIN_TOKEN على الخادم أو أنه أقصر من 16 حرفًا. أضفه بقيمة لا تقل عن 16 حرفًا في تبويب Environment للخدمة على Render؛ بعد إعادة تشغيل الخدمة يظهر نموذج الدخول في هذه الصفحة.',
   });
 
   static const de = ClinicText._('de', {
@@ -1480,5 +1489,8 @@ class ClinicText {
     'adminColAction': 'Aktion',
     'adminRevokeNote':
         'Nach dem Zurücknehmen kann das Konto keine neuen Einladungen erstellen; bereits erteilte Einwilligungen bleiben bestehen.',
+    'adminOffTitle': 'Verwaltungsseite ist deaktiviert',
+    'adminOffBody':
+        'Auf dem Server ist die Umgebungsvariable PORTAL_ADMIN_TOKEN nicht gesetzt oder kürzer als 16 Zeichen. Legen Sie sie im Tab „Environment“ des Dienstes bei Render mit mindestens 16 Zeichen an; nach dem Neustart erscheint hier das Anmeldeformular.',
   });
 }

@@ -3,7 +3,8 @@ part of 'panel.dart';
 /// Portal yönetimi (`/admin`): kendi kaydolan hekim ve araştırma kurumu
 /// hesaplarını doğrulama.
 ///
-/// - Yalnızca sunucuya `PORTAL_ADMIN_TOKEN` verilince açılır; yoksa 404.
+/// - Yalnızca sunucuya `PORTAL_ADMIN_TOKEN` verilince açılır; yoksa sayfa
+///   bunu söyler (503), işlemler 404.
 /// - Giriş anahtarla; oturum çerezi `Path=/admin`, 8 saat. 15 dakikada 5
 ///   hatalı denemeden sonra giriş geçici olarak kapanır.
 /// - Doğrulanmamış hesap hasta daveti ve kod üretemez; doğrulama geri
@@ -68,7 +69,16 @@ ${error == null ? '' : '<p class="error" role="alert">${PanelApi._h(error)}</p>'
   }
 
   Response _adminHome(Request r, {String? notice}) {
-    if (adminToken == null) return Response.notFound('Not found');
+    if (adminToken == null) {
+      // Kapalıyken API'nin "oturum anahtarı gerekli" JSON'u yerine ne
+      // yapılacağını söyleyen sayfa. 404 dönerse Cascade isteği API'ye
+      // geçirir; bu yüzden 503.
+      final t = PanelApi._t(r);
+      final c = ClinicText.of(t.lang);
+      return _adminDocument(t, status: 503, '''
+<div class="page-head"><div class="titles"><h1>${PanelApi._h(c['adminOffTitle'])}</h1><p class="muted">${PanelApi._h(c['adminOffBody'])}</p></div></div>
+''');
+    }
     final s = _adminSession(r);
     if (s == null) return _adminLoginPage(r, status: 401);
     final t = PanelApi._t(r);

@@ -188,7 +188,8 @@ void main() {
       for (final token in [null, 'kisa']) {
         final p = _Portal(adminToken: token);
         final r = await p.send('GET', '/admin');
-        expect(r.statusCode, isNot(200));
+        expect(r.statusCode, 503);
+        expect(await r.readAsString(), contains('PORTAL_ADMIN_TOKEN'));
         final login = await p.send(
           'POST',
           '/admin/login',
