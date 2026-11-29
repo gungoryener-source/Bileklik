@@ -3574,7 +3574,7 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String homeStreakSemantics(int days) {
-    return '$days gün üst üste veri';
+    return '$days geçerli gün, kilometre taşları';
   }
 
   @override
@@ -4290,4 +4290,164 @@ class AppLocalizationsTr extends AppLocalizations {
   @override
   String get bedtimeTipBody =>
       'Her akşam aşağı yukarı aynı saatte yatmak iç saatinizin düzene girmesine yardım eder. İdeal aralıkta uyuduğunuz gecelerin ertesinde toparlanma genellikle daha iyidir. Düzeniniz birkaç gecedir kaydıysa yatış saatinizi her akşam 15-30 dakika öne alarak yavaş yavaş geri dönün.';
+
+  @override
+  String get milestonesTitle => 'Kilometre taşları';
+
+  @override
+  String get milestonesDaysWorn => 'Takılan gün';
+
+  @override
+  String get milestonesKeepGoing => 'Böyle devam edin, yeni rozet yolda.';
+
+  @override
+  String get milestonesStart =>
+      'Bilekliği gece takın; 4 saatlik ana uyku 1 gün sayılır.';
+
+  @override
+  String get milestonesThisMonth => 'Bu ay';
+
+  @override
+  String get milestonesThisYear => 'Bu yıl';
+
+  @override
+  String milestonesProgress(int done, int left, String badge) {
+    return 'Geçerli gün: $done. “$badge” rozetine $left gün kaldı.';
+  }
+
+  @override
+  String get milestonesProgressHint => 'Her gece takın, yeni rozetler açılsın.';
+
+  @override
+  String get milestonesAllDone => 'Tüm rozetleri açtınız. Harika bir istikrar!';
+
+  @override
+  String milestonesRun(int days) {
+    return 'Üst üste $days gün';
+  }
+
+  @override
+  String get milestonesCalendar => 'Takma takvimi';
+
+  @override
+  String get milestonesValid => 'Sayıldı';
+
+  @override
+  String get milestonesInvalid => 'Sayılmadı';
+
+  @override
+  String milestonesDayValid(String date) {
+    return '$date, sayıldı';
+  }
+
+  @override
+  String milestonesDayInvalid(String date) {
+    return '$date, sayılmadı';
+  }
+
+  @override
+  String get milestonesPrevMonth => 'Önceki ay';
+
+  @override
+  String get milestonesNextMonth => 'Sonraki ay';
+
+  @override
+  String get milestonesBadges => 'Rozetler';
+
+  @override
+  String milestonesBadgeDays(int days) {
+    return '$days geçerli gün';
+  }
+
+  @override
+  String milestonesBadgeOpen(String badge, int days) {
+    return '$badge, $days geçerli gün, açıldı';
+  }
+
+  @override
+  String milestonesBadgeLocked(String badge, int days) {
+    return '$badge, $days geçerli gün, kilitli';
+  }
+
+  @override
+  String get milestoneBadge3 => 'İlk adım';
+
+  @override
+  String get milestoneBadge7 => 'İlk hafta';
+
+  @override
+  String get milestoneBadge14 => 'Alışkanlık';
+
+  @override
+  String get milestoneBadge21 => 'Ritim';
+
+  @override
+  String get milestoneBadge30 => 'Bir ay';
+
+  @override
+  String get milestoneBadge60 => 'İstikrar';
+
+  @override
+  String get milestoneBadge75 => 'Kararlılık';
+
+  @override
+  String get milestoneBadge100 => 'Yüz gün';
+
+  @override
+  String get milestoneBadge180 => 'Yarım yıl';
+
+  @override
+  String get milestoneBadge365 => 'Bir yıl';
+
+  @override
+  String get milestoneBadge500 => 'Beş yüz';
+
+  @override
+  String get milestoneBadge1000 => 'Bin gün';
+
+  @override
+  String get milestonesRules => 'Takma kuralları';
+
+  @override
+  String get milestonesRuleLead =>
+      'Ana uykuda en az 4 saat takılı kalırsa 1 geçerli gün sayılır.';
+
+  @override
+  String get milestonesRule1 =>
+      'Gece nabzı ve HRV; toparlanmayı, biyolojik yaşı ve diğer sağlık yorumlarını besler. Gün arttıkça sonuçlar daha güvenilir olur.';
+
+  @override
+  String get milestonesRule2 =>
+      'Düzenli takarsanız sağlık profiliniz netleşir.';
+
+  @override
+  String get milestonesRule3 =>
+      'Bir günü kaçırırsanız o gün sayılmaz; biriken günleriniz silinmez.';
+
+  @override
+  String get homeBodyEntry => 'Kilo ve vücut ölçümü ekle';
+
+  @override
+  String get homeDeviceTooltip => 'Bileklik ayrıntıları';
+
+  @override
+  String get homePairTooltip => 'Bileklik eşleştir';
+
+  @override
+  String get pairIntroNoteTitle => 'Not';
+
+  @override
+  String get pairIntroNote =>
+      'Bilekliği şarj aletine takın; şarj olunca uyanır. Sonra “Aramayı başlat”a dokunun.';
+
+  @override
+  String get pairSearchingTitle => 'Bileklik aranıyor';
+
+  @override
+  String pairFoundCount(int count) {
+    return '$count cihaz bulundu';
+  }
+
+  @override
+  String get pairScanAgain => 'Yeniden ara';
 }

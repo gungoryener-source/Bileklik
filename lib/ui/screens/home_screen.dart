@@ -10,6 +10,7 @@ import '../../data/day_summary.dart';
 import '../../data/progress.dart';
 import '../../data/recovery.dart';
 import '../../data/strain.dart';
+import '../../data/wear_days.dart';
 import '../../data/models.dart';
 import '../../device/protocol/history.dart';
 import '../../device/transport.dart';
@@ -27,6 +28,10 @@ import '../widgets/insights.dart';
 import 'ai_report_screen.dart';
 import 'bedtime_screen.dart';
 import 'biological_age_screen.dart';
+import 'body_screen.dart';
+import 'device_screen.dart';
+import 'milestones_screen.dart';
+import 'pairing_screen.dart';
 import 'strain_screen.dart';
 import 'ecg_screen.dart';
 import 'metric_detail_screen.dart';
@@ -141,7 +146,7 @@ class _HomeScreenState extends State<HomeScreen> {
               _Header(
                 day: day,
                 isToday: isToday,
-                streak: dataStreak(store, DateTime.now()),
+                streak: WearDays.of(store, DateTime.now()).total,
                 onPrev: () => _shift(-1),
                 onNext: isToday ? null : () => _shift(1),
                 onPick: _pickDay,
@@ -267,8 +272,9 @@ class _HomeScreenState extends State<HomeScreen> {
 // Başlık
 // ---------------------------------------------------------------------------
 
-/// Üst satır: profil, veri serisi, eşitleme, ölçüm ve bileklik çipi;
-/// altında ortalanmış tarih gezgini.
+/// Üst satır: profil, takılan gün rozeti (Kilometre taşları), eşitleme,
+/// ölçüm, elle kilo girişi ve bileklik çipi; altında ortalanmış tarih
+/// gezgini.
 class _Header extends StatelessWidget {
   const _Header({
     required this.day,
@@ -320,9 +326,13 @@ class _Header extends StatelessWidget {
               ),
             ),
             const SizedBox(width: 8),
-            Semantics(
-              label: l.homeStreakSemantics(streak),
-              excludeSemantics: true,
+            Pressable(
+              semanticLabel: l.homeStreakSemantics(streak),
+              onTap: () => Navigator.of(context).push(
+                MaterialPageRoute<void>(
+                  builder: (_) => const MilestonesScreen(),
+                ),
+              ),
               child: Container(
                 height: 40,
                 padding: const EdgeInsetsDirectional.fromSTEB(10, 0, 14, 0),
@@ -350,22 +360,43 @@ class _Header extends StatelessWidget {
                 ),
               ),
             ),
-            const Spacer(),
-            // Eşitleme simgesi yalnızca genişçe ekranda; her zaman aşağı
-            // çekerek de eşitlenir.
-            if (MediaQuery.sizeOf(context).width >= 360)
-              IconButton(
-                tooltip: l.healthSyncTooltip,
-                onPressed: c.isConnected && !c.syncing ? c.sync : null,
-                icon: const Icon(Icons.sync),
+            const SizedBox(width: 4),
+            // Sağ grup kalan genişliği alır; çip önce daralır (Spacer ile
+            // paylaşınca dar ekranda çipe yer kalmıyordu).
+            Expanded(
+              child: Row(
+                mainAxisAlignment: MainAxisAlignment.end,
+                children: [
+                  // Eşitleme simgesi yalnızca geniş ekranda; her zaman aşağı
+                  // çekerek de eşitlenir.
+                  if (MediaQuery.sizeOf(context).width >= 410)
+                    IconButton(
+                      tooltip: l.healthSyncTooltip,
+                      onPressed: c.isConnected && !c.syncing ? c.sync : null,
+                      icon: const Icon(Icons.sync),
+                    ),
+                  IconButton(
+                    tooltip: l.homeMeasureNow,
+                    onPressed: c.isConnected
+                        ? () => showMeasureSheet(context)
+                        : null,
+                    icon: const Icon(Icons.monitor_heart_outlined),
+                  ),
+                  // Akıllı tartı yok; kilo ve vücut ölçümü elle girilir. Çok dar
+                  // ekranda gizlenir (Sağlık sekmesinden de girilir).
+                  if (MediaQuery.sizeOf(context).width >= 360)
+                    IconButton(
+                      tooltip: l.homeBodyEntry,
+                      onPressed: () => addBodyEntry(context),
+                      icon: const Icon(Icons.monitor_weight_outlined),
+                    ),
+                  Flexible(
+                    child: _BandChip(
+                      compact: MediaQuery.sizeOf(context).width < 400,
+                    ),
+                  ),
+                ],
               ),
-            IconButton(
-              tooltip: l.homeMeasureNow,
-              onPressed: c.isConnected ? () => showMeasureSheet(context) : null,
-              icon: const Icon(Icons.monitor_heart_outlined),
-            ),
-            Flexible(
-              child: _BandChip(compact: MediaQuery.sizeOf(context).width < 400),
             ),
           ],
         ),
@@ -407,7 +438,8 @@ class _Header extends StatelessWidget {
 }
 
 /// Bileklik çipi: bağlıyken yeşil nokta ve pil, değilken gri nokta ve
-/// "Bağlı değil". Dokununca bağlanır ya da bağlantıyı keser.
+/// "Bağlı değil". Dokununca bağlıyken bileklik ayrıntıları, eşleşmiş
+/// bileklik yoksa eşleştirme açılır; eşleşmiş ama kopuksa bağlanır.
 class _BandChip extends StatelessWidget {
   const _BandChip({this.compact = false});
 
@@ -431,10 +463,20 @@ class _BandChip extends StatelessWidget {
     return ConstrainedBox(
       constraints: const BoxConstraints(maxWidth: 180),
       child: Tooltip(
-        message: connected ? l.homeDisconnectTooltip : l.homeConnectTooltip,
+        message: connected
+            ? l.homeDeviceTooltip
+            : c.hasPairedDevice
+            ? l.homeConnectTooltip
+            : l.homePairTooltip,
         child: Pressable(
           semanticLabel: label,
-          onTap: connecting ? null : (connected ? c.disconnect : c.connect),
+          onTap: connecting
+              ? null
+              : connected
+              ? () => _push(context, const DeviceScreen())
+              : c.hasPairedDevice
+              ? c.connect
+              : () => _push(context, const PairingIntroScreen()),
           child: Container(
             constraints: const BoxConstraints(minHeight: 48),
             padding: const EdgeInsetsDirectional.fromSTEB(10, 8, 10, 8),
@@ -472,6 +514,10 @@ class _BandChip extends StatelessWidget {
       ),
     );
   }
+
+  static void _push(BuildContext context, Widget screen) =>
+      Navigator.of(context)
+          .push(MaterialPageRoute<void>(builder: (_) => screen));
 
   static IconData _batteryIcon(int p) => switch (p) {
     >= 90 => Icons.battery_full,
