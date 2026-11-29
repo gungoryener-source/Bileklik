@@ -8,6 +8,8 @@ import 'package:crypto/crypto.dart' as crypto;
 
 import 'alerts.dart';
 import 'clinic_text.dart';
+import 'family_text.dart';
+import 'groups.dart';
 import 'hl7.dart';
 import 'locale.dart';
 import 'mailer.dart';
@@ -25,13 +27,14 @@ part 'panel_account.dart';
 part 'panel_admin.dart';
 part 'panel_alerts.dart';
 part 'panel_care.dart';
+part 'panel_family.dart';
 part 'panel_monitor.dart';
 part 'panel_overview.dart';
 part 'panel_records.dart';
 part 'panel_report.dart';
 part 'panel_ui.dart';
 
-/// Hekim ve araştırmacı için tarayıcı paneli (`/panel`).
+/// Hekim, araştırmacı ve aile için tarayıcı paneli (`/panel`).
 ///
 /// - Giriş: portalın verdiği oturum anahtarıyla. Sunucu tarafında oturum
 ///   tutulur; çerez `HttpOnly`, `SameSite=Strict`, `Path=/panel` ve 8 saat
@@ -46,6 +49,8 @@ part 'panel_ui.dart';
 ///   ([PasswordHasher]), hesap sayfası (`panel_account.dart`).
 /// - Hasta kayıtları: hekimin kendi hasta dosyaları ve davet koduyla
 ///   bilekliğe bağlanmaları (`panel_records.dart`).
+/// - Aile girişi: `/panel/family` altında salt okunur aile görünümü
+///   (`panel_family.dart`).
 /// - Raporlar: tarih aralığıyla tüm türlerin özeti, yazdırma/PDF, CSV ve FHIR
 ///   dışa aktarma (`panel_report.dart`, [PatientReport]).
 class PanelApi {
@@ -107,9 +112,35 @@ class PanelApi {
   /// E-posta başına son hatalı giriş zamanları.
   final _loginFailures = <String, List<DateTime>>{};
 
+  /// Aile hesabı başına son hatalı grup kodu denemeleri.
+  final _familyJoinFailures = <String, List<DateTime>>{};
+
   /// Panelin yönlendiricisi. `?lang=` seçimini çereze yazan katman
   /// [PortalApi.handler] içindedir ([rememberLanguage]), bütün portal için.
-  Handler get handler => _router.call;
+  ///
+  /// Aile oturumu yalnızca `/panel/family` sayfalarını açar; hekim ya da
+  /// araştırmacı oturumu aile sayfasına girmez. İkisi de kendi ana
+  /// sayfasına yönlendirilir.
+  Handler get handler => (Request r) {
+    final path = r.url.path;
+    if (path == 'panel' || path.startsWith('panel/')) {
+      final family = path == 'panel/family' || path.startsWith('panel/family/');
+      final role = _auth(r)?.$2.role;
+      if (role == Role.family && !family && !_familyMayOpen(path)) {
+        return Response.found('/panel/family');
+      }
+      if (role != null && role != Role.family && family) {
+        return Response.found('/panel');
+      }
+    }
+    return _router.call(r);
+  };
+
+  /// Aile oturumunun açabildiği ortak panel yolları.
+  static bool _familyMayOpen(String path) =>
+      path == 'panel/login' ||
+      path == 'panel/logout' ||
+      path == 'panel/confirm-email';
 
   /// Sayfanın dili: `?lang=`, elle seçim (çerez), bağlanılan ülke, tarayıcı
   /// dili, İngilizce ([PortalLocale]).
@@ -125,6 +156,15 @@ class PanelApi {
     ..post('/panel/logout', _logout)
     ..get('/panel/register', (Request r) => _registerPage(r))
     ..post('/panel/register', (Request r) => _register(r))
+    ..get('/panel/family', (Request r) => _familyHome(r))
+    ..get('/panel/family/', (Request r) => Response.found('/panel/family'))
+    ..get('/panel/family/register', (Request r) => _familyRegisterPage(r))
+    ..post('/panel/family/register', (Request r) => _familyRegister(r))
+    ..post('/panel/family/join', (Request r) => _familyJoin(r))
+    ..post(
+      '/panel/family/groups/<id>/leave',
+      (Request r, String id) => _familyLeave(r, id),
+    )
     ..get('/panel/account', (Request r) => _accountPage(r))
     ..get('/panel/patients', (Request r) => _patientsPage(r))
     ..get('/panel/activity', (Request r) => _activityPage(r))
@@ -567,6 +607,7 @@ ${error == null ? '' : '<p class="error" role="alert">${_h(error)}</p>'}
 <button type="submit" class="wide">${_h(t.signIn)}</button>
 </form>
 <p class="small">${_h(c['noAccount'])} <a href="/panel/register">${_h(c['register'])}</a></p>
+<p class="small">${_h(FamilyText.of(t.lang)['familyQuestion'])} <a href="/panel/family">${_h(FamilyText.of(t.lang)['familyLogin'])}</a></p>
 <details class="card">
 <summary>${_h(c['signInWithKey'])}</summary>
 <p class="muted small">${_h(t.signInIntro)}</p>
@@ -582,12 +623,12 @@ ${error == null ? '' : '<p class="error" role="alert">${_h(error)}</p>'}
   }
 
   /// Marka işareti: nabız çizgisi.
-  static String _brand({bool large = false}) =>
+  static String _brand({bool large = false, String sub = 'Klinik'}) =>
       '<span class="brand${large ? ' large' : ''}"><span class="mark">'
       '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#fff" '
       'stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" '
       'aria-hidden="true"><path d="M2 12h4l2-5 4 10 2-5h8"/></svg></span>'
-      '<span>Bileklik<small>Klinik</small></span></span>';
+      '<span>Bileklik<small>${_h(sub)}</small></span></span>';
 
   /// Avatar için baş harfler; unvan (Dr., Prof., Doç.) atlanır.
   static String _initials(String name) {

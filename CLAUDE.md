@@ -175,7 +175,7 @@ dakikada 10 (`ConnectionThrottled`). Kendi kaydolan hekim yönetici
 `/admin` sayfasından (`PORTAL_ADMIN_TOKEN`) doğrulayana kadar davet ya da kod
 üretemez; `/admin` ayrıca tüm hesapları ve grupları listeler, askıya alır,
 düzenler ve onayla siler (rızalar biter, erişim kayıtları kalır); e-posta teyidi bağlantıyla (`Mailer`, Resend ya da sunucu günlüğü).
-Adımlar `docs/hekim-canli.md`. Uygulama testleri gerçek portal
+Adımlar `docs/hekim-canli.md`. Aile üyesi tarayıcıdan `/panel/family` ile kaydolur, telefondaki grup koduyla gruba katılır ve yalnızca üyelerin o grupla paylaştığı türleri ve izin verilen son 24 saatin acil uyarılarını salt okunur görür (`panel_family.dart`, `GroupJoin`). Uygulama testleri gerçek portal
 API'sini bellekte, `MockClient` üzerinden çalıştırır (`test/portal_test.dart`).
 
 Ayrı bir Dart paketi (shelf): FHIR Bundle alır, takipçilere yalnızca rızadaki

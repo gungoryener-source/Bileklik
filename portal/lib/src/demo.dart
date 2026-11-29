@@ -4,6 +4,7 @@ import 'dart:math';
 import 'package:shelf/shelf.dart';
 
 import 'api.dart';
+import 'groups.dart';
 import 'model.dart';
 
 /// Deneme hesaplarının oturum anahtarları.
@@ -15,6 +16,10 @@ abstract final class DemoTokens {
   /// Deneme hekiminin e-posta ve şifreyle girişi.
   static const doctorEmail = 'demo@bileklik.app';
   static const doctorPassword = 'demo-sifre-2026';
+
+  /// Deneme aile hesabı (`/panel/family`); şifresi hekiminkiyle aynı.
+  static const family = 'demo-family';
+  static const familyEmail = 'aile@bileklik.app';
 }
 
 /// Deneme verisi: bir hekim, bir araştırma kurumu ve son 30 günün
@@ -253,6 +258,46 @@ Future<void> seedDemo(PortalApi api, {DateTime? now, Random? random}) async {
       _bundle(ids[i], t, r, profile: _DemoProfile.values[i]),
     );
   }
+
+  // Aile grubu ve aile web hesabı: Elif grubu açar, Murat katılır; ikisi
+  // grupla farklı türleri paylaşır, yalnızca Elif acil uyarıyı açar. Aile
+  // hesabı (`/panel/family`) grup koduyla katılır ve yalnızca bunları görür.
+  final group = await call('POST', '/groups', DemoTokens.patients[0], {
+    'name': 'Örnek ailesi',
+    'displayName': 'Elif',
+  });
+  await call('POST', '/groups/join', DemoTokens.patients[1], {
+    'code': group['inviteCode'],
+    'displayName': 'Murat',
+  });
+  await call('PUT', '/groups/${group['id']}/consent', DemoTokens.patients[0], {
+    'scopes': ['heartRate', 'spo2', 'sleep', 'activity'],
+    'alerts': true,
+  });
+  await call('PUT', '/groups/${group['id']}/consent', DemoTokens.patients[1], {
+    'scopes': ['heartRate', 'bloodPressure', 'activity', 'body'],
+  });
+  store
+    ..addAccount(
+      const Account(
+        id: 'fam-demo',
+        role: Role.family,
+        name: 'Deniz Örnek',
+        email: DemoTokens.familyEmail,
+      ),
+      DemoTokens.family,
+    )
+    ..setPassword(
+      'fam-demo',
+      await api.panel.passwords.hash(DemoTokens.doctorPassword, random: r),
+    );
+  GroupJoin.join(
+    store,
+    accountId: 'fam-demo',
+    code: group['inviteCode']! as String,
+    displayName: 'Deniz',
+    now: t,
+  );
 
   // Panelin genel tablosu, listesi ve sayfalaması için daha çok örnek hasta:
   // çoğu düzenli veri gönderir, bazılarında veri kesilmesi, düşük uyum,

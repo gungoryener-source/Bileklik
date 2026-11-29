@@ -262,12 +262,35 @@ destek içindir, tanı koymaz. Hasta verisini silince uyarıları da silinir.
 - Oturumlar bellekte tutulur; sunucu yeniden başlayınca hekim yeniden
   giriş yapar.
 
+### Aile girişi (`/panel/family`)
+
+- **Kayıt:** `/panel/family/register`. Ad (gruplarda görünen), e-posta ve
+  şifre; `Role.family` hesabı açılır, e-posta teyit bağlantısı gider ve
+  hesap `/admin` "Aile hesapları" sekmesinde görünür (askıya alma, silme
+  aynı).
+- **Giriş:** hekimlerle aynı form ve oturum düzeni (`/panel/login`,
+  `as=family`); aile hesabı `/panel/family`'ye gider. Aile oturumu hekim
+  sayfalarını, hekim oturumu aile sayfasını açamaz (`PanelApi.handler`
+  yönlendirir). Oturum anahtarıyla aile girişi yoktur.
+- **Gruba katılma:** telefondaki grup kodu ya da sahibin verdiği kişiye özel
+  kodla (`GroupJoin`, `POST /groups/join` ile aynı kural); hatalı kod hesap
+  başına dakikada 10. Aile hesabı grupta üye olarak görünür (`GET /groups`
+  yanıtında `viewer: true`) ve hiçbir şey paylaşmaz.
+- **Görünüm (salt okunur):** her üyenin yalnızca o grupla paylaştığı
+  türlerin son 7 gündeki son değerleri ve üye "Acil durumda grubu uyar"ı
+  açtıysa son 24 saatin acil uyarıları (`AlertEngine.detect`, hekim
+  uyarılarıyla aynı kurallar). Ayar değiştirme, dışa aktarma ya da rapor
+  yoktur. Her gösterim hastanın erişim kaydına geçer. Gruptan ayrılınca
+  erişim biter.
+- Metinler `FamilyText` (dört dil). Deneme verisinde `aile@bileklik.app`
+  / `demo-sifre-2026` hesabı "Örnek ailesi" grubundadır.
+
 ## Yetki kuralları
 
 - Hasta kendi verisinin tamamını görür.
 - Takipçi yalnızca süresi dolmamış ve geri alınmamış rızasındaki türleri görür.
-- Aile grubu üyesi, aynı gruptaki bir hastanın o grupla paylaştığı türleri
-  görür; okuması hastanın erişim kayıtlarına geçer. Gruptan ayrılınca ya da
+- Aile grubu üyesi (telefondaki hasta ya da tarayıcıdaki aile hesabı),
+  aynı gruptaki bir hastanın o grupla paylaştığı türleri görür; okuması hastanın erişim kayıtlarına geçer. Gruptan ayrılınca ya da
   çıkarılınca erişim biter.
   Türlerin kodlara karşılığı `ShareScope.codes` içinde. Kilo, VKİ, yağ oranı
   ve kas kütlesi gibi elle girilen değerler yalnızca hasta "Vücut ölçüleri"

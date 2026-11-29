@@ -37,32 +37,32 @@ extension _PanelAccount on PanelApi {
     final c = PanelApi._c(r);
     final email = (form['email']?.firstOrNull ?? '').trim().toLowerCase();
     final password = form['password']?.firstOrNull ?? '';
-    if (_throttled(email)) {
-      return _html(
-        429,
-        _loginPage(t, error: c['tooManyAttempts'], email: email),
-      );
-    }
+    // Aile girişi formundan geldiyse hata aynı sayfada gösterilir.
+    final family = form['as']?.firstOrNull == 'family';
+    Response fail(int status, String error) => family
+        ? _familyLoginPage(r, error: error, email: email, status: status)
+        : _html(status, _loginPage(t, error: error, email: email));
+    if (_throttled(email)) return fail(429, c['tooManyAttempts']);
     final account = store.accountByEmail(email);
     final hash = account == null ? null : store.passwordOf(account.id);
     final ok =
         hash != null &&
-        (account!.role == Role.clinician || account.role == Role.researcher) &&
+        (account!.role == Role.clinician ||
+            account.role == Role.researcher ||
+            account.role == Role.family) &&
         await passwords.verify(password, hash);
     if (!ok) {
       _loginFailures.putIfAbsent(email, () => []).add(_now());
-      return _html(401, _loginPage(t, error: c['badLogin'], email: email));
+      return fail(401, c['badLogin']);
     }
     _loginFailures.remove(email);
-    if (account.suspended) {
-      return _html(
-        403,
-        _loginPage(t, error: c['accountSuspended'], email: email),
-      );
-    }
+    if (account.suspended) return fail(403, c['accountSuspended']);
     return Response(
       303,
-      headers: {'location': '/panel', 'set-cookie': _startSession(account)},
+      headers: {
+        'location': account.role == Role.family ? '/panel/family' : '/panel',
+        'set-cookie': _startSession(account),
+      },
     );
   }
 

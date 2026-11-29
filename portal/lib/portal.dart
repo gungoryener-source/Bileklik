@@ -8,6 +8,8 @@ export 'src/api.dart';
 export 'src/assistant.dart';
 export 'src/demo.dart';
 export 'src/encrypted_store.dart';
+export 'src/family_text.dart';
+export 'src/groups.dart';
 export 'src/hl7.dart';
 export 'src/ingest.dart';
 export 'src/inquiry.dart';
