@@ -111,6 +111,31 @@ main.admin .actions-row .button, main.admin .actions-row button { margin: 0; ver
 main.admin .admin-search { align-items: center; }
 main.admin .admin-search input[type=search] { flex: 1 1 220px; margin: 0; min-height: 40px; }
 main.admin ul { margin: 0 0 14px; padding-inline-start: 20px; display: grid; gap: 6px; }
+main.family { max-width: 1040px; margin: 0 auto; padding: 18px clamp(16px, 3vw, 28px) 56px; display: grid; gap: 18px; }
+main.family .page-head { margin: 6px 0 0; }
+.fam-top { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px 16px; padding-bottom: 14px; border-bottom: 1px solid var(--line); }
+.fam-tools { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
+.fam-tools form { margin: 0; }
+.fam-tools .fam-who { display: inline-flex; align-items: center; gap: 8px; min-width: 0; }
+.fam-tools .fam-who strong { max-width: 180px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.fam-group .panel-head h2 { overflow-wrap: anywhere; }
+.fam-group details.modal { margin-inline-start: auto; }
+summary.button.small { min-height: 36px; padding: 4px 12px; font-size: .82rem; border-radius: 8px; }
+.fam-members { display: grid; gap: 14px; padding: 16px 18px; }
+.fam-member { display: grid; gap: 12px; padding: 16px; border-radius: var(--r); border: 1px solid var(--line-2); background: var(--surface-2); min-width: 0; }
+.fam-member.alert-edge { border-color: rgba(255,107,129,.45); }
+.fam-head { display: flex; align-items: center; gap: 12px; min-width: 0; }
+.fam-head .avatar { width: 44px; height: 44px; font-size: 15px; }
+.fam-name { display: grid; gap: 2px; flex: 1 1 auto; min-width: 0; }
+.fam-name strong { font-size: 1.05rem; overflow-wrap: anywhere; }
+.fam-none { margin: 0; }
+.fam-ok { display: flex; align-items: center; gap: 8px; margin: 0; color: var(--st-stable); font-weight: 650; }
+.fam-alerts { border-radius: var(--r); border: 1px solid rgba(255,107,129,.3); background: var(--st-crit-bg); overflow: hidden; }
+.fam-alerts h3 { display: flex; align-items: center; gap: 8px; margin: 0; padding: 10px 14px; font-size: .9rem; color: var(--st-crit); border-bottom: 1px solid var(--line); }
+.fam-alerts ul.signals li { padding: 10px 14px; }
+.fam-foot { text-align: center; margin: 0; }
+input.code-input { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; letter-spacing: .18em; text-transform: uppercase; font-size: 1.1rem; }
+@media (max-width: 720px) { main.family .vital .vv { font-size: 1.3rem; } main.family .vital .vf > span { white-space: nowrap; } main.family .vital .spark { width: 52px; } .fam-members { padding: 12px; } .fam-member { padding: 14px 12px; } .fam-head .badge { display: none; } .fam-tools .fam-who strong { max-width: 120px; } }
 form.warn.row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 14px; }
 form.warn.row span { flex: 1 1 260px; }
 .pop-body .langswitch { display: grid; background: none; border: 0; padding: 0; gap: 2px; }
@@ -308,17 +333,17 @@ td .latest { display: flex; align-items: center; gap: 12px; justify-content: spa
 
 /* ---------- Ölçüm kartları ---------- */
 .vitals { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 12px; }
-a.vital { display: grid; gap: 6px; padding: 14px 14px 12px; border-radius: var(--r); border: 1px solid var(--line-2); background: var(--surface-2); color: var(--fg); text-decoration: none; min-width: 0; position: relative; }
+.vital { display: grid; gap: 6px; padding: 14px 14px 12px; border-radius: var(--r); border: 1px solid var(--line-2); background: var(--surface-2); color: var(--fg); text-decoration: none; min-width: 0; position: relative; }
 a.vital:hover { border-color: var(--edge); background: var(--surface-3); color: var(--fg); }
-a.vital[aria-current] { border-color: currentColor; box-shadow: inset 0 0 0 1px currentColor; }
-a.vital .vh { display: flex; align-items: center; gap: 7px; font-size: .8rem; font-weight: 700; color: var(--fg-2); min-width: 0; }
-a.vital .vh .lbl { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-a.vital .vh .status { margin-inline-start: auto; flex: 0 0 auto; font-size: .68rem; padding: 1px 7px; min-height: 18px; }
-a.vital .vh .dot { color: inherit; }
-a.vital .vv { font-size: 1.55rem; font-weight: 800; letter-spacing: -.02em; line-height: 1.1; font-variant-numeric: tabular-nums; color: var(--fg); }
-a.vital .vv small { font-size: .82rem; color: var(--fg-3); font-weight: 700; margin-inline-start: 3px; letter-spacing: 0; }
-a.vital .vf { display: flex; justify-content: space-between; align-items: end; gap: 8px; font-size: .75rem; color: var(--fg-3); }
-a.vital .spark { width: 84px; height: 26px; }
+.vital[aria-current] { border-color: currentColor; box-shadow: inset 0 0 0 1px currentColor; }
+.vital .vh { display: flex; align-items: center; gap: 7px; font-size: .8rem; font-weight: 700; color: var(--fg-2); min-width: 0; }
+.vital .vh .lbl { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.vital .vh .status { margin-inline-start: auto; flex: 0 0 auto; font-size: .68rem; padding: 1px 7px; min-height: 18px; }
+.vital .vh .dot { color: inherit; }
+.vital .vv { font-size: 1.55rem; font-weight: 800; letter-spacing: -.02em; line-height: 1.1; font-variant-numeric: tabular-nums; color: var(--fg); }
+.vital .vv small { font-size: .82rem; color: var(--fg-3); font-weight: 700; margin-inline-start: 3px; letter-spacing: 0; }
+.vital .vf { display: flex; justify-content: space-between; align-items: end; gap: 8px; font-size: .75rem; color: var(--fg-3); }
+.vital .spark { width: 84px; height: 26px; }
 .delta { font-weight: 750; font-variant-numeric: tabular-nums; white-space: nowrap; }
 .delta.up-bad, .delta.down-bad { color: var(--st-attn); } .delta.flat, .delta.up, .delta.down { color: var(--fg-2); }
 

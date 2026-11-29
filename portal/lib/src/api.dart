@@ -8,6 +8,7 @@ import 'package:shelf_router/shelf_router.dart';
 
 import 'alerts.dart';
 import 'assistant.dart';
+import 'groups.dart';
 import 'ingest.dart';
 import 'inquiry.dart';
 import 'locale.dart';
@@ -47,6 +48,7 @@ import 'store.dart';
 /// | `PUT /groups/<id>/consent` | üye | Grupla paylaşılan türleri değiştirir |
 /// | `DELETE /groups/<id>` | üye | Sahipse grubu siler, değilse ayrılır |
 /// | `/panel` | hekim, araştırmacı | Tarayıcı paneli ([PanelApi]) |
+/// | `/panel/family` | aile | Salt okunur aile görünümü ([PanelApi]) |
 /// | `POST /assistant` | hasta | Sağlık asistanı; Claude API aracısı ([AssistantEndpoint]) |
 /// | `GET /gizlilik`, `GET /privacy` | herkes | Gizlilik politikası ([PrivacyPage]) |
 /// | `GET /openapi.json`, `GET /developers` | herkes | Geliştirici belgesi ([OpenApi]) |
@@ -482,6 +484,10 @@ class PortalApi {
             'isMe': m.accountId == meId,
             'isOwner': m.accountId == g.ownerId,
             'pending': m.pending,
+            // Tarayıcıdan izleyen aile hesabı: hiçbir şey paylaşmaz.
+            if (m.accountId case final a?
+                when store.account(a)?.role == Role.family)
+              'viewer': true,
             // Bekleyen üyenin kişiye özel kodu yalnızca sahibine gider.
             if (owner) 'inviteCode': ?m.inviteCode,
             'shares': [for (final s in m.scopes) s.name],
@@ -637,38 +643,19 @@ class PortalApi {
     }
     final body = await _body(request);
     final raw = body?['code'];
-    final code = raw is String && raw.length <= 16
-        ? raw.trim().toUpperCase()
-        : '';
     final displayName = _displayName(body?['displayName']) ?? '';
-    final invited = code.isEmpty ? null : store.memberByInvite(code);
-    final g = invited != null
-        ? store.group(invited.groupId)
-        : code.isEmpty
-        ? null
-        : store.groupByCode(code);
+    final g = raw is String
+        ? GroupJoin.join(
+            store,
+            accountId: me.id,
+            code: raw,
+            displayName: displayName,
+            now: now,
+          )
+        : null;
     if (g == null) {
       _joinFailures[me.id] = fails..add(now);
       return _outcome(404, 'error', 'not-found', 'Kod geçersiz');
-    }
-    if (_membership(g.id, me.id) == null) {
-      // Kişiye özel davette sahibin yazdığı ad kalır; grup koduyla
-      // katılan kendi yazdığı adla görünür.
-      store.putMember(
-        invited?.copyWith(
-              name: invited.name.isEmpty ? displayName : null,
-              accountId: me.id,
-              joined: now,
-              clearInvite: true,
-            ) ??
-            GroupMember(
-              id: store.nextId('member'),
-              groupId: g.id,
-              name: displayName,
-              accountId: me.id,
-              joined: now,
-            ),
-      );
     }
     return _json(200, _groupJson(g, me.id));
   }
