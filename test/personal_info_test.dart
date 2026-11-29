@@ -1,0 +1,428 @@
+import 'dart:async';
+import 'dart:math';
+import 'dart:typed_data';
+
+import 'package:bileklik/data/community.dart';
+import 'package:bileklik/data/connections.dart';
+import 'package:bileklik/data/health_store.dart';
+import 'package:bileklik/data/models.dart';
+import 'package:bileklik/device/fake_device.dart';
+import 'package:bileklik/main.dart';
+import 'package:bileklik/state/app_settings.dart';
+import 'package:bileklik/state/device_controller.dart';
+import 'package:bileklik/ui/screens/language_screen.dart';
+import 'package:bileklik/ui/screens/personal_info_screen.dart';
+import 'package:bileklik/ui/widgets/cam/cam.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter_test/flutter_test.dart';
+
+/// 1x1 PNG.
+final _png = Uint8List.fromList([
+  0x89, 0x50, 0x4E, 0x47, 0x0D, 0x0A, 0x1A, 0x0A, 0x00, 0x00, 0x00, 0x0D, //
+  0x49, 0x48, 0x44, 0x52, 0x00, 0x00, 0x00, 0x01, 0x00, 0x00, 0x00, 0x01,
+  0x08, 0x06, 0x00, 0x00, 0x00, 0x1F, 0x15, 0xC4, 0x89, 0x00, 0x00, 0x00,
+  0x0D, 0x49, 0x44, 0x41, 0x54, 0x78, 0x9C, 0x63, 0xF8, 0xCF, 0xC0, 0xF0,
+  0x1F, 0x00, 0x05, 0x00, 0x01, 0xFF, 0x89, 0x99, 0x3D, 0x1D, 0x00, 0x00,
+  0x00, 0x00, 0x49, 0x45, 0x4E, 0x44, 0xAE, 0x42, 0x60, 0x82,
+]);
+
+class _App {
+  _App(this.controller, this.settings, this.connections, this.community);
+  final DeviceController controller;
+  final AppSettings settings;
+  final FakeConnectionServer connections;
+  final FakeCommunityServer community;
+}
+
+Future<_App> _open(
+  WidgetTester tester, {
+  String language = 'tr',
+  Size size = const Size(1080, 2340),
+  double textScale = 1,
+  AppSettings? settings,
+}) async {
+  tester.view.physicalSize = size;
+  tester.view.devicePixelRatio = 3;
+  tester.platformDispatcher.textScaleFactorTestValue = textScale;
+  addTearDown(tester.view.reset);
+  addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
+  final store = MemoryHealthStore()
+    ..addMeasurements([
+      Measurement(MetricType.heartRate, DateTime(2026, 11, 1, 9), 72),
+      Measurement(MetricType.weight, DateTime(2026, 11, 1, 8), 81.4),
+    ]);
+  final app = _App(
+    DeviceController(
+      FakeDevice(
+        random: Random(5),
+        realtimeInterval: const Duration(seconds: 30),
+      ),
+      store: store,
+    ),
+    settings ?? AppSettings.memory(language: language),
+    FakeConnectionServer(latency: const Duration(milliseconds: 10)),
+    FakeCommunityServer(
+      latency: const Duration(milliseconds: 10),
+      acceptDelay: null,
+      random: Random(1),
+    ),
+  );
+  await tester.pumpWidget(
+    BileklikApp(
+      controller: app.controller,
+      settings: app.settings,
+      connections: app.connections,
+      community: app.community,
+    ),
+  );
+  await tester.pumpAndSettle();
+  final tabs = find.descendant(
+    of: find.byType(GlassNavBar),
+    matching: find.byType(Pressable),
+  );
+  await tester.tap(tabs.at(3));
+  await tester.pumpAndSettle();
+  await tester.tap(find.byType(ProfileAvatar).first);
+  await tester.pumpAndSettle();
+  expect(find.byType(PersonalInfoScreen), findsOneWidget);
+  return app;
+}
+
+Future<void> _scrollTo(WidgetTester tester, Finder f) async {
+  await tester.scrollUntilVisible(
+    f,
+    200,
+    scrollable: find
+        .descendant(
+          of: find.byType(PersonalInfoScreen),
+          matching: find.byType(Scrollable),
+        )
+        .first,
+  );
+  await tester.pumpAndSettle();
+}
+
+void main() {
+  tearDown(() => PersonalInfoScreen.photoPickerOverride = null);
+
+  testWidgets('boş alanlar "Ekle" der; bilgiler girilir ve profilde görünür', (
+    tester,
+  ) async {
+    PersonalInfoScreen.photoPickerOverride = (_) async => _png;
+    final app = await _open(tester);
+    final s = app.settings;
+
+    // Kilo elle girilen son ölçümden gelir; diğerleri boş.
+    expect(find.text('81.4 kg'), findsOneWidget);
+    expect(find.text('Ekle'), findsNWidgets(5));
+    expect(find.text('Yalnızca bu telefonda'), findsOneWidget);
+    expect(find.textContaining('geri alınamaz'), findsOneWidget);
+
+    await tester.tap(find.text('Profil resmini değiştir'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Galeriden seç'));
+    await tester.pumpAndSettle();
+    expect(s.photo, _png);
+
+    await tester.tap(find.text('Takma ad'));
+    await tester.pumpAndSettle();
+    await tester.enterText(find.byType(TextFormField), '  Yener  ');
+    await tester.tap(find.text('Kaydet'));
+    await tester.pumpAndSettle();
+    expect(s.nickname, 'Yener');
+    expect(find.text('Yener'), findsOneWidget);
+
+    await tester.tap(find.text('Cinsiyet'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Erkek'));
+    await tester.pumpAndSettle();
+    expect(s.sex, Sex.male);
+
+    await tester.tap(find.text('Boy'));
+    await tester.pumpAndSettle();
+    await tester.enterText(find.byType(TextFormField), '300');
+    await tester.tap(find.text('Kaydet'));
+    await tester.pumpAndSettle();
+    expect(find.text('80 ile 250 arasında olmalı'), findsOneWidget);
+    await tester.enterText(find.byType(TextFormField), '172');
+    await tester.tap(find.text('Kaydet'));
+    await tester.pumpAndSettle();
+    expect(s.heightCm, 172);
+    expect(find.text('172 cm'), findsOneWidget);
+
+    await s.setBirthDate(DateTime(1980, 10, 10));
+    await tester.pumpAndSettle();
+    expect(find.text('10 Ekim 1980'), findsOneWidget);
+    // Yalnızca e-posta boş kalır.
+    expect(find.text('Ekle'), findsOneWidget);
+
+    // Profil menüsü resmi, takma adı ve özeti gösterir.
+    tester.state<NavigatorState>(find.byType(Navigator).first).pop();
+    await tester.pumpAndSettle();
+    expect(find.text('Yener'), findsOneWidget);
+    final age = ageOn(DateTime(1980, 10, 10), DateTime.now());
+    expect(find.text('$age yaş · 172 cm · 81 kg'), findsOneWidget);
+    expect(
+      find.descendant(
+        of: find.byType(ProfileAvatar),
+        matching: find.byType(Image),
+      ),
+      findsOneWidget,
+    );
+  });
+
+  testWidgets('bileklik bağlıyken cinsiyet ve boy bilekliğe yazılır', (
+    tester,
+  ) async {
+    final app = await _open(tester);
+    final c = app.controller;
+    // Bağlantı sahte saatle (runAsync bu ortamda takılıyor).
+    unawaited(c.connect());
+    for (var i = 0; i < 20 && c.profile == null; i++) {
+      await tester.pump(const Duration(milliseconds: 500));
+    }
+    await tester.pumpAndSettle();
+    expect(c.profile, isNotNull);
+
+    await tester.tap(find.text('Cinsiyet'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Kadın'));
+    await tester.pumpAndSettle();
+    expect(c.profile!.isMale, isFalse);
+
+    await tester.tap(find.text('Boy'));
+    await tester.pumpAndSettle();
+    await tester.enterText(find.byType(TextFormField), '166');
+    await tester.tap(find.text('Kaydet'));
+    await tester.pumpAndSettle();
+    expect(c.profile!.heightCm, 166);
+    expect(c.profile!.weightKg, 81);
+
+    unawaited(c.disconnect());
+    await tester.pumpAndSettle();
+  });
+
+  testWidgets('Çıkış yap: veriler kalır, ilk açılış ekranı gelir', (
+    tester,
+  ) async {
+    final app = await _open(tester);
+    await app.settings.setNickname('Yener');
+    await _scrollTo(tester, find.text('Çıkış yap'));
+    await tester.tap(find.text('Çıkış yap'));
+    await tester.pumpAndSettle();
+    expect(find.text('Çıkış yapılsın mı?'), findsOneWidget);
+    await tester.tap(find.widgetWithText(FilledButton, 'Çıkış yap'));
+    await tester.pumpAndSettle();
+
+    expect(find.byType(LanguageScreen), findsOneWidget);
+    expect(find.byType(PersonalInfoScreen), findsNothing);
+    expect(app.settings.languageChosen, isFalse);
+    expect(app.settings.nickname, 'Yener');
+    expect(app.controller.store.latest(MetricType.heartRate), isNotNull);
+  });
+
+  testWidgets('Hesabı sil: onay sözcüğü yazılmadan silinmez; sonra her şey '
+      'silinir', (tester) async {
+    final app = await _open(tester);
+    final c = app.controller;
+    await app.settings.setNickname('Yener');
+    await app.settings.setHeight(172);
+    // Sahte sunucunun gecikmesi sahte saatle geçer.
+    Future<T> later<T>(Future<T> f) async {
+      await tester.pump(const Duration(seconds: 1));
+      return f;
+    }
+
+    final offer = await later(
+      app.connections.lookup(FakeConnectionServer.doctorCode),
+    );
+    await later(app.connections.connect(offer!, {ShareScope.heartRate}));
+    await later(app.community.createGroup('Aile'));
+    expect(app.connections.connections, isNotEmpty);
+    expect([
+      ...app.community.myGroups,
+      ...app.community.joinedGroups,
+    ], isNotEmpty);
+
+    await _scrollTo(tester, find.text('Hesabı sil'));
+    await tester.tap(find.text('Hesabı sil'));
+    await tester.pumpAndSettle();
+    expect(find.text('Hesabınız silinsin mi?'), findsOneWidget);
+    final button = find.widgetWithText(FilledButton, 'Kalıcı olarak sil');
+    expect(tester.widget<FilledButton>(button).onPressed, isNull);
+
+    await tester.enterText(find.byType(TextField), 'SIL');
+    await tester.pump();
+    // Noktasız I da kabul edilir (klavyede İ olmayabilir).
+    expect(tester.widget<FilledButton>(button).onPressed, isNotNull);
+    await tester.enterText(find.byType(TextField), 'silme');
+    await tester.pump();
+    expect(tester.widget<FilledButton>(button).onPressed, isNull);
+
+    // Vazgeçince hiçbir şey silinmez.
+    await tester.tap(find.text('Vazgeç'));
+    await tester.pumpAndSettle();
+    expect(app.settings.nickname, 'Yener');
+
+    await tester.tap(find.text('Hesabı sil'));
+    await tester.pumpAndSettle();
+    await tester.enterText(find.byType(TextField), 'sil');
+    await tester.pump();
+    await tester.tap(button);
+    await tester.pumpAndSettle();
+
+    expect(find.byType(LanguageScreen), findsOneWidget);
+    expect(c.store.latest(MetricType.heartRate), isNull);
+    expect(c.store.latest(MetricType.weight), isNull);
+    expect(app.settings.nickname, isNull);
+    expect(app.settings.heightCm, isNull);
+    expect(app.settings.languageChosen, isFalse);
+    expect(app.connections.connections, isEmpty);
+    expect(app.community.myGroups, isEmpty);
+    expect(app.community.joinedGroups, isEmpty);
+    expect(c.hasPairedDevice, isFalse);
+  });
+
+  for (final (lang, word, deleteLabel) in [
+    ('en', 'DELETE', 'Delete account'),
+    ('ar', 'حذف', 'حذف الحساب'),
+    ('de', 'LÖSCHEN', 'Konto löschen'),
+  ]) {
+    testWidgets(
+      '$lang: küçük ekranda, büyük yazıda taşmaz; onay sözcüğü $word',
+      (tester) async {
+        await _open(
+          tester,
+          language: lang,
+          size: const Size(960, 1920),
+          textScale: 1.3,
+        );
+        await AppSettingsTestHook.longName(tester);
+        expect(tester.takeException(), isNull);
+        await _scrollTo(tester, find.byIcon(Icons.logout));
+        expect(tester.takeException(), isNull);
+
+        // Onay sözcüğü dile göre; küçük harfle de olur.
+        await tester.tap(find.text(deleteLabel));
+        await tester.pumpAndSettle();
+        final button = find.byType(FilledButton);
+        expect(tester.widget<FilledButton>(button).onPressed, isNull);
+        await tester.enterText(find.byType(TextField), word.toLowerCase());
+        await tester.pump();
+        expect(tester.widget<FilledButton>(button).onPressed, isNotNull);
+        expect(tester.takeException(), isNull);
+      },
+    );
+  }
+
+  testWidgets('e-postayla kayıt: kod gönderilir, doğrulanır, kaldırılır', (
+    tester,
+  ) async {
+    final app = await _open(tester);
+    await tester.tap(find.text('E-posta'));
+    await tester.pumpAndSettle();
+    expect(find.text('E-postayla kayıt'), findsOneWidget);
+
+    await tester.enterText(find.byType(TextField), 'yanlis');
+    await tester.tap(find.text('Kod gönder'));
+    await tester.pumpAndSettle();
+    expect(find.text('Geçerli bir e-posta adresi yazın.'), findsOneWidget);
+
+    await tester.enterText(find.byType(TextField), 'dolu@example.com');
+    await tester.tap(find.text('Kod gönder'));
+    await tester.pump(const Duration(seconds: 1));
+    await tester.pumpAndSettle();
+    expect(find.text('Bu e-posta başka bir hesaba bağlı.'), findsOneWidget);
+
+    await tester.enterText(find.byType(TextField), 'yener@example.com');
+    await tester.tap(find.text('Kod gönder'));
+    await tester.pump(const Duration(seconds: 1));
+    await tester.pumpAndSettle();
+    expect(find.textContaining('yener@example.com adresine'), findsOneWidget);
+    expect(find.textContaining('kod 123456'), findsOneWidget);
+    final verify = find.widgetWithText(GlowButton, 'Doğrula');
+    expect(tester.widget<GlowButton>(verify).onTap, isNull);
+
+    await tester.enterText(find.byType(TextField), '111111');
+    await tester.pump();
+    await tester.tap(verify);
+    await tester.pump(const Duration(seconds: 1));
+    await tester.pumpAndSettle();
+    expect(find.text('Kod yanlış ya da süresi doldu.'), findsOneWidget);
+
+    await tester.enterText(find.byType(TextField), '123456');
+    await tester.pump();
+    await tester.tap(verify);
+    await tester.pump(const Duration(seconds: 1));
+    await tester.pumpAndSettle();
+    expect(app.settings.accountEmail, 'yener@example.com');
+    expect(find.text('Doğrulandı'), findsOneWidget);
+
+    // Kişisel bilgilerde görünür.
+    tester.state<NavigatorState>(find.byType(Navigator).first).pop();
+    await tester.pumpAndSettle();
+    expect(find.text('yener@example.com'), findsOneWidget);
+
+    await tester.tap(find.text('yener@example.com'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('E-postayı kaldır'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.widgetWithText(FilledButton, 'E-postayı kaldır'));
+    await tester.pump(const Duration(seconds: 1));
+    await tester.pumpAndSettle();
+    expect(app.settings.accountEmail, isNull);
+    expect(find.text('Kod gönder'), findsOneWidget);
+  });
+
+  testWidgets('ilk açılışta e-postayla giriş', (tester) async {
+    tester.view.physicalSize = const Size(1080, 2340);
+    tester.view.devicePixelRatio = 3;
+    addTearDown(tester.view.reset);
+    final settings = AppSettings.memory(languageChosen: false);
+    await tester.pumpWidget(
+      BileklikApp(
+        controller: DeviceController(
+          FakeDevice(random: Random(5)),
+          store: MemoryHealthStore(),
+        ),
+        settings: settings,
+      ),
+    );
+    await tester.pumpAndSettle();
+    expect(find.byType(LanguageScreen), findsOneWidget);
+    await tester.scrollUntilVisible(
+      find.text('Hesabım var: e-postayla giriş yap'),
+      200,
+    );
+    await tester.tap(find.text('Hesabım var: e-postayla giriş yap'));
+    await tester.pumpAndSettle();
+    await tester.enterText(find.byType(TextField), 'yener@example.com');
+    await tester.tap(find.text('Kod gönder'));
+    await tester.pump(const Duration(seconds: 1));
+    await tester.pumpAndSettle();
+    expect(find.textContaining('Bu adres bir hesaba bağlıysa'), findsOneWidget);
+    await tester.enterText(find.byType(TextField), '123456');
+    await tester.pump();
+    await tester.tap(find.widgetWithText(GlowButton, 'Giriş yap'));
+    await tester.pump(const Duration(seconds: 1));
+    await tester.pumpAndSettle();
+    expect(find.byType(LanguageScreen), findsOneWidget);
+    expect(find.text('Hesabınız bu telefona alındı.'), findsOneWidget);
+    expect(settings.accountEmail, 'yener@example.com');
+  });
+}
+
+/// Uç durum yardımcıları.
+abstract final class AppSettingsTestHook {
+  static AppSettings settingsOf(BuildContext context) =>
+      (context.findAncestorWidgetOfExactType<BileklikApp>()!).settings;
+
+  /// Çok uzun takma ad satırı taşırmaz.
+  static Future<void> longName(WidgetTester tester) async {
+    final s = settingsOf(tester.element(find.byType(PersonalInfoScreen)));
+    await s.setNickname('Muhammed Abdurrahman Bin Abdülaziz Al-Saud Ölçer');
+    await s.setHeight(250);
+    await s.setBirthDate(DateTime(1906, 12, 31));
+    await tester.pumpAndSettle();
+  }
+}

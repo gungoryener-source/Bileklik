@@ -147,6 +147,23 @@ UI (lib/ui)  ->  DeviceController (lib/state)  ->  WristbandClient  ->  DeviceTr
   ulaşılamazsa `offlineReply` (`lib/ui/assistant_replies.dart`) dört dilde
   anahtar sözcüklerle yanıtlar. Teşhis ve ilaç yok; acil belirtide önce 112.
 
+- Kişisel bilgiler (`PersonalInfoScreen`, Profil menüsünün ilk satırı):
+  profil resmi (image_picker, 512 px, tercihlerde base64), takma ad, doğum
+  tarihi, cinsiyet, boy `AppSettings` içinde telefonda durur; bileklik
+  bağlıyken yaş/cinsiyet/boy/kilo 0x02 ile yazılır. Kilo satırı
+  `addBodyEntry`'yi açar. "Çıkış yap" (`signOut`, `lib/state/account_actions.dart`)
+  hiçbir şey silmeden dil seçimine döner; "Hesabı sil" (`deleteAccount`) dilin
+  onay sözcüğünü (SİL/DELETE/حذف/LÖSCHEN) ister, önce portalda
+  `DELETE /patients/<id>` (ulaşılamazsa telefonda hiçbir şey silinmez), sonra
+  rızalar, gruplar, eşleşme, ölçümler ve tercihler silinir.
+  E-postayla kayıt (`EmailAccountScreen`, `lib/data/email_account.dart`):
+  şifresiz, adrese giden 6 haneli kodla teyit (`POST /patients/email`,
+  `/patients/email/verify`); yeni telefonda ilk açılıştaki "Hesabım var"
+  bağlantısı `EmailLoginScreen` ile kodla girer (`/login/email`, kurtarma
+  koduyla girişteki gibi anahtar değişir). Kodlar portal belleğinde
+  (`EmailCodes`), 15 dk, 5 deneme, 30 sn'de bir; portal yoksa sahte servis
+  (kod 123456, ekranda yazar).
+
 ## Portal (`portal/`)
 
 Uygulama `--dart-define=PORTAL_URL=https://…/` verilirse portala bağlanır

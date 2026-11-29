@@ -1879,7 +1879,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get privacyDataBody =>
-      'What the wristband measures: heart rate, heart rate variability (HRV), blood oxygen (SpO2), ECG, sleep, steps, workouts, body temperature, stress and estimated blood pressure. What you enter: age, height, weight, sex, body composition and reminders. The wristband\'s Bluetooth address. We don\'t ask for your name, national ID number, phone or email; on the portal you are known only by a random pseudonym. If you fill in the partnership form on our website, your name, organisation, email and message are stored encrypted only so we can reply; they are never combined with health data. The pre-registration form takes only your email, used for a single announcement when the app reaches the stores.';
+      'What the wristband measures: heart rate, heart rate variability (HRV), blood oxygen (SpO2), ECG, sleep, steps, workouts, body temperature, stress and estimated blood pressure. What you enter: age, height, weight, sex, body composition and reminders. The wristband\'s Bluetooth address. We don\'t ask for your name, national ID number or phone; on the portal you are known by a random pseudonym. You give your email address only if you want to sign in to your account from another phone; it is stored encrypted, used only to send verification and sign-in codes, and not shown to those who see your health data. If you fill in the partnership form on our website, your name, organisation, email and message are stored encrypted only so we can reply; they are never combined with health data. The pre-registration form takes only your email, used for a single announcement when the app reaches the stores.';
 
   @override
   String get privacyDataTitle => 'What data do we process?';
@@ -1915,7 +1915,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get privacyRightsBody =>
-      'Under KVKK Article 11 you can ask whether your data is processed, ask for it to be corrected or deleted, and withdraw consent. In the app you can remove sharing under Profile > Doctors and research and Profile > Health community, delete your portal data under Profile > Portal account, and get all your data as a FHIR file under Profile > Export my data.';
+      'Under KVKK Article 11 you can ask whether your data is processed, ask for it to be corrected or deleted, and withdraw consent. In the app you can remove sharing under Profile > Doctors and research and Profile > Health community, delete your portal data under Profile > Portal account, and get all your data as a FHIR file under Profile > Export my data. To delete your account completely, go to Profile > Personal info > Delete account: all data on the phone and your portal account are deleted and your sharing ends.';
 
   @override
   String get privacyRightsTitle => 'Your rights';
@@ -1929,7 +1929,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get privacyStorageBody =>
-      'Measurements are kept on your phone in an encrypted database whose key lives in the phone\'s secure area (iOS Keychain, Android Keystore). This data is not included in phone backups. Only the types you choose to share go to the portal, where they are also stored encrypted.';
+      'Measurements are kept on your phone in an encrypted database whose key lives in the phone\'s secure area (iOS Keychain, Android Keystore). This data is not included in phone backups. Only the types you choose to share go to the portal, where they are also stored encrypted. Your nickname, date of birth and profile picture stay on your phone; the age calculated from your date of birth is written to the wristband.';
 
   @override
   String get privacyStorageTitle => 'Where is the data kept?';
@@ -4561,4 +4561,191 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get pairScanAgain => 'Search again';
+
+  @override
+  String get personalPhotoChange => 'Change profile picture';
+
+  @override
+  String get personalPhotoGallery => 'Choose from library';
+
+  @override
+  String get personalPhotoCamera => 'Take photo';
+
+  @override
+  String get personalPhotoRemove => 'Remove picture';
+
+  @override
+  String get personalPhotoFailed => 'Couldn’t get the photo.';
+
+  @override
+  String get personalPhotoNote => 'The picture is stored on this phone only.';
+
+  @override
+  String get personalNickname => 'Nickname';
+
+  @override
+  String get personalBirthDate => 'Date of birth';
+
+  @override
+  String get personalSex => 'Sex';
+
+  @override
+  String get personalAdd => 'Add';
+
+  @override
+  String personalHeightValue(int cm) {
+    return '$cm cm';
+  }
+
+  @override
+  String get personalAccount => 'Account';
+
+  @override
+  String personalAccountPortal(String id) {
+    return 'Portal · $id';
+  }
+
+  @override
+  String get personalAccountLocal => 'This phone only';
+
+  @override
+  String get personalDelete => 'Delete account';
+
+  @override
+  String get personalDeleteWarning =>
+      'This can’t be undone once deleted. Please be careful.';
+
+  @override
+  String get personalSignOut => 'Sign out';
+
+  @override
+  String get personalDeviceSaveFailed =>
+      'Saved on the phone; couldn’t write it to the wristband.';
+
+  @override
+  String get signOutTitle => 'Sign out?';
+
+  @override
+  String get signOutBody =>
+      'Your measurements, personal info and portal account stay on this phone; the wristband is disconnected. The app returns to the welcome screen, and you continue where you left off once you choose a language.';
+
+  @override
+  String get deleteAccountTitle => 'Delete your account?';
+
+  @override
+  String get deleteAccountBody =>
+      'All measurements, ECG recordings, personal info and settings on this phone are deleted and the wristband is unpaired. Sharing with doctors, institutions and family ends; your portal account and data are deleted. Access logs are kept because the law requires it. This can’t be undone.';
+
+  @override
+  String deleteAccountType(String word) {
+    return 'Type $word to confirm';
+  }
+
+  @override
+  String get deleteAccountWord => 'DELETE';
+
+  @override
+  String get deleteAccountButton => 'Delete permanently';
+
+  @override
+  String get deleteAccountFailed =>
+      'Couldn’t reach the portal; nothing was deleted. Check your internet connection and try again.';
+
+  @override
+  String get emailRow => 'Email';
+
+  @override
+  String get emailTitle => 'Sign up with email';
+
+  @override
+  String get emailIntro =>
+      'Link your email to your account. If you change phones, you sign in with a code sent to this address; no password needed. The address is used only to send codes.';
+
+  @override
+  String get emailField => 'Email address';
+
+  @override
+  String get emailSend => 'Send code';
+
+  @override
+  String emailCodeSent(String email) {
+    return 'We sent a 6-digit code to $email. It is valid for 15 minutes.';
+  }
+
+  @override
+  String get emailCodeField => '6-digit code';
+
+  @override
+  String get emailVerify => 'Verify';
+
+  @override
+  String get emailResend => 'Resend code';
+
+  @override
+  String get emailChangeAddress => 'Change address';
+
+  @override
+  String get emailInvalid => 'Enter a valid email address.';
+
+  @override
+  String get emailInUse => 'This email is linked to another account.';
+
+  @override
+  String get emailTooSoon => 'Wait about half a minute for a new code.';
+
+  @override
+  String get emailWrongCode => 'The code is wrong or has expired.';
+
+  @override
+  String get emailOffline =>
+      'Couldn’t reach the portal. Check your internet connection and try again.';
+
+  @override
+  String get emailLinked => 'Email linked to your account';
+
+  @override
+  String get emailVerifiedBadge => 'Verified';
+
+  @override
+  String get emailLinkedInfo =>
+      'On a new phone, tap “Sign in with email” on the welcome screen and enter the code sent to this address.';
+
+  @override
+  String get emailRemove => 'Remove email';
+
+  @override
+  String get emailRemoveTitle => 'Remove the email?';
+
+  @override
+  String get emailRemoveBody =>
+      'You won’t be able to sign in with email from another phone. Your recovery code still works.';
+
+  @override
+  String get emailDone => 'Your email is verified.';
+
+  @override
+  String emailDemoHint(String code) {
+    return 'Demo version: no email is sent, the code is $code.';
+  }
+
+  @override
+  String get emailLoginTitle => 'Sign in with email';
+
+  @override
+  String get emailLoginIntro =>
+      'Enter the email linked to your account and we’ll send a sign-in code. Your doctor, institution and family connections move to this phone. Measurements don’t move from the old phone; those still on the wristband are fetched when it connects.';
+
+  @override
+  String emailLoginSent(String email) {
+    return 'If this address is linked to an account, we sent a 6-digit code to $email.';
+  }
+
+  @override
+  String get emailLoginButton => 'Sign in';
+
+  @override
+  String get emailLoginDone => 'Your account is now on this phone.';
+
+  @override
+  String get emailLoginLink => 'I have an account: sign in with email';
 }

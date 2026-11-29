@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../data/email_account.dart';
 import '../data/billing.dart';
 import '../data/community.dart';
 import '../data/connections.dart';
@@ -98,6 +99,23 @@ class BillingScope extends InheritedNotifier<BillingService> {
 }
 
 /// Portal hesabı servisi; portal adresi verilmediyse null.
+/// E-postayla kayıt ve giriş servisini ekranlara taşır.
+class EmailAccountScope extends InheritedWidget {
+  const EmailAccountScope({
+    super.key,
+    required this.service,
+    required super.child,
+  });
+
+  final EmailAccountService service;
+
+  static EmailAccountService of(BuildContext context) =>
+      context.dependOnInheritedWidgetOfExactType<EmailAccountScope>()!.service;
+
+  @override
+  bool updateShouldNotify(EmailAccountScope old) => service != old.service;
+}
+
 class AccountScope extends InheritedWidget {
   const AccountScope({super.key, required this.service, required super.child});
 

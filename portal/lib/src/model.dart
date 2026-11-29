@@ -102,7 +102,8 @@ class Account {
   /// verisi ve rızaları silinmez. Geri açılınca kaldığı yerden sürer.
   final bool suspended;
 
-  /// Boş metin verilen isteğe bağlı alan (kurum, uzmanlık, sicil) silinir.
+  /// Boş metin verilen isteğe bağlı alan (e-posta, kurum, uzmanlık, sicil)
+  /// silinir.
   Account copyWith({
     bool? verified,
     bool? emailConfirmed,
@@ -123,7 +124,7 @@ class Account {
       role: role,
       name: name ?? this.name,
       organization: opt(organization, this.organization),
-      email: email ?? this.email,
+      email: opt(email, this.email),
       specialty: opt(specialty, this.specialty),
       licenseNo: opt(licenseNo, this.licenseNo),
       verified: verified ?? this.verified,

@@ -1850,7 +1850,7 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get privacyDataBody =>
-      'Bilekliğin ölçtükleri: nabız, kalp atış hızı değişkenliği (HRV), kandaki oksijen (SpO2), EKG, uyku, adım, egzersiz, vücut ısısı, stres ve tahmini tansiyon. Sizin girdikleriniz: yaş, boy, kilo, cinsiyet, vücut kompozisyonu ve hatırlatıcılar. Bilekliğin Bluetooth adresi. Adınız, TC kimlik numaranız, telefonunuz ya da e-postanız istenmez; portalda yalnızca rastgele bir takma kimlikle tanınırsınız. Tanıtım sitesindeki iş birliği formunu doldurursanız adınız, kurumunuz, e-postanız ve mesajınız yalnızca size dönmek için şifreli saklanır; sağlık verisiyle birleştirilmez. Ön kayıt formunda yalnızca e-postanız alınır ve uygulama mağazalara çıktığında tek bir duyuru için kullanılır.';
+      'Bilekliğin ölçtükleri: nabız, kalp atış hızı değişkenliği (HRV), kandaki oksijen (SpO2), EKG, uyku, adım, egzersiz, vücut ısısı, stres ve tahmini tansiyon. Sizin girdikleriniz: yaş, boy, kilo, cinsiyet, vücut kompozisyonu ve hatırlatıcılar. Bilekliğin Bluetooth adresi. Adınız, TC kimlik numaranız ya da telefonunuz istenmez; portalda rastgele bir takma kimlikle tanınırsınız. E-posta adresinizi yalnızca isterseniz, hesabınıza başka telefondan girebilmek için verirsiniz; adres şifreli saklanır, yalnızca doğrulama ve giriş kodu göndermek için kullanılır ve sağlık verinizi görenlere gösterilmez. Tanıtım sitesindeki iş birliği formunu doldurursanız adınız, kurumunuz, e-postanız ve mesajınız yalnızca size dönmek için şifreli saklanır; sağlık verisiyle birleştirilmez. Ön kayıt formunda yalnızca e-postanız alınır ve uygulama mağazalara çıktığında tek bir duyuru için kullanılır.';
 
   @override
   String get privacyDataTitle => 'Hangi verileri işliyoruz?';
@@ -1886,7 +1886,7 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get privacyRightsBody =>
-      'KVKK madde 11 kapsamında verilerinizin işlenip işlenmediğini öğrenebilir, düzeltilmesini ya da silinmesini isteyebilir, rızanızı geri alabilirsiniz. Uygulamadan: paylaşımları Profil > Hekim ve araştırma kurumu ile Profil > Sağlık topluluğu bölümlerinden kaldırabilir, portaldaki verilerinizi Profil > Portal hesabı\'ndan silebilir, tüm verinizi Profil > Verilerimi dışa aktar ile FHIR dosyası olarak alabilirsiniz.';
+      'KVKK madde 11 kapsamında verilerinizin işlenip işlenmediğini öğrenebilir, düzeltilmesini ya da silinmesini isteyebilir, rızanızı geri alabilirsiniz. Uygulamadan: paylaşımları Profil > Hekim ve araştırma kurumu ile Profil > Sağlık topluluğu bölümlerinden kaldırabilir, portaldaki verilerinizi Profil > Portal hesabı\'ndan silebilir, tüm verinizi Profil > Verilerimi dışa aktar ile FHIR dosyası olarak alabilirsiniz. Hesabınızı tamamen silmek için Profil > Kişisel bilgiler > Hesabı sil: telefondaki tüm veriler ve portaldaki hesabınız silinir, paylaşımlarınız biter.';
 
   @override
   String get privacyRightsTitle => 'Haklarınız';
@@ -1900,7 +1900,7 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get privacyStorageBody =>
-      'Ölçümler telefonunuzda şifreli bir veritabanında durur; anahtarı telefonun güvenli bölgesindedir (iOS Keychain, Android Keystore). Bu veriler telefon yedeğine girmez. Portala yalnızca paylaşmayı seçtiğiniz türler gider ve orada da şifreli saklanır.';
+      'Ölçümler telefonunuzda şifreli bir veritabanında durur; anahtarı telefonun güvenli bölgesindedir (iOS Keychain, Android Keystore). Bu veriler telefon yedeğine girmez. Portala yalnızca paylaşmayı seçtiğiniz türler gider ve orada da şifreli saklanır. Takma adınız, doğum tarihiniz ve profil resminiz yalnızca telefonda kalır; doğum tarihinizden hesaplanan yaş bilekliğe yazılır.';
 
   @override
   String get privacyStorageTitle => 'Veriler nerede durur?';
@@ -4484,4 +4484,191 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get pairScanAgain => 'Yeniden ara';
+
+  @override
+  String get personalPhotoChange => 'Profil resmini değiştir';
+
+  @override
+  String get personalPhotoGallery => 'Galeriden seç';
+
+  @override
+  String get personalPhotoCamera => 'Fotoğraf çek';
+
+  @override
+  String get personalPhotoRemove => 'Resmi kaldır';
+
+  @override
+  String get personalPhotoFailed => 'Fotoğraf alınamadı.';
+
+  @override
+  String get personalPhotoNote => 'Resim yalnızca bu telefonda saklanır.';
+
+  @override
+  String get personalNickname => 'Takma ad';
+
+  @override
+  String get personalBirthDate => 'Doğum tarihi';
+
+  @override
+  String get personalSex => 'Cinsiyet';
+
+  @override
+  String get personalAdd => 'Ekle';
+
+  @override
+  String personalHeightValue(int cm) {
+    return '$cm cm';
+  }
+
+  @override
+  String get personalAccount => 'Hesap';
+
+  @override
+  String personalAccountPortal(String id) {
+    return 'Portal · $id';
+  }
+
+  @override
+  String get personalAccountLocal => 'Yalnızca bu telefonda';
+
+  @override
+  String get personalDelete => 'Hesabı sil';
+
+  @override
+  String get personalDeleteWarning =>
+      'Silindikten sonra geri alınamaz, lütfen dikkatli olun.';
+
+  @override
+  String get personalSignOut => 'Çıkış yap';
+
+  @override
+  String get personalDeviceSaveFailed =>
+      'Telefona kaydedildi; bilekliğe yazılamadı.';
+
+  @override
+  String get signOutTitle => 'Çıkış yapılsın mı?';
+
+  @override
+  String get signOutBody =>
+      'Ölçümleriniz, kişisel bilgileriniz ve portal hesabınız bu telefonda kalır; bileklik bağlantısı kesilir. Uygulama ilk açılış ekranına döner, dili seçince kaldığınız yerden devam edersiniz.';
+
+  @override
+  String get deleteAccountTitle => 'Hesabınız silinsin mi?';
+
+  @override
+  String get deleteAccountBody =>
+      'Bu telefondaki tüm ölçümler, EKG kayıtları, kişisel bilgiler ve ayarlar silinir, bileklik eşleşmesi kaldırılır. Hekim, kurum ve aile paylaşımlarınız biter; portaldaki hesabınız ve verileriniz silinir. Erişim kayıtları yasal yükümlülük nedeniyle tutulur. Bu işlem geri alınamaz.';
+
+  @override
+  String deleteAccountType(String word) {
+    return 'Onaylamak için $word yazın';
+  }
+
+  @override
+  String get deleteAccountWord => 'SİL';
+
+  @override
+  String get deleteAccountButton => 'Kalıcı olarak sil';
+
+  @override
+  String get deleteAccountFailed =>
+      'Portala ulaşılamadı; hiçbir şey silinmedi. İnternet bağlantınızı kontrol edip yeniden deneyin.';
+
+  @override
+  String get emailRow => 'E-posta';
+
+  @override
+  String get emailTitle => 'E-postayla kayıt';
+
+  @override
+  String get emailIntro =>
+      'E-postanızı hesabınıza bağlayın. Telefonunuzu değiştirirseniz bu adrese gelen kodla hesabınıza girersiniz; şifre gerekmez. Adres yalnızca kod göndermek için kullanılır.';
+
+  @override
+  String get emailField => 'E-posta adresi';
+
+  @override
+  String get emailSend => 'Kod gönder';
+
+  @override
+  String emailCodeSent(String email) {
+    return '$email adresine 6 haneli bir kod gönderdik. Kod 15 dakika geçerli.';
+  }
+
+  @override
+  String get emailCodeField => '6 haneli kod';
+
+  @override
+  String get emailVerify => 'Doğrula';
+
+  @override
+  String get emailResend => 'Kodu yeniden gönder';
+
+  @override
+  String get emailChangeAddress => 'Adresi değiştir';
+
+  @override
+  String get emailInvalid => 'Geçerli bir e-posta adresi yazın.';
+
+  @override
+  String get emailInUse => 'Bu e-posta başka bir hesaba bağlı.';
+
+  @override
+  String get emailTooSoon => 'Yeni kod için yarım dakika kadar bekleyin.';
+
+  @override
+  String get emailWrongCode => 'Kod yanlış ya da süresi doldu.';
+
+  @override
+  String get emailOffline =>
+      'Portala ulaşılamadı. İnternet bağlantınızı kontrol edip yeniden deneyin.';
+
+  @override
+  String get emailLinked => 'Hesabınıza bağlı e-posta';
+
+  @override
+  String get emailVerifiedBadge => 'Doğrulandı';
+
+  @override
+  String get emailLinkedInfo =>
+      'Yeni bir telefonda ilk açılışta “E-postayla giriş yap”a dokunun ve bu adrese gelen kodu girin.';
+
+  @override
+  String get emailRemove => 'E-postayı kaldır';
+
+  @override
+  String get emailRemoveTitle => 'E-posta kaldırılsın mı?';
+
+  @override
+  String get emailRemoveBody =>
+      'Kaldırırsanız başka bir telefondan e-postayla giremezsiniz. Kurtarma kodunuz yine çalışır.';
+
+  @override
+  String get emailDone => 'E-postanız doğrulandı.';
+
+  @override
+  String emailDemoHint(String code) {
+    return 'Demo sürümü: e-posta gönderilmez, kod $code.';
+  }
+
+  @override
+  String get emailLoginTitle => 'E-postayla giriş yap';
+
+  @override
+  String get emailLoginIntro =>
+      'Hesabınıza bağlı e-postayı yazın, giriş kodu gönderelim. Hekim, kurum ve aile bağlantılarınız bu telefona gelir. Ölçümler eski telefondan taşınmaz; bileklikte kalanlar bağlanınca alınır.';
+
+  @override
+  String emailLoginSent(String email) {
+    return 'Bu adres bir hesaba bağlıysa $email adresine 6 haneli bir kod gönderdik.';
+  }
+
+  @override
+  String get emailLoginButton => 'Giriş yap';
+
+  @override
+  String get emailLoginDone => 'Hesabınız bu telefona alındı.';
+
+  @override
+  String get emailLoginLink => 'Hesabım var: e-postayla giriş yap';
 }

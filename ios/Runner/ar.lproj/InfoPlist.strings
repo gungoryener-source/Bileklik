@@ -1,7 +1,8 @@
 /* iOS izin metinleri (ar). Info.plist'teki Türkçe metinlerle aynı anlamda tutun. */
 "NSBluetoothAlwaysUsageDescription" = "يتصل بالسوار عبر البلوتوث لنقل قياساتك إلى الهاتف.";
-"NSCameraUsageDescription" = "يمسح رموز QR لإقران السوار وقراءة دعوات الأطباء أو مؤسسات البحث.";
+"NSCameraUsageDescription" = "يمسح رموز QR لإقران السوار وقراءة دعوات الأطباء أو مؤسسات البحث. ويلتقط صورة الملف الشخصي إذا اخترت ذلك.";
 "NSHealthShareUsageDescription" = "تُنقل بيانات السوار إلى Apple Health، ولا يقرأ التطبيق البيانات الموجودة في Apple Health.";
 "NSHealthUpdateUsageDescription" = "تُكتب بيانات السوار التي تختارها (الخطوات ونبض القلب والنوم وغيرها) في Apple Health.";
 "NSLocationWhenInUseUsageDescription" = "يُرسل موقعك فقط عند تفعيل مشاركة الموقع، وفقط إلى الأشخاص الذين تختارهم.";
+"NSPhotoLibraryUsageDescription" = "تصبح الصورة التي تختارها صورة ملفك الشخصي وتبقى على هذا الهاتف فقط.";
 "NSPhotoLibraryAddUsageDescription" = "يُستخدم فقط إذا اخترت حفظ تقرير أو صورة تشاركها في الصور.";

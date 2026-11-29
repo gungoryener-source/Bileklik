@@ -62,9 +62,15 @@ class _Portal {
         const Account(id: 'dr-2', role: Role.clinician, name: 'Dr. Başka'),
         'stranger',
       );
-    api = PortalApi(store, clock: () => now, random: Random(7));
+    api = PortalApi(
+      store,
+      clock: () => now,
+      random: Random(7),
+      mailer: mailer,
+    );
   }
 
+  final mailer = MemoryMailer();
   final store = MemoryPortalStore();
   late final PortalApi api;
   DateTime now = _t0.add(const Duration(days: 1));
@@ -320,6 +326,250 @@ void main() {
     );
     final (_, audit) = await p.call('GET', '/fhir/AuditEvent', token: 'patient');
     expect(_entries(audit).where((e) => e['action'] == 'D'), hasLength(1));
+  });
+
+  test('hasta hesabını siler: veri, rıza ve anahtar biter, kayıt kalır', () async {
+    final p = _Portal();
+    await p.call('POST', '/fhir', token: 'patient', body: _bundle());
+    await p.connectDoctor(['heartRate']);
+
+    expect((await p.call('DELETE', '/patients/$_patientId', token: 'doctor')).$1, 403);
+    final (s, outcome) = await p.call(
+      'DELETE',
+      '/patients/$_patientId',
+      token: 'patient',
+    );
+    expect(s, 200);
+    expect(_diagnostics(outcome), 'deleted=3');
+    expect(p.store.account(_patientId), isNull);
+    // Eski anahtar artık geçmez; hekim de veriyi göremez.
+    expect((await p.call('GET', '/connections', token: 'patient')).$1, 401);
+    expect(
+      (await p.call('GET', '/fhir/Observation?patient=$_patientId', token: 'doctor')).$1,
+      403,
+    );
+    expect(
+      p.store.auditForPatient(_patientId).where((e) => e.description.contains('hesabını sildi')),
+      hasLength(1),
+    );
+  });
+
+  test(
+    'e-postayla kayıt: kod teyit eder, başka telefonda kodla girilir',
+    () async {
+      final p = _Portal();
+      String lastCode() =>
+          RegExp(r'\b(\d{6})\b').firstMatch(p.mailer.sent.last.text)!.group(1)!;
+
+      expect(
+        (await p.call(
+          'POST',
+          '/patients/email',
+          token: 'patient',
+          body: {'email': 'yok'},
+        )).$1,
+        400,
+      );
+      expect(
+        (await p.call(
+          'POST',
+          '/patients/email',
+          token: 'doctor',
+          body: {'email': 'a@b.co'},
+        )).$1,
+        403,
+      );
+      final (s1, _) = await p.call(
+        'POST',
+        '/patients/email',
+        token: 'patient',
+        body: {'email': ' Yener@Example.com ', 'lang': 'en'},
+      );
+      expect(s1, 202);
+      expect(p.mailer.sent.last.to, 'yener@example.com');
+      expect(p.mailer.sent.last.subject, contains('Confirm'));
+      // 30 sn dolmadan yeni kod yok.
+      expect(
+        (await p.call(
+          'POST',
+          '/patients/email',
+          token: 'patient',
+          body: {'email': 'yener@example.com'},
+        )).$1,
+        429,
+      );
+      final code = lastCode();
+      // Teyit edilmemiş adresle giriş kodu gitmez ama yanıt aynıdır.
+      final before = p.mailer.sent.length;
+      expect(
+        (await p.call(
+          'POST',
+          '/login/email',
+          body: {'email': 'yener@example.com'},
+        )).$1,
+        202,
+      );
+      expect(p.mailer.sent, hasLength(before));
+
+      final wrong = code == '000000' ? '111111' : '000000';
+      expect(
+        (await p.call(
+          'POST',
+          '/patients/email/verify',
+          token: 'patient',
+          body: {'code': wrong},
+        )).$1,
+        400,
+      );
+      final (s2, linked) = await p.call(
+        'POST',
+        '/patients/email/verify',
+        token: 'patient',
+        body: {'code': code},
+      );
+      expect(s2, 200);
+      expect(linked['email'], 'yener@example.com');
+      expect(p.store.account(_patientId)!.email, 'yener@example.com');
+
+      // Başka hesap aynı adresi alamaz.
+      p.store.addAccount(
+        const Account(id: 'p-2', role: Role.patient, name: '-'),
+        'patient2',
+      );
+      expect(
+        (await p.call(
+          'POST',
+          '/patients/email',
+          token: 'patient2',
+          body: {'email': 'YENER@example.com'},
+        )).$1,
+        409,
+      );
+
+      // Kayıtsız adres: kod gitmez, yanıt yine 202.
+      final count = p.mailer.sent.length;
+      expect(
+        (await p.call(
+          'POST',
+          '/login/email',
+          body: {'email': 'kimse@example.com'},
+        )).$1,
+        202,
+      );
+      expect(p.mailer.sent, hasLength(count));
+
+      expect(
+        (await p.call(
+          'POST',
+          '/login/email',
+          body: {'email': 'yener@example.com', 'lang': 'tr'},
+        )).$1,
+        202,
+      );
+      expect(p.mailer.sent.last.subject, 'Bileklik giriş kodunuz');
+      final login = lastCode();
+      expect(
+        (await p.call(
+          'POST',
+          '/login/email/verify',
+          body: {
+            'email': 'yener@example.com',
+            'code': login == '000000' ? '111111' : '000000',
+          },
+        )).$1,
+        404,
+      );
+      final (s3, moved) = await p.call(
+        'POST',
+        '/login/email/verify',
+        body: {'email': 'Yener@example.com', 'code': login},
+      );
+      expect(s3, 200);
+      expect(moved['patientId'], _patientId);
+      expect(moved['email'], 'yener@example.com');
+      // Eski telefonun anahtarı biter; kod bir kez kullanılır.
+      expect((await p.call('GET', '/connections', token: 'patient')).$1, 401);
+      expect(
+        (await p.call(
+          'GET',
+          '/connections',
+          token: moved['token']! as String,
+        )).$1,
+        200,
+      );
+      expect(
+        (await p.call(
+          'POST',
+          '/login/email/verify',
+          body: {'email': 'yener@example.com', 'code': login},
+        )).$1,
+        404,
+      );
+
+      // E-posta kaldırılınca giriş kodu gitmez.
+      final token = moved['token']! as String;
+      expect((await p.call('DELETE', '/patients/email', token: token)).$1, 200);
+      expect(p.store.account(_patientId)!.email, isNull);
+      p.now = p.now.add(const Duration(minutes: 1));
+      final n = p.mailer.sent.length;
+      await p.call(
+        'POST',
+        '/login/email',
+        body: {'email': 'yener@example.com'},
+      );
+      expect(p.mailer.sent, hasLength(n));
+    },
+  );
+
+  test('e-posta kodu 15 dakika geçerli, 5 yanlışta düşer', () async {
+    final p = _Portal();
+    await p.call(
+      'POST',
+      '/patients/email',
+      token: 'patient',
+      body: {'email': 'a@b.co'},
+    );
+    final code = RegExp(
+      r'\b(\d{6})\b',
+    ).firstMatch(p.mailer.sent.last.text)!.group(1)!;
+    final wrong = code == '000000' ? '111111' : '000000';
+    for (var i = 0; i < 5; i++) {
+      await p.call(
+        'POST',
+        '/patients/email/verify',
+        token: 'patient',
+        body: {'code': wrong},
+      );
+    }
+    expect(
+      (await p.call(
+        'POST',
+        '/patients/email/verify',
+        token: 'patient',
+        body: {'code': code},
+      )).$1,
+      400,
+    );
+    p.now = p.now.add(const Duration(minutes: 1));
+    await p.call(
+      'POST',
+      '/patients/email',
+      token: 'patient',
+      body: {'email': 'a@b.co'},
+    );
+    final again = RegExp(
+      r'\b(\d{6})\b',
+    ).firstMatch(p.mailer.sent.last.text)!.group(1)!;
+    p.now = p.now.add(const Duration(minutes: 16));
+    expect(
+      (await p.call(
+        'POST',
+        '/patients/email/verify',
+        token: 'patient',
+        body: {'code': again},
+      )).$1,
+      400,
+    );
   });
 
   test('uygulama takma kimlikle hesap açar; anahtar bir kez verilir', () async {

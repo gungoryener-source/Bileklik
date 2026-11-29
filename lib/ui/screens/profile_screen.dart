@@ -3,7 +3,9 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 
 import '../../app_info.dart';
+import '../../data/models.dart';
 import '../../l10n/l10n.dart';
+import '../../state/app_settings.dart';
 import '../app_shell.dart';
 import '../widgets/menu_group.dart';
 import '../widgets/cam/cam.dart';
@@ -28,7 +30,14 @@ class ProfileScreen extends StatelessWidget {
     final c = DeviceScope.of(context);
     final l = context.l10n;
     final p = c.profile;
+    final settings = SettingsScope.of(context);
     final battery = c.battery?.percent;
+    // Telefonda girilen bilgiler önce gelir; yoksa bilekliğin bildiği.
+    final birth = settings.birthDate;
+    final age = birth != null ? ageOn(birth, DateTime.now()) : p?.age;
+    final height = settings.heightCm ?? p?.heightCm;
+    final weight =
+        c.store.latest(MetricType.weight)?.value.round() ?? p?.weightKg;
 
     void open(Widget screen) =>
         Navigator.of(context)
@@ -48,11 +57,17 @@ class ProfileScreen extends StatelessWidget {
           children: [
             MenuTile(
               icon: Icons.person,
+              leading: const ProfileAvatar(size: 48),
               large: true,
-              title: l.personalInfoTitle,
-              subtitle: p == null
-                  ? l.profileMenuPersonalEmpty
-                  : l.profileMenuPersonalSummary(p.age, p.heightCm, p.weightKg),
+              title: settings.nickname ?? l.personalInfoTitle,
+              subtitle: switch ((age, height, weight)) {
+                (final a?, final h?, final w?) => l.profileMenuPersonalSummary(
+                  a,
+                  h,
+                  w,
+                ),
+                _ => l.profileMenuPersonalEmpty,
+              },
               onTap: () => open(const PersonalInfoScreen()),
             ),
           ],

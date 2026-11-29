@@ -3163,7 +3163,7 @@ abstract class AppLocalizations {
   /// No description provided for @privacyDataBody.
   ///
   /// In tr, this message translates to:
-  /// **'Bilekliğin ölçtükleri: nabız, kalp atış hızı değişkenliği (HRV), kandaki oksijen (SpO2), EKG, uyku, adım, egzersiz, vücut ısısı, stres ve tahmini tansiyon. Sizin girdikleriniz: yaş, boy, kilo, cinsiyet, vücut kompozisyonu ve hatırlatıcılar. Bilekliğin Bluetooth adresi. Adınız, TC kimlik numaranız, telefonunuz ya da e-postanız istenmez; portalda yalnızca rastgele bir takma kimlikle tanınırsınız. Tanıtım sitesindeki iş birliği formunu doldurursanız adınız, kurumunuz, e-postanız ve mesajınız yalnızca size dönmek için şifreli saklanır; sağlık verisiyle birleştirilmez. Ön kayıt formunda yalnızca e-postanız alınır ve uygulama mağazalara çıktığında tek bir duyuru için kullanılır.'**
+  /// **'Bilekliğin ölçtükleri: nabız, kalp atış hızı değişkenliği (HRV), kandaki oksijen (SpO2), EKG, uyku, adım, egzersiz, vücut ısısı, stres ve tahmini tansiyon. Sizin girdikleriniz: yaş, boy, kilo, cinsiyet, vücut kompozisyonu ve hatırlatıcılar. Bilekliğin Bluetooth adresi. Adınız, TC kimlik numaranız ya da telefonunuz istenmez; portalda rastgele bir takma kimlikle tanınırsınız. E-posta adresinizi yalnızca isterseniz, hesabınıza başka telefondan girebilmek için verirsiniz; adres şifreli saklanır, yalnızca doğrulama ve giriş kodu göndermek için kullanılır ve sağlık verinizi görenlere gösterilmez. Tanıtım sitesindeki iş birliği formunu doldurursanız adınız, kurumunuz, e-postanız ve mesajınız yalnızca size dönmek için şifreli saklanır; sağlık verisiyle birleştirilmez. Ön kayıt formunda yalnızca e-postanız alınır ve uygulama mağazalara çıktığında tek bir duyuru için kullanılır.'**
   String get privacyDataBody;
 
   /// No description provided for @privacyDataTitle.
@@ -3223,7 +3223,7 @@ abstract class AppLocalizations {
   /// No description provided for @privacyRightsBody.
   ///
   /// In tr, this message translates to:
-  /// **'KVKK madde 11 kapsamında verilerinizin işlenip işlenmediğini öğrenebilir, düzeltilmesini ya da silinmesini isteyebilir, rızanızı geri alabilirsiniz. Uygulamadan: paylaşımları Profil > Hekim ve araştırma kurumu ile Profil > Sağlık topluluğu bölümlerinden kaldırabilir, portaldaki verilerinizi Profil > Portal hesabı\'ndan silebilir, tüm verinizi Profil > Verilerimi dışa aktar ile FHIR dosyası olarak alabilirsiniz.'**
+  /// **'KVKK madde 11 kapsamında verilerinizin işlenip işlenmediğini öğrenebilir, düzeltilmesini ya da silinmesini isteyebilir, rızanızı geri alabilirsiniz. Uygulamadan: paylaşımları Profil > Hekim ve araştırma kurumu ile Profil > Sağlık topluluğu bölümlerinden kaldırabilir, portaldaki verilerinizi Profil > Portal hesabı\'ndan silebilir, tüm verinizi Profil > Verilerimi dışa aktar ile FHIR dosyası olarak alabilirsiniz. Hesabınızı tamamen silmek için Profil > Kişisel bilgiler > Hesabı sil: telefondaki tüm veriler ve portaldaki hesabınız silinir, paylaşımlarınız biter.'**
   String get privacyRightsBody;
 
   /// No description provided for @privacyRightsTitle.
@@ -3247,7 +3247,7 @@ abstract class AppLocalizations {
   /// No description provided for @privacyStorageBody.
   ///
   /// In tr, this message translates to:
-  /// **'Ölçümler telefonunuzda şifreli bir veritabanında durur; anahtarı telefonun güvenli bölgesindedir (iOS Keychain, Android Keystore). Bu veriler telefon yedeğine girmez. Portala yalnızca paylaşmayı seçtiğiniz türler gider ve orada da şifreli saklanır.'**
+  /// **'Ölçümler telefonunuzda şifreli bir veritabanında durur; anahtarı telefonun güvenli bölgesindedir (iOS Keychain, Android Keystore). Bu veriler telefon yedeğine girmez. Portala yalnızca paylaşmayı seçtiğiniz türler gider ve orada da şifreli saklanır. Takma adınız, doğum tarihiniz ve profil resminiz yalnızca telefonda kalır; doğum tarihinizden hesaplanan yaş bilekliğe yazılır.'**
   String get privacyStorageBody;
 
   /// No description provided for @privacyStorageTitle.
@@ -7581,6 +7581,336 @@ abstract class AppLocalizations {
   /// In tr, this message translates to:
   /// **'Yeniden ara'**
   String get pairScanAgain;
+
+  /// No description provided for @personalPhotoChange.
+  ///
+  /// In tr, this message translates to:
+  /// **'Profil resmini değiştir'**
+  String get personalPhotoChange;
+
+  /// No description provided for @personalPhotoGallery.
+  ///
+  /// In tr, this message translates to:
+  /// **'Galeriden seç'**
+  String get personalPhotoGallery;
+
+  /// No description provided for @personalPhotoCamera.
+  ///
+  /// In tr, this message translates to:
+  /// **'Fotoğraf çek'**
+  String get personalPhotoCamera;
+
+  /// No description provided for @personalPhotoRemove.
+  ///
+  /// In tr, this message translates to:
+  /// **'Resmi kaldır'**
+  String get personalPhotoRemove;
+
+  /// No description provided for @personalPhotoFailed.
+  ///
+  /// In tr, this message translates to:
+  /// **'Fotoğraf alınamadı.'**
+  String get personalPhotoFailed;
+
+  /// No description provided for @personalPhotoNote.
+  ///
+  /// In tr, this message translates to:
+  /// **'Resim yalnızca bu telefonda saklanır.'**
+  String get personalPhotoNote;
+
+  /// No description provided for @personalNickname.
+  ///
+  /// In tr, this message translates to:
+  /// **'Takma ad'**
+  String get personalNickname;
+
+  /// No description provided for @personalBirthDate.
+  ///
+  /// In tr, this message translates to:
+  /// **'Doğum tarihi'**
+  String get personalBirthDate;
+
+  /// No description provided for @personalSex.
+  ///
+  /// In tr, this message translates to:
+  /// **'Cinsiyet'**
+  String get personalSex;
+
+  /// No description provided for @personalAdd.
+  ///
+  /// In tr, this message translates to:
+  /// **'Ekle'**
+  String get personalAdd;
+
+  /// No description provided for @personalHeightValue.
+  ///
+  /// In tr, this message translates to:
+  /// **'{cm} cm'**
+  String personalHeightValue(int cm);
+
+  /// No description provided for @personalAccount.
+  ///
+  /// In tr, this message translates to:
+  /// **'Hesap'**
+  String get personalAccount;
+
+  /// No description provided for @personalAccountPortal.
+  ///
+  /// In tr, this message translates to:
+  /// **'Portal · {id}'**
+  String personalAccountPortal(String id);
+
+  /// No description provided for @personalAccountLocal.
+  ///
+  /// In tr, this message translates to:
+  /// **'Yalnızca bu telefonda'**
+  String get personalAccountLocal;
+
+  /// No description provided for @personalDelete.
+  ///
+  /// In tr, this message translates to:
+  /// **'Hesabı sil'**
+  String get personalDelete;
+
+  /// No description provided for @personalDeleteWarning.
+  ///
+  /// In tr, this message translates to:
+  /// **'Silindikten sonra geri alınamaz, lütfen dikkatli olun.'**
+  String get personalDeleteWarning;
+
+  /// No description provided for @personalSignOut.
+  ///
+  /// In tr, this message translates to:
+  /// **'Çıkış yap'**
+  String get personalSignOut;
+
+  /// No description provided for @personalDeviceSaveFailed.
+  ///
+  /// In tr, this message translates to:
+  /// **'Telefona kaydedildi; bilekliğe yazılamadı.'**
+  String get personalDeviceSaveFailed;
+
+  /// No description provided for @signOutTitle.
+  ///
+  /// In tr, this message translates to:
+  /// **'Çıkış yapılsın mı?'**
+  String get signOutTitle;
+
+  /// No description provided for @signOutBody.
+  ///
+  /// In tr, this message translates to:
+  /// **'Ölçümleriniz, kişisel bilgileriniz ve portal hesabınız bu telefonda kalır; bileklik bağlantısı kesilir. Uygulama ilk açılış ekranına döner, dili seçince kaldığınız yerden devam edersiniz.'**
+  String get signOutBody;
+
+  /// No description provided for @deleteAccountTitle.
+  ///
+  /// In tr, this message translates to:
+  /// **'Hesabınız silinsin mi?'**
+  String get deleteAccountTitle;
+
+  /// No description provided for @deleteAccountBody.
+  ///
+  /// In tr, this message translates to:
+  /// **'Bu telefondaki tüm ölçümler, EKG kayıtları, kişisel bilgiler ve ayarlar silinir, bileklik eşleşmesi kaldırılır. Hekim, kurum ve aile paylaşımlarınız biter; portaldaki hesabınız ve verileriniz silinir. Erişim kayıtları yasal yükümlülük nedeniyle tutulur. Bu işlem geri alınamaz.'**
+  String get deleteAccountBody;
+
+  /// No description provided for @deleteAccountType.
+  ///
+  /// In tr, this message translates to:
+  /// **'Onaylamak için {word} yazın'**
+  String deleteAccountType(String word);
+
+  /// No description provided for @deleteAccountWord.
+  ///
+  /// In tr, this message translates to:
+  /// **'SİL'**
+  String get deleteAccountWord;
+
+  /// No description provided for @deleteAccountButton.
+  ///
+  /// In tr, this message translates to:
+  /// **'Kalıcı olarak sil'**
+  String get deleteAccountButton;
+
+  /// No description provided for @deleteAccountFailed.
+  ///
+  /// In tr, this message translates to:
+  /// **'Portala ulaşılamadı; hiçbir şey silinmedi. İnternet bağlantınızı kontrol edip yeniden deneyin.'**
+  String get deleteAccountFailed;
+
+  /// No description provided for @emailRow.
+  ///
+  /// In tr, this message translates to:
+  /// **'E-posta'**
+  String get emailRow;
+
+  /// No description provided for @emailTitle.
+  ///
+  /// In tr, this message translates to:
+  /// **'E-postayla kayıt'**
+  String get emailTitle;
+
+  /// No description provided for @emailIntro.
+  ///
+  /// In tr, this message translates to:
+  /// **'E-postanızı hesabınıza bağlayın. Telefonunuzu değiştirirseniz bu adrese gelen kodla hesabınıza girersiniz; şifre gerekmez. Adres yalnızca kod göndermek için kullanılır.'**
+  String get emailIntro;
+
+  /// No description provided for @emailField.
+  ///
+  /// In tr, this message translates to:
+  /// **'E-posta adresi'**
+  String get emailField;
+
+  /// No description provided for @emailSend.
+  ///
+  /// In tr, this message translates to:
+  /// **'Kod gönder'**
+  String get emailSend;
+
+  /// No description provided for @emailCodeSent.
+  ///
+  /// In tr, this message translates to:
+  /// **'{email} adresine 6 haneli bir kod gönderdik. Kod 15 dakika geçerli.'**
+  String emailCodeSent(String email);
+
+  /// No description provided for @emailCodeField.
+  ///
+  /// In tr, this message translates to:
+  /// **'6 haneli kod'**
+  String get emailCodeField;
+
+  /// No description provided for @emailVerify.
+  ///
+  /// In tr, this message translates to:
+  /// **'Doğrula'**
+  String get emailVerify;
+
+  /// No description provided for @emailResend.
+  ///
+  /// In tr, this message translates to:
+  /// **'Kodu yeniden gönder'**
+  String get emailResend;
+
+  /// No description provided for @emailChangeAddress.
+  ///
+  /// In tr, this message translates to:
+  /// **'Adresi değiştir'**
+  String get emailChangeAddress;
+
+  /// No description provided for @emailInvalid.
+  ///
+  /// In tr, this message translates to:
+  /// **'Geçerli bir e-posta adresi yazın.'**
+  String get emailInvalid;
+
+  /// No description provided for @emailInUse.
+  ///
+  /// In tr, this message translates to:
+  /// **'Bu e-posta başka bir hesaba bağlı.'**
+  String get emailInUse;
+
+  /// No description provided for @emailTooSoon.
+  ///
+  /// In tr, this message translates to:
+  /// **'Yeni kod için yarım dakika kadar bekleyin.'**
+  String get emailTooSoon;
+
+  /// No description provided for @emailWrongCode.
+  ///
+  /// In tr, this message translates to:
+  /// **'Kod yanlış ya da süresi doldu.'**
+  String get emailWrongCode;
+
+  /// No description provided for @emailOffline.
+  ///
+  /// In tr, this message translates to:
+  /// **'Portala ulaşılamadı. İnternet bağlantınızı kontrol edip yeniden deneyin.'**
+  String get emailOffline;
+
+  /// No description provided for @emailLinked.
+  ///
+  /// In tr, this message translates to:
+  /// **'Hesabınıza bağlı e-posta'**
+  String get emailLinked;
+
+  /// No description provided for @emailVerifiedBadge.
+  ///
+  /// In tr, this message translates to:
+  /// **'Doğrulandı'**
+  String get emailVerifiedBadge;
+
+  /// No description provided for @emailLinkedInfo.
+  ///
+  /// In tr, this message translates to:
+  /// **'Yeni bir telefonda ilk açılışta “E-postayla giriş yap”a dokunun ve bu adrese gelen kodu girin.'**
+  String get emailLinkedInfo;
+
+  /// No description provided for @emailRemove.
+  ///
+  /// In tr, this message translates to:
+  /// **'E-postayı kaldır'**
+  String get emailRemove;
+
+  /// No description provided for @emailRemoveTitle.
+  ///
+  /// In tr, this message translates to:
+  /// **'E-posta kaldırılsın mı?'**
+  String get emailRemoveTitle;
+
+  /// No description provided for @emailRemoveBody.
+  ///
+  /// In tr, this message translates to:
+  /// **'Kaldırırsanız başka bir telefondan e-postayla giremezsiniz. Kurtarma kodunuz yine çalışır.'**
+  String get emailRemoveBody;
+
+  /// No description provided for @emailDone.
+  ///
+  /// In tr, this message translates to:
+  /// **'E-postanız doğrulandı.'**
+  String get emailDone;
+
+  /// No description provided for @emailDemoHint.
+  ///
+  /// In tr, this message translates to:
+  /// **'Demo sürümü: e-posta gönderilmez, kod {code}.'**
+  String emailDemoHint(String code);
+
+  /// No description provided for @emailLoginTitle.
+  ///
+  /// In tr, this message translates to:
+  /// **'E-postayla giriş yap'**
+  String get emailLoginTitle;
+
+  /// No description provided for @emailLoginIntro.
+  ///
+  /// In tr, this message translates to:
+  /// **'Hesabınıza bağlı e-postayı yazın, giriş kodu gönderelim. Hekim, kurum ve aile bağlantılarınız bu telefona gelir. Ölçümler eski telefondan taşınmaz; bileklikte kalanlar bağlanınca alınır.'**
+  String get emailLoginIntro;
+
+  /// No description provided for @emailLoginSent.
+  ///
+  /// In tr, this message translates to:
+  /// **'Bu adres bir hesaba bağlıysa {email} adresine 6 haneli bir kod gönderdik.'**
+  String emailLoginSent(String email);
+
+  /// No description provided for @emailLoginButton.
+  ///
+  /// In tr, this message translates to:
+  /// **'Giriş yap'**
+  String get emailLoginButton;
+
+  /// No description provided for @emailLoginDone.
+  ///
+  /// In tr, this message translates to:
+  /// **'Hesabınız bu telefona alındı.'**
+  String get emailLoginDone;
+
+  /// No description provided for @emailLoginLink.
+  ///
+  /// In tr, this message translates to:
+  /// **'Hesabım var: e-postayla giriş yap'**
+  String get emailLoginLink;
 }
 
 class _AppLocalizationsDelegate

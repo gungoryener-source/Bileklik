@@ -29,6 +29,10 @@ abstract class PortalCredentials {
   /// gönderilir).
   String get communityName;
   Future<void> setCommunityName(String name);
+
+  /// Hesaba bağlı, teyitli e-posta; yoksa null.
+  String? get accountEmail;
+  Future<void> setAccountEmail(String? email);
 }
 
 /// Portal API'sinin HTTP istemcisi (`portal/` paketi).
@@ -108,14 +112,21 @@ class PortalClient {
 
   /// Yanıt [ok] değilse [ConnectionUnavailable] fırlatır. [auth] false ise
   /// oturum anahtarı gönderilmez (ör. kimliksiz geri bildirim).
+  /// [retryUnauthorized] false ise 401'de hesap yeniden açılmaz, yanıt
+  /// olduğu gibi döner (hesap silinirken yeni hesap açılmasın).
   Future<http.Response> request(
     String method,
     String path, {
     Object? body,
     Set<int> ok = const {200, 201},
     bool auth = true,
+    bool retryUnauthorized = true,
   }) async {
     var r = await _send(method, path, body: body, auth: auth);
+    if (r.statusCode == 401 && auth && !retryUnauthorized) {
+      // Sunucu anahtarı tanımıyor; çağıran bunu "hesap yok" sayar.
+      return r;
+    }
     if (r.statusCode == 401 && auth) {
       // Sunucu oturum anahtarını tanımıyor: test portalı belleği sıfırlanmış
       // olabilir. Aynı takma kimlikle hesap yeniden açılır ve istek bir kez
@@ -174,6 +185,22 @@ class PortalAccountService {
           RegExp(r'deleted=(\d+)').firstMatch(text)?.group(1) ?? '',
         ) ??
         0;
+  }
+
+  /// "Hesabı sil": portaldaki hesap, ölçümler ve uyarılar silinir, rızalar
+  /// biter, gruplardan çıkılır; oturum anahtarı ve kurtarma kodu geçersiz
+  /// olur. Bu telefonda hesap hiç açılmadıysa sunucuya gidilmez. Sunucuya
+  /// ulaşılamazsa [ConnectionUnavailable] fırlatır; telefon tarafı silinmeden
+  /// önce bunun başarılı olması gerekir.
+  Future<void> deleteAccount() async {
+    if (_c.portalToken == null) return;
+    await client.request(
+      'DELETE',
+      '/patients/${Uri.encodeComponent(_c.patientId)}',
+      // 401/404: hesap sunucuda zaten yok (test portalı sıfırlanmış).
+      ok: const {200, 404},
+      retryUnauthorized: false,
+    );
   }
 
   /// Kodla eski hesabı bu telefona alır. Kod geçersizse false.
@@ -246,6 +273,12 @@ class PortalConnectionService extends ConnectionService {
         duration: Duration(days: j['durationDays'] as int? ?? 0),
         verified: j['verified'] as bool? ?? true,
       );
+
+  @override
+  Future<void> forgetAll() async {
+    _list = const [];
+    notifyListeners();
+  }
 
   @override
   Future<void> refresh() async {
@@ -360,6 +393,13 @@ class PortalCommunityService extends CommunityService {
 
   @override
   List<CommunityMessage> get messages => _messages;
+
+  @override
+  Future<void> forgetAll() async {
+    _groups = const [];
+    _messages = const [];
+    notifyListeners();
+  }
 
   @override
   int get unreadCount {

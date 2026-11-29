@@ -1,7 +1,8 @@
 /* iOS izin metinleri (tr). Info.plist'teki Türkçe metinlerle aynı anlamda tutun. */
 "NSBluetoothAlwaysUsageDescription" = "Bileklik ölçümlerinizi telefona aktarmak için Bluetooth ile bilekliğe bağlanır.";
-"NSCameraUsageDescription" = "Bilekliği eşleştirmek ve hekim ya da araştırma davetlerini okumak için QR kodu taranır.";
+"NSCameraUsageDescription" = "Bilekliği eşleştirmek ve hekim ya da araştırma davetlerini okumak için QR kodu taranır; isterseniz profil fotoğrafı çekilir.";
 "NSHealthShareUsageDescription" = "Bileklik verileriniz Apple Sağlık'a aktarılır; uygulama Apple Sağlık'taki verileri okumaz.";
 "NSHealthUpdateUsageDescription" = "Seçtiğiniz bileklik verileri (adım, nabız, uyku ve diğerleri) Apple Sağlık'a yazılır.";
 "NSLocationWhenInUseUsageDescription" = "Konum yalnızca konum paylaşımını açtığınızda, seçtiğiniz kişilere gönderilir.";
+"NSPhotoLibraryUsageDescription" = "Seçtiğiniz fotoğraf profil resminiz olur ve yalnızca bu telefonda saklanır.";
 "NSPhotoLibraryAddUsageDescription" = "Paylaştığınız rapor ya da görüntüyü Fotoğraflar'a kaydetmeyi seçerseniz kullanılır.";

@@ -98,6 +98,14 @@ abstract class ConnectionService extends ChangeNotifier {
   /// Rızayı geri alır; paylaşım hemen durur.
   Future<void> disconnect(String id);
 
+  /// Hesap silinirken: tüm rızaları geri alır. Portal hesabı silindiyse
+  /// rızaları sunucu bitirmiştir; portal sürümü yalnızca listeyi boşaltır.
+  Future<void> forgetAll() async {
+    for (final c in [...connections]) {
+      await disconnect(c.id);
+    }
+  }
+
   /// Listeyi sunucudan yeniler (sahte sunucuda bir şey yapmaz).
   Future<void> refresh() async {}
 

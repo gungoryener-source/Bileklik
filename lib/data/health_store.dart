@@ -31,6 +31,9 @@ abstract class HealthStore extends ChangeNotifier {
 
   /// En yenisi önce.
   List<EcgRecording> ecgRecordings();
+
+  /// Telefondaki tüm kayıtları siler ("Hesabı sil").
+  void clearAll();
 }
 
 /// Ölçümleri bellekte tutar. Yalnızca yeni kayıtlar [onAdded]'a gider;
@@ -149,6 +152,21 @@ class MemoryHealthStore extends HealthStore {
   @override
   List<EcgRecording> ecgRecordings() =>
       [..._ecg]..sort((a, b) => b.start.compareTo(a.start));
+
+  @override
+  void clearAll() {
+    _data.clear();
+    _seen.clear();
+    _sleep.clear();
+    _workouts.clear();
+    _ecg.clear();
+    onCleared();
+    notifyListeners();
+  }
+
+  /// Tüm kayıtlar bellekten silindi; kalıcı depo diskten de siler.
+  @protected
+  void onCleared() {}
 
   /// Belleğe yeni giren kayıtlar; tekrar gelenler buraya düşmez.
   @protected

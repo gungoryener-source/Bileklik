@@ -1888,7 +1888,7 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get privacyDataBody =>
-      'Was das Armband misst: Herzfrequenz, Herzfrequenzvariabilität (HRV), Blutsauerstoff (SpO2), EKG, Schlaf, Schritte, Training, Körpertemperatur, Stress und geschätzter Blutdruck. Was Sie eingeben: Alter, Größe, Gewicht, Geschlecht, Körperzusammensetzung und Erinnerungen. Die Bluetooth-Adresse des Armbands. Name, Ausweisnummer, Telefon oder E-Mail werden nicht abgefragt; im Portal sind Sie nur unter einem zufälligen Pseudonym bekannt. Wenn Sie das Partnerformular auf unserer Website ausfüllen, werden Name, Organisation, E-Mail und Nachricht nur für unsere Antwort verschlüsselt gespeichert und nie mit Gesundheitsdaten verknüpft. Das Vorregistrierungsformular nimmt nur Ihre E-Mail-Adresse auf; sie wird für eine einzige Mitteilung verwendet, sobald die App in den Stores ist.';
+      'Was das Armband misst: Herzfrequenz, Herzfrequenzvariabilität (HRV), Blutsauerstoff (SpO2), EKG, Schlaf, Schritte, Training, Körpertemperatur, Stress und geschätzter Blutdruck. Was Sie eingeben: Alter, Größe, Gewicht, Geschlecht, Körperzusammensetzung und Erinnerungen. Die Bluetooth-Adresse des Armbands. Name, Ausweisnummer oder Telefon werden nicht abgefragt; im Portal sind Sie unter einem zufälligen Pseudonym bekannt. Ihre E-Mail-Adresse geben Sie nur an, wenn Sie sich von einem anderen Telefon bei Ihrem Konto anmelden möchten; sie wird verschlüsselt gespeichert, nur zum Senden von Bestätigungs- und Anmeldecodes verwendet und denen, die Ihre Gesundheitsdaten sehen, nicht angezeigt. Wenn Sie das Partnerformular auf unserer Website ausfüllen, werden Name, Organisation, E-Mail und Nachricht nur für unsere Antwort verschlüsselt gespeichert und nie mit Gesundheitsdaten verknüpft. Das Vorregistrierungsformular nimmt nur Ihre E-Mail-Adresse auf; sie wird für eine einzige Mitteilung verwendet, sobald die App in den Stores ist.';
 
   @override
   String get privacyDataTitle => 'Welche Daten verarbeiten wir?';
@@ -1924,7 +1924,7 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get privacyRightsBody =>
-      'Nach KVKK Art. 11 können Sie Auskunft verlangen, ob Ihre Daten verarbeitet werden, deren Berichtigung oder Löschung verlangen und Ihre Einwilligung widerrufen. In der App können Sie Freigaben unter Profil > Ärzte und Forschung sowie Profil > Gesundheitsgemeinschaft entfernen, Ihre Portaldaten unter Profil > Portal-Konto löschen und alle Daten unter Profil > Meine Daten exportieren als FHIR-Datei erhalten.';
+      'Nach KVKK Art. 11 können Sie Auskunft verlangen, ob Ihre Daten verarbeitet werden, deren Berichtigung oder Löschung verlangen und Ihre Einwilligung widerrufen. In der App können Sie Freigaben unter Profil > Ärzte und Forschung sowie Profil > Gesundheitsgemeinschaft entfernen, Ihre Portaldaten unter Profil > Portal-Konto löschen und alle Daten unter Profil > Meine Daten exportieren als FHIR-Datei erhalten. Um Ihr Konto vollständig zu löschen: Profil > Persönliche Daten > Konto löschen. Alle Daten auf dem Telefon und Ihr Portalkonto werden gelöscht, Ihre Freigaben enden.';
 
   @override
   String get privacyRightsTitle => 'Ihre Rechte';
@@ -1938,7 +1938,7 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get privacyStorageBody =>
-      'Die Messwerte liegen auf Ihrem Telefon in einer verschlüsselten Datenbank; der Schlüssel liegt im geschützten Bereich des Telefons (iOS Keychain, Android Keystore). Diese Daten sind nicht Teil von Telefon-Backups. Ins Portal gehen nur die Datentypen, die Sie teilen möchten; auch dort werden sie verschlüsselt gespeichert.';
+      'Die Messwerte liegen auf Ihrem Telefon in einer verschlüsselten Datenbank; der Schlüssel liegt im geschützten Bereich des Telefons (iOS Keychain, Android Keystore). Diese Daten sind nicht Teil von Telefon-Backups. Ins Portal gehen nur die Datentypen, die Sie teilen möchten; auch dort werden sie verschlüsselt gespeichert. Spitzname, Geburtsdatum und Profilbild bleiben auf Ihrem Telefon; das daraus berechnete Alter wird ins Armband geschrieben.';
 
   @override
   String get privacyStorageTitle => 'Wo werden die Daten gespeichert?';
@@ -4575,4 +4575,194 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get pairScanAgain => 'Erneut suchen';
+
+  @override
+  String get personalPhotoChange => 'Profilbild ändern';
+
+  @override
+  String get personalPhotoGallery => 'Aus Mediathek wählen';
+
+  @override
+  String get personalPhotoCamera => 'Foto aufnehmen';
+
+  @override
+  String get personalPhotoRemove => 'Bild entfernen';
+
+  @override
+  String get personalPhotoFailed => 'Foto konnte nicht geladen werden.';
+
+  @override
+  String get personalPhotoNote =>
+      'Das Bild wird nur auf diesem Telefon gespeichert.';
+
+  @override
+  String get personalNickname => 'Spitzname';
+
+  @override
+  String get personalBirthDate => 'Geburtsdatum';
+
+  @override
+  String get personalSex => 'Geschlecht';
+
+  @override
+  String get personalAdd => 'Hinzufügen';
+
+  @override
+  String personalHeightValue(int cm) {
+    return '$cm cm';
+  }
+
+  @override
+  String get personalAccount => 'Konto';
+
+  @override
+  String personalAccountPortal(String id) {
+    return 'Portal · $id';
+  }
+
+  @override
+  String get personalAccountLocal => 'Nur auf diesem Telefon';
+
+  @override
+  String get personalDelete => 'Konto löschen';
+
+  @override
+  String get personalDeleteWarning =>
+      'Das Löschen kann nicht rückgängig gemacht werden. Bitte seien Sie vorsichtig.';
+
+  @override
+  String get personalSignOut => 'Abmelden';
+
+  @override
+  String get personalDeviceSaveFailed =>
+      'Auf dem Telefon gespeichert; konnte nicht ins Armband geschrieben werden.';
+
+  @override
+  String get signOutTitle => 'Abmelden?';
+
+  @override
+  String get signOutBody =>
+      'Messwerte, persönliche Daten und Portalkonto bleiben auf diesem Telefon; das Armband wird getrennt. Die App kehrt zum Startbildschirm zurück, nach der Sprachwahl machen Sie dort weiter, wo Sie aufgehört haben.';
+
+  @override
+  String get deleteAccountTitle => 'Konto löschen?';
+
+  @override
+  String get deleteAccountBody =>
+      'Alle Messwerte, EKG-Aufzeichnungen, persönlichen Daten und Einstellungen auf diesem Telefon werden gelöscht, die Armband-Kopplung wird aufgehoben. Freigaben für Ärzte, Einrichtungen und Familie enden; Ihr Portalkonto und Ihre Daten werden gelöscht. Zugriffsprotokolle bleiben aus rechtlichen Gründen erhalten. Dies kann nicht rückgängig gemacht werden.';
+
+  @override
+  String deleteAccountType(String word) {
+    return 'Zum Bestätigen $word eingeben';
+  }
+
+  @override
+  String get deleteAccountWord => 'LÖSCHEN';
+
+  @override
+  String get deleteAccountButton => 'Endgültig löschen';
+
+  @override
+  String get deleteAccountFailed =>
+      'Portal nicht erreichbar; nichts wurde gelöscht. Prüfen Sie Ihre Internetverbindung und versuchen Sie es erneut.';
+
+  @override
+  String get emailRow => 'E-Mail';
+
+  @override
+  String get emailTitle => 'Mit E-Mail registrieren';
+
+  @override
+  String get emailIntro =>
+      'Verknüpfen Sie Ihre E-Mail mit Ihrem Konto. Wenn Sie das Telefon wechseln, melden Sie sich mit einem Code an, der an diese Adresse geht; ohne Passwort. Die Adresse wird nur zum Senden von Codes verwendet.';
+
+  @override
+  String get emailField => 'E-Mail-Adresse';
+
+  @override
+  String get emailSend => 'Code senden';
+
+  @override
+  String emailCodeSent(String email) {
+    return 'Wir haben einen 6-stelligen Code an $email gesendet. Er ist 15 Minuten gültig.';
+  }
+
+  @override
+  String get emailCodeField => '6-stelliger Code';
+
+  @override
+  String get emailVerify => 'Bestätigen';
+
+  @override
+  String get emailResend => 'Code erneut senden';
+
+  @override
+  String get emailChangeAddress => 'Adresse ändern';
+
+  @override
+  String get emailInvalid => 'Geben Sie eine gültige E-Mail-Adresse ein.';
+
+  @override
+  String get emailInUse =>
+      'Diese E-Mail ist mit einem anderen Konto verknüpft.';
+
+  @override
+  String get emailTooSoon =>
+      'Warten Sie etwa eine halbe Minute auf einen neuen Code.';
+
+  @override
+  String get emailWrongCode => 'Der Code ist falsch oder abgelaufen.';
+
+  @override
+  String get emailOffline =>
+      'Portal nicht erreichbar. Prüfen Sie Ihre Internetverbindung und versuchen Sie es erneut.';
+
+  @override
+  String get emailLinked => 'Mit Ihrem Konto verknüpfte E-Mail';
+
+  @override
+  String get emailVerifiedBadge => 'Bestätigt';
+
+  @override
+  String get emailLinkedInfo =>
+      'Tippen Sie auf einem neuen Telefon auf dem Startbildschirm auf „Mit E-Mail anmelden“ und geben Sie den Code ein, der an diese Adresse geht.';
+
+  @override
+  String get emailRemove => 'E-Mail entfernen';
+
+  @override
+  String get emailRemoveTitle => 'E-Mail entfernen?';
+
+  @override
+  String get emailRemoveBody =>
+      'Sie können sich dann nicht mehr per E-Mail von einem anderen Telefon anmelden. Ihr Wiederherstellungscode funktioniert weiterhin.';
+
+  @override
+  String get emailDone => 'Ihre E-Mail ist bestätigt.';
+
+  @override
+  String emailDemoHint(String code) {
+    return 'Demoversion: Es wird keine E-Mail gesendet, der Code ist $code.';
+  }
+
+  @override
+  String get emailLoginTitle => 'Mit E-Mail anmelden';
+
+  @override
+  String get emailLoginIntro =>
+      'Geben Sie die mit Ihrem Konto verknüpfte E-Mail ein, wir senden einen Anmeldecode. Ihre Verbindungen zu Ärzten, Einrichtungen und Familie kommen auf dieses Telefon. Messwerte werden nicht vom alten Telefon übertragen; was noch im Armband ist, wird beim Verbinden geholt.';
+
+  @override
+  String emailLoginSent(String email) {
+    return 'Wenn diese Adresse mit einem Konto verknüpft ist, haben wir einen 6-stelligen Code an $email gesendet.';
+  }
+
+  @override
+  String get emailLoginButton => 'Anmelden';
+
+  @override
+  String get emailLoginDone => 'Ihr Konto ist jetzt auf diesem Telefon.';
+
+  @override
+  String get emailLoginLink => 'Ich habe ein Konto: mit E-Mail anmelden';
 }
