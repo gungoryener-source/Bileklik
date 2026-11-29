@@ -57,6 +57,8 @@ class ConnectionsScreen extends StatelessWidget {
               return (o, o == null ? invalidText : null);
             } on ConnectionThrottled {
               return (null, l.connTooManyTries);
+            } on ConnectionServerRestarted catch (e) {
+              return (null, l.connServerRestarted(e.minutes));
             } on ConnectionUnavailable {
               return (null, l.connServerError);
             }
@@ -91,6 +93,8 @@ class ConnectionsScreen extends StatelessWidget {
         if (offer == null) problem = invalidText;
       } on ConnectionThrottled {
         problem = l.connTooManyTries;
+      } on ConnectionServerRestarted catch (e) {
+        problem = l.connServerRestarted(e.minutes);
       } on ConnectionUnavailable {
         problem = l.connServerError;
       }

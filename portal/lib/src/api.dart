@@ -13,6 +13,7 @@ import 'inquiry.dart';
 import 'locale.dart';
 import 'model.dart';
 import 'openapi.dart';
+import 'mailer.dart';
 import 'panel.dart';
 import 'passwords.dart';
 import 'privacy_page.dart';
@@ -60,7 +61,11 @@ class PortalApi {
     bool secureCookie = false,
     PasswordHasher passwords = const PasswordHasher(),
     AssistantEndpoint? assistant,
+    Mailer mailer = const LogMailer(),
+    String? adminToken,
+    String? publicUrl,
   }) : _now = clock ?? DateTime.now,
+       _started = (clock ?? DateTime.now)(),
        assistant = assistant ?? AssistantEndpoint(),
        _random = random ?? Random.secure(),
        panel = PanelApi(
@@ -69,11 +74,19 @@ class PortalApi {
          random: random,
          secureCookie: secureCookie,
          passwords: passwords,
+         mailer: mailer,
+         adminToken: adminToken,
+         publicUrl: publicUrl,
        );
 
   final PortalStore store;
   final DateTime Function() _now;
   final Random _random;
+
+  /// Sunucunun açıldığı an. Bellekteki test portalı yeniden başlayınca
+  /// eski kodlar silinir; kod bulunamazsa uygulama bunu söyleyebilsin diye
+  /// 404 yanıtı kaç dakikadır açık olduğunu taşır.
+  final DateTime _started;
 
   static const fhirJson = 'application/fhir+json';
 
@@ -171,6 +184,14 @@ class PortalApi {
         'error',
         'login',
         'Geçerli bir oturum anahtarı gerekli',
+      );
+    }
+    if (account.suspended) {
+      return _outcome(
+        403,
+        'error',
+        'suspended',
+        'Hesap portal yöneticisince askıya alındı',
       );
     }
     return inner(request.change(context: {'account': account}));
@@ -947,6 +968,14 @@ class PortalApi {
         'Davet yalnızca hekim ya da araştırmacı oluşturur',
       );
     }
+    if (!me.verified) {
+      return _outcome(
+        403,
+        'error',
+        'forbidden',
+        'Hesap portal yöneticisince doğrulanmadan davet oluşturulamaz',
+      );
+    }
     final body = await _body(request);
     final purpose = body?['purpose'];
     final scopes = _scopes(body?['scopes']);
@@ -997,12 +1026,7 @@ class PortalApi {
     final actor = invite == null ? null : store.account(invite.actorId);
     if (invite == null || actor == null) {
       _inviteFailed(me.id);
-      return _outcome(
-        404,
-        'error',
-        'not-found',
-        'Kod geçersiz ya da süresi dolmuş',
-      );
+      return _inviteMissing();
     }
     return _json(200, _inviteJson(invite, actor));
   }
@@ -1017,12 +1041,7 @@ class PortalApi {
     final actor = invite == null ? null : store.account(invite.actorId);
     if (invite == null || actor == null) {
       _inviteFailed(me.id);
-      return _outcome(
-        404,
-        'error',
-        'not-found',
-        'Kod geçersiz ya da süresi dolmuş',
-      );
+      return _inviteMissing();
     }
     final scopes = _scopes((await _body(request))?['scopes']);
     if (scopes == null ||
@@ -1123,6 +1142,24 @@ class PortalApi {
   }
 
   // -------------------------------------------------------------- yardımcı
+
+  /// Kod yok ya da süresi dolmuş. Veriler yalnızca bellekteyse
+  /// `x-portal-uptime-minutes` başlığı sunucunun kaç dakikadır açık
+  /// olduğunu söyler; kalıcı depoda yeniden başlama kodu silmez, başlık yok.
+  Response _inviteMissing() {
+    final r = _outcome(
+      404,
+      'error',
+      'not-found',
+      'Kod geçersiz ya da süresi dolmuş',
+    );
+    if (store is! MemoryPortalStore) return r;
+    return r.change(
+      headers: {
+        'x-portal-uptime-minutes': '${_now().difference(_started).inMinutes}',
+      },
+    );
+  }
 
   Map<String, Object?> _inviteJson(Invite i, Account actor) => {
     'code': i.code,

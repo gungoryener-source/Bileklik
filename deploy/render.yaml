@@ -20,6 +20,10 @@ services:
         value: "1"
       - key: PORTAL_HTTPS
         value: "1"
+      # Hekim doğrulama sayfası /admin: en az 16 karakter; değer Render
+      # panelinde girilir, depoya yazılmaz.
+      - key: PORTAL_ADMIN_TOKEN
+        sync: false
       # Kalıcı kip için (anahtar Render panelinde girilir, depoya yazılmaz):
       # - key: PORTAL_KEY
       #   sync: false

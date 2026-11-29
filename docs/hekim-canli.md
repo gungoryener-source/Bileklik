@@ -28,8 +28,9 @@ sürümü `https://<adres>/uygulama/`.
 
 1. Bilgisayarda `https://<adres>/panel` açın. Test portalında demo hekim
    hesabı vardır: `demo@bileklik.app` / `demo-sifre-2026`. Kendiniz
-   kaydolursanız hesap "doğrulanmadı" görünür ve telefonda uyarı çıkar;
-   doğrulamak için sunucuda `dart run bin/server.dart --verify-clinician=<e-posta>`.
+   kaydolursanız hesap "doğrulanmadı" başlar ve yönetici doğrulayana kadar
+   davet kodu üretemez. Doğrulama `https://<adres>/admin` sayfasından
+   yapılır (aşağıda "Hekim hesabını doğrulama").
 2. Kısa yol: **Davet oluştur** penceresinde hastanın adını ve soyadını,
    amacı ve istenen verileri yazıp **Davet kodu oluştur**'a basın. Ad
    soyad yazılınca kayıt açılır ve kod o kayda bağlanır; doğrudan 4. adıma
@@ -80,3 +81,71 @@ beklerken **Davet kodu oluştur** ile yenisini üretin (eskisi geçersiz olur).
 Not: ücretsiz Render planında sunucu uyuyunca bellekteki hesaplar ve
 kayıtlar sıfırlanır; deneme aynı oturumda yapılmalıdır. Kalıcılık için
 `docs/topluluk-canli.md` içindeki disk ve `PORTAL_KEY` adımları.
+
+## Hekim hesabını doğrulama
+
+Kendi kaydolan hekim ya da araştırma kurumu hesabı "doğrulanmadı" başlar.
+Bu hesap panele girer ve hasta kaydı açar, ama **davet ve hasta kodu
+üretemez** (panel ve `POST /invites` 403 döner). Hasta tarafında da
+doğrulanmamış hesabın davet ekranında uyarı çıkar.
+
+1. **Render'da yönetici anahtarını tanımlayın:** portal servisinin
+   *Environment* sekmesinde `PORTAL_ADMIN_TOKEN` değişkenine en az 16
+   karakterlik, tahmin edilemez bir değer yazın (ör. bir parola
+   yöneticisinin ürettiği 32 karakter) ve kaydedin. Render servisi yeniden
+   başlatır. Anahtar yoksa ya da kısaysa `/admin` kapalıdır.
+2. `https://<adres>/admin` adresini açın, anahtarı yazıp **Giriş yap**.
+3. **Doğrulama bekleyen** listesinde hekimin adı, kurumu, diploma
+   tescil/sicil numarası ve e-postasının teyit edilip edilmediği görünür.
+   Sicil numarasını resmi kaynaktan (ör. Türk Tabipleri Birliği ya da
+   Sağlık Bakanlığı kaydı) kontrol edin, sonra **Doğrula**'ya basın.
+   Hekim sayfayı yenileyince davet kodu üretebilir.
+4. Gerekirse **Doğrulamayı geri al**: hesap yeni davet üretemez, hastaların
+   verdiği rızalar sürer.
+
+### Üyeleri yönetme
+
+`/admin` sayfasında dört sekme var: **Hekimler ve kurumlar**, **Hasta
+hesapları** (takma kimlikli, ad yok), **Aile hesapları** ve **Gruplar**. Üstteki
+kutu ad, e-posta, kurum ya da kimliğe göre süzer. Her hesapta:
+
+- **Askıya al / Askıyı kaldır:** askıdaki hesap panele ve uygulamayla portala
+  giremez (açık oturumu hemen kapanır); verisi, rızaları ve kayıtları silinmez.
+- **Yönet:** ad, kurum, uzmanlık, sicil no ve e-posta düzenlenir (hasta
+  hesabında düzenlenecek bilgi yoktur).
+- **Sil:** onay sayfası neyin silineceğini sayılarla yazar ve **SİL**
+  yazılmasını ister; geri alınamaz.
+  - Hasta: ölçümler ve uyarılar silinir, verdiği rızalar sona erer, sahibi
+    olduğu gruplar silinir.
+  - Hekim ve kurum: onlara verilen rızalar sona erer; hasta kayıtları,
+    notları, görevleri, uyarıları ve davet kodları silinir. Hastaların
+    bileklik verisi kalır.
+  - Aile: rızaları biter, grup üyelikleri kalkar.
+  - Hepsinde oturum anahtarları, şifre ve kurtarma kodu silinir. Erişim
+    kayıtları yasal saklama için kalır.
+- Gruplar sekmesinde grup da aynı onayla silinir; üyelerin hesapları kalır.
+
+Silinen hasta uygulamayı yeniden açarsa telefon yeni ve boş bir hesap açar.
+
+### E-posta teyidi
+
+Kayıtta hekime 48 saat geçerli, tek kullanımlık bir teyit bağlantısı
+gider; **Hesabım** sayfasından yeniden istenebilir. Yönetici listesinde
+e-postanın teyitli olup olmadığı görünür; doğrulamadan önce bakın.
+
+- **Gerçek e-posta için** Render'da iki değişken daha: `RESEND_API_KEY`
+  (resend.com hesabından) ve `PORTAL_MAIL_FROM` (ör.
+  `Bileklik <portal@alanadiniz.com>`; Resend'de doğrulanmış alan adından
+  olmalı). İsteğe bağlı `PORTAL_PUBLIC_URL` (ör.
+  `https://bileklik-portal.onrender.com`) bağlantının adresini sabitler.
+- Bu değişkenler yoksa e-posta gönderilmez; bağlantı Render'ın **Logs**
+  sekmesine `[e-posta]` satırıyla yazılır. Deneme için oradan kopyalanıp
+  hekime iletilebilir.
+
+### Dikkat
+
+Ücretsiz Render'daki test portalı verileri bellekte tutar: servis uyuyup
+uyanınca hesaplar ve doğrulamalar silinir, hekimin yeniden kaydolması
+gerekir. Kalıcı kullanım için ücretli plan, disk ve `PORTAL_KEY` /
+`PORTAL_DATA` gerekir (`docs/topluluk-canli.md`). Kalıcı depoda sunucu
+komutu da çalışır: `dart run bin/server.dart --verify-clinician=<e-posta>`.

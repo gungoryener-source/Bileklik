@@ -161,7 +161,11 @@ portalı sıfırlandı) istemci hesabı bir kez yeniden açar. İki telefonla de
 ve Render adımları `docs/topluluk-canli.md`. Hekim portalında hasta kaydı için
 üretilen kod (24 saat, tek kullanımlık, QR karesiyle; araştırma kodu 30 gün
 ortak) telefonda girilince kayıt bilekliğe bağlanır; hatalı kod hesap başına
-dakikada 10 (`ConnectionThrottled`). Adımlar `docs/hekim-canli.md`. Uygulama testleri gerçek portal
+dakikada 10 (`ConnectionThrottled`). Kendi kaydolan hekim yönetici
+`/admin` sayfasından (`PORTAL_ADMIN_TOKEN`) doğrulayana kadar davet ya da kod
+üretemez; `/admin` ayrıca tüm hesapları ve grupları listeler, askıya alır,
+düzenler ve onayla siler (rızalar biter, erişim kayıtları kalır); e-posta teyidi bağlantıyla (`Mailer`, Resend ya da sunucu günlüğü).
+Adımlar `docs/hekim-canli.md`. Uygulama testleri gerçek portal
 API'sini bellekte, `MockClient` üzerinden çalıştırır (`test/portal_test.dart`).
 
 Ayrı bir Dart paketi (shelf): FHIR Bundle alır, takipçilere yalnızca rızadaki

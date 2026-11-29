@@ -153,6 +153,8 @@ class EncryptedPortalStore implements PortalStore {
     licenseNo: e['licenseNo'] as String?,
     // Eski kayıtlarda alan yok: yöneticinin açtığı hesap, doğrulanmış.
     verified: e['verified'] as bool? ?? true,
+    emailConfirmed: e['emailConfirmed'] as bool? ?? true,
+    suspended: e['suspended'] as bool? ?? false,
   );
 
   static Map<String, Object?> _accountJson(Account a) => {
@@ -164,6 +166,8 @@ class EncryptedPortalStore implements PortalStore {
     'specialty': a.specialty,
     'licenseNo': a.licenseNo,
     'verified': a.verified,
+    'emailConfirmed': a.emailConfirmed,
+    'suspended': a.suspended,
   };
 
   void _apply(Map<String, Object?> e) {
@@ -311,6 +315,36 @@ class EncryptedPortalStore implements PortalStore {
 
   @override
   List<Account> clinicians() => _mem.clinicians();
+
+  @override
+  List<Account> accounts() => _mem.accounts();
+
+  /// Hesabın ve ona ait olanların olayları dosyadan da çıkar (baştan
+  /// yazılır); silinen hesap şifreli halde bile diskte kalmaz.
+  @override
+  void deleteAccount(String id) {
+    if (_mem.account(id) == null) return;
+    final records = {for (final r in _mem.recordsOf(id)) r.id};
+    _mem.deleteAccount(id);
+    _events.removeWhere(
+      (e) => switch (e['t']) {
+        'account' ||
+        'accountUpd' ||
+        'password' ||
+        'token' ||
+        'recovery' => e['id'] == id,
+        'invite' => e['actorId'] == id,
+        'record' => e['ownerId'] == id,
+        'care' => e['ownerId'] == id || records.contains(e['recordId']),
+        'alert' => e['ownerId'] == id,
+        _ => false,
+      },
+    );
+    _rewrite();
+  }
+
+  @override
+  List<CareGroupRecord> groups() => _mem.groups();
 
   @override
   void updateAccount(Account a) {

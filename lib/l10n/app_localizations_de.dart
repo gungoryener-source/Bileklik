@@ -634,6 +634,40 @@ class AppLocalizationsDe extends AppLocalizations {
   }
 
   @override
+  String connServerRestarted(int minutes) {
+    return 'Code nicht gefunden. Der Testserver wurde vor $minutes Minuten neu gestartet; ein davor erstellter Code wurde gelöscht. Erstellen Sie im Portal einen neuen Code.';
+  }
+
+  @override
+  String get connUploadTitle => 'Senden ans Portal';
+
+  @override
+  String get connUploadNever =>
+      'Noch nichts gesendet. Hat das Telefon keine Messwerte zum Teilen, gibt es nichts zu senden; sobald sich das Armband verbindet und synchronisiert, geht es automatisch.';
+
+  @override
+  String connUploadDone(String time, int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count Messwerte',
+      one: '1 Messwert',
+      zero: 'keine neuen Messwerte',
+    );
+    return 'Zuletzt gesendet $time: $_temp0';
+  }
+
+  @override
+  String get connUploadFailed =>
+      'Das letzte Senden ist fehlgeschlagen. Prüfen Sie Ihre Internetverbindung und versuchen Sie es erneut.';
+
+  @override
+  String get connUploadBusy => 'Wird gesendet…';
+
+  @override
+  String get connUploadNow => 'Jetzt senden';
+
+  @override
   String get connConfirm => 'Zustimmen und verbinden';
 
   @override

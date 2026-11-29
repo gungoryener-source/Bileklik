@@ -25,7 +25,9 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 /// Bellekte çalışan gerçek portal ve ona bağlı HTTP istemcisi.
 class _Backend {
-  _Backend() {
+  /// [justStarted] değilse sunucu saatlerdir açık sayılır; bulunamayan kod
+  /// "yeniden başladı" diye yorumlanmaz.
+  _Backend({bool justStarted = false}) {
     store.addAccount(
       const portal.Account(
         id: 'dr-1',
@@ -35,7 +37,18 @@ class _Backend {
       ),
       'doctor',
     );
-    api = portal.PortalApi(store, random: Random(9));
+    var started = !justStarted;
+    api = portal.PortalApi(
+      store,
+      random: Random(9),
+      clock: () {
+        if (started) {
+          started = false;
+          return DateTime.now().subtract(const Duration(hours: 3));
+        }
+        return DateTime.now();
+      },
+    );
   }
 
   final store = portal.MemoryPortalStore();
@@ -146,6 +159,21 @@ void main() {
     },
   );
 
+  test(
+    'sunucu yeni açıldıysa bulunamayan kod ConnectionServerRestarted',
+    () async {
+      final b = _Backend(justStarted: true);
+      final service = PortalConnectionService(_client(b, AppSettings.memory()));
+      // Bellekteki portal az önce açıldı: kod yoksa nedeni büyük olasılıkla bu.
+      await expectLater(
+        service.lookup('ESKIKOD'),
+        throwsA(
+          isA<ConnectionServerRestarted>().having((e) => e.minutes, 'dk', 0),
+        ),
+      );
+    },
+  );
+
   test('çok hatalı kod denenince ConnectionThrottled', () async {
     final b = _Backend();
     final service = PortalConnectionService(_client(b, AppSettings.memory()));
@@ -242,6 +270,46 @@ void main() {
     // İkinci yükleme aynı kaydı tekrar yazmaz.
     expect(await uploader.uploadNow(), 1);
     expect(b.store.observations(settings.patientId), hasLength(1));
+  });
+
+  test('ölçümler parça parça gider; durum ve hata tutulur', () async {
+    final b = _Backend();
+    final settings = AppSettings.memory();
+    final client = _client(b, settings);
+    final service = PortalConnectionService(client);
+    final now = DateTime(2026, 10, 20, 12);
+    final store = MemoryHealthStore()
+      ..addMeasurements([
+        for (var i = 1; i <= 5; i++)
+          Measurement(
+            MetricType.heartRate,
+            now.subtract(Duration(minutes: i)),
+            60.0 + i,
+          ),
+      ]);
+    final uploader = PortalUploader(
+      client: client,
+      connections: service,
+      store: store,
+      chunkSize: 2,
+      clock: () => now,
+    );
+    addTearDown(uploader.dispose);
+    final code = await b.invite(['heartRate']);
+    await service.connect((await service.lookup(code))!, {
+      ShareScope.heartRate,
+    });
+
+    expect(await uploader.uploadNow(), 5);
+    expect(b.store.observations(settings.patientId), hasLength(5));
+    expect(uploader.lastSuccess, now);
+    expect(uploader.lastCount, 5);
+    expect(uploader.lastError, isNull);
+
+    b.offline = true;
+    expect(await uploader.uploadNow(), 0);
+    expect(uploader.lastError, isA<ConnectionUnavailable>());
+    expect(uploader.busy, isFalse);
   });
 
   test('sunucuya ulaşılamazsa ConnectionUnavailable', () async {

@@ -88,7 +88,7 @@ ${kpi(m['kpiTasks'], '${tasks.length}', overdueTasks > 0 ? m.f('kpiTasksFoot', {
 <p class="sub">${_h(m.f('overviewSub', {'date': _longDate(t, m, now), 'time': '${PanelApi._two(now.toLocal().hour)}:${PanelApi._two(now.toLocal().minute)}'}))}</p>
 </div>
 <div class="actions">
-${_inviteModal(t, c, m, s, named: Invite.singleUseFor(me.role))}
+${_inviteModal(t, c, m, s, named: Invite.singleUseFor(me.role), allowed: me.verified)}
 <a class="button" href="/panel/records/new">${_PanelUi.icon('plus')} ${_h(c['newPatient'])}</a>
 </div>
 </div>''';
@@ -99,6 +99,11 @@ ${_inviteModal(t, c, m, s, named: Invite.singleUseFor(me.role))}
         me.verified
             ? ''
             : '<p class="warn" role="status">${_h(c['unverified'])}</p>',
+      )
+      ..write(
+        me.emailConfirmed || me.email == null
+            ? ''
+            : '<p class="warn" role="status">${_h(c.f('emailUnconfirmed', {'email': me.email!}))} <a href="/panel/account">${_h(c['myAccount'])}</a></p>',
       )
       ..write(kpis)
       ..write('<div class="grid cols-main mt">')
@@ -602,8 +607,10 @@ ${_PanelUi.pager(m, page, pages, events.length, per, (p) => _h(href(p: p)))}
     MonitorText m,
     _Session s, {
     bool named = true,
-  }) =>
-      '''
+    bool allowed = true,
+  }) => !allowed
+      ? '<details class="pop"><summary class="button secondary" role="button">${_PanelUi.icon('key', size: 16)} ${_h(t.createInvite)}</summary><div class="pop-body note"><p class="small">${_h(c['inviteBlocked'])}</p></div></details>'
+      : '''
 <details class="modal">
 <summary class="button secondary" role="button">${_PanelUi.icon('key', size: 16)} ${_h(t.createInvite)}</summary>
 <div class="dialog" role="dialog" aria-modal="true" aria-labelledby="inv-h">

@@ -63,7 +63,7 @@ class ClinicText {
     'tooManyAttempts':
         'Çok fazla hatalı deneme. 15 dakika sonra yeniden deneyin.',
     'unverified':
-        'Hesabınız henüz doğrulanmadı. Hastalarınız davet ekranında bu uyarıyı görür; doğrulama için portal yöneticisine başvurun.',
+        'Hesabınız henüz doğrulanmadı. Portal yöneticisi kimliğinizi ve sicil bilgilerinizi kontrol edene kadar hasta daveti ve hasta kodu üretemezsiniz.',
     'verified': 'Doğrulanmış hesap',
     'notVerified': 'Doğrulanmadı',
     'myAccount': 'Hesabım',
@@ -92,6 +92,9 @@ class ClinicText {
     'nameForLink':
         '{id} bağlantısına ad verin. Kayıt açılınca listede bu ad görünür.',
     'addName': 'Ad soyad ekle',
+    'removePatient': 'Hastayı kaldır',
+    'removeNote':
+        'Bu hastanın size verdiği erişim biter ve hasta listenizden çıkar. Hastanın telefonundaki veri silinmez; yeniden takip için yeni davet kodu gerekir.',
     'deletedName':
         '{name} silindi. Bu hastanın size verdiği erişim bitti; bilekliği artık listenizde görünmez.',
     'birthDate': 'Doğum tarihi',
@@ -354,6 +357,108 @@ class ClinicText {
     'tasksMore': '{n} görev daha; hasta kayıtlarında.',
     // HL7
     'downloadHl7': 'HL7 v2 indir',
+    'emailUnconfirmed':
+        'E-posta adresiniz teyit edilmedi. {email} adresine gönderdiğimiz bağlantıyı açın.',
+    'emailConfirmedBadge': 'E-posta teyitli',
+    'emailNotConfirmed': 'E-posta teyit edilmedi',
+    'resendConfirm': 'Teyit bağlantısını yeniden gönder',
+    'confirmSent': 'Teyit bağlantısı {email} adresine gönderildi.',
+    'confirmSendFailed': 'E-posta gönderilemedi. Biraz sonra yeniden deneyin.',
+    'confirmMailSubject': 'Bileklik: e-posta adresinizi teyit edin',
+    'confirmMailBody':
+        'Merhaba {name},\n\nBileklik hekim portalındaki hesabınızın e-posta adresini teyit etmek için bu bağlantıyı açın:\n{link}\n\nBağlantı 48 saat geçerlidir. Bu hesabı siz açmadıysanız bu e-postayı yok sayın.',
+    'confirmDoneTitle': 'E-posta adresiniz teyit edildi',
+    'confirmDoneBody':
+        'Hesabınızın doğrulanması için portal yöneticisi kimlik ve sicil bilgilerinizi kontrol edecek. Doğrulanınca hasta daveti üretebilirsiniz.',
+    'confirmBadTitle': 'Bağlantı geçersiz',
+    'confirmBadBody':
+        'Bağlantının süresi dolmuş ya da daha önce kullanılmış. Hesabım sayfasından yeni bağlantı isteyin.',
+    'toPanel': 'Panele git',
+    'inviteBlocked':
+        'Hesabınız portal yöneticisince doğrulanana kadar davet ve hasta kodu üretemezsiniz. Hesabım sayfasında diploma tescil/sicil numaranızın ve kurumunuzun yazılı olduğundan emin olun.',
+    'adminTitle': 'Portal yönetimi',
+    'adminLoginIntro':
+        'Yönetici anahtarıyla giriş yapın. Anahtar sunucunun PORTAL_ADMIN_TOKEN ortam değişkenindedir.',
+    'adminKey': 'Yönetici anahtarı',
+    'adminSignIn': 'Giriş yap',
+    'adminBadKey': 'Anahtar hatalı.',
+    'adminIntro':
+        'Portaldaki tüm hesaplar ve gruplar. Kendi kaydolan hekim ve kurumları, kimliği ve diploma tescil/sicil numarasını resmi kaynaktan kontrol ettikten sonra doğrulayın. Doğrulanan hesap hasta daveti üretebilir.',
+    'adminPending': 'Doğrulama bekleyen',
+    'adminVerified': 'Doğrulanmış',
+    'adminNone': 'Bu listede hesap yok.',
+    'adminVerify': 'Doğrula',
+    'adminRevoke': 'Doğrulamayı geri al',
+    'adminVerifiedNotice': '{name} doğrulandı.',
+    'adminRevokedNotice': '{name} için doğrulama geri alındı.',
+    'adminSignOut': 'Çıkış',
+    'adminColAccount': 'Hesap',
+    'adminColEmail': 'E-posta',
+    'adminColAction': 'İşlem',
+    'adminRevokeNote':
+        'Doğrulama geri alınınca hesap yeni davet üretemez; hastaların verdiği rızalar sürer.',
+    'adminOffTitle': 'Yönetici sayfası kapalı',
+    'adminOffBody':
+        'Sunucuda PORTAL_ADMIN_TOKEN ortam değişkeni tanımlı değil ya da 16 karakterden kısa. Render\'da servisin Environment sekmesinde bu değişkeni en az 16 karakterlik bir değerle ekleyin; servis yeniden başlayınca bu sayfada giriş formu görünür.',
+    'adminTabClinicians': 'Hekimler ve kurumlar',
+    'adminTabPatients': 'Hasta hesapları',
+    'adminTabFamily': 'Aile hesapları',
+    'adminTabGroups': 'Gruplar',
+    'adminSearch': 'Ara',
+    'adminSearchHint': 'Ad, e-posta, kurum ya da kimlik',
+    'adminColStatus': 'Durum',
+    'adminColConsents': 'Süren rıza',
+    'adminColData': 'Ölçüm',
+    'adminColGroups': 'Grup',
+    'adminColGroup': 'Grup',
+    'adminColOwner': 'Sahibi',
+    'adminColMembers': 'Üye',
+    'adminStatusActive': 'Etkin',
+    'adminStatusSuspended': 'Askıda',
+    'adminStatusUnverified': 'Doğrulanmadı',
+    'adminSuspend': 'Askıya al',
+    'adminUnsuspend': 'Askıyı kaldır',
+    'adminManage': 'Yönet',
+    'adminDelete': 'Sil',
+    'adminSave': 'Kaydet',
+    'adminBack': 'Listeye dön',
+    'adminEditTitle': 'Hesap bilgileri',
+    'adminSuspendedNotice':
+        '{name} askıya alındı. Panele ve uygulamayla portala giremez; verisi ve rızaları duruyor.',
+    'adminUnsuspendedNotice': '{name} yeniden etkin.',
+    'adminSavedNotice': '{name} kaydedildi.',
+    'adminDeletedNotice': '{name} silindi.',
+    'adminGroupDeletedNotice': '{name} grubu silindi.',
+    'adminEmailTaken': 'Bu e-posta geçersiz ya da başka bir hesapta kayıtlı.',
+    'adminNameRequired': 'Ad boş olamaz.',
+    'adminPatientLabel': 'Hasta {id}',
+    'adminPatientNote':
+        'Hasta hesapları takma kimliklidir; portalda adları tutulmaz. Düzenlenecek bilgi yoktur.',
+    'adminSuspendNote':
+        'Askıya alınan hesap panele ve uygulamayla portala giremez; verisi, rızaları ve kayıtları silinmez. Askı kalkınca kaldığı yerden sürer.',
+    'adminDeleteTitle': '{name} silinsin mi?',
+    'adminDeleteGroupTitle': '{name} grubu silinsin mi?',
+    'adminDeleteIntro': 'Bu işlem geri alınamaz. Silinince:',
+    'adminDeleteAccount':
+        'Hesap, oturum anahtarları, şifre ve kurtarma kodu silinir; bu hesapla bir daha girilemez.',
+    'adminDeletePatientData':
+        '{count} ölçüm ve uyarıları silinir; verdiği {consents} süren rıza sona erer, hekimler ve aile bu veriyi artık göremez.',
+    'adminDeleteConsentsActor':
+        'Bu hesaba verilmiş {count} süren rıza sona erer; hastaların verisini artık göremez.',
+    'adminDeleteRecords':
+        '{count} hasta kaydı, notları, görevleri, uyarıları ve davet kodları silinir. Hastaların bileklik verisi silinmez.',
+    'adminDeleteGroups':
+        'Sahibi olduğu {count} grup silinir ve {members} grup üyeliğinden çıkarılır.',
+    'adminDeleteAudit':
+        'Erişim kayıtları (kim neyi ne zaman gördü) yasal saklama yükümlülüğü nedeniyle silinmez.',
+    'adminDeleteGroupBody':
+        'Grup ve {count} üyeliği silinir; grup üzerinden yapılan paylaşım biter. Üyelerin hesapları silinmez.',
+    'adminDeleteType': 'Onaylamak için {word} yazın',
+    'adminDeleteWord': 'SİL',
+    'adminDeleteWrong': 'Onay sözcüğü eşleşmedi; hiçbir şey silinmedi.',
+    'adminDeleteConfirm': 'Kalıcı olarak sil',
+    'accountSuspended':
+        'Bu hesap portal yöneticisince askıya alındı. Yardım için yöneticiye yazın.',
   });
 
   static const en = ClinicText._('en', {
@@ -387,7 +492,7 @@ class ClinicText {
     'badLogin': 'Wrong email or password.',
     'tooManyAttempts': 'Too many failed attempts. Try again in 15 minutes.',
     'unverified':
-        'Your account is not verified yet. Your patients see this warning on the invitation screen; contact the portal administrator to get verified.',
+        'Your account is not verified yet. Until the portal administrator checks your identity and licence, you cannot create patient invitations or codes.',
     'verified': 'Verified account',
     'notVerified': 'Not verified',
     'myAccount': 'My account',
@@ -414,6 +519,9 @@ class ClinicText {
     'nameForLink':
         'Give connection {id} a name. Once the record is created, the list shows this name.',
     'addName': 'Add name',
+    'removePatient': 'Remove patient',
+    'removeNote':
+        'This patient\'s access for you ends and they leave your list. Data on the patient\'s phone is not deleted; following them again needs a new invite code.',
     'deletedName':
         '{name} was deleted. This patient\'s access for you has ended; the wristband no longer appears in your list.',
     'birthDate': 'Date of birth',
@@ -671,6 +779,110 @@ class ClinicText {
     'tasksMore': '{n} more tasks in patient records.',
     // HL7
     'downloadHl7': 'Download HL7 v2',
+    'emailUnconfirmed':
+        'Your email address is not confirmed. Open the link we sent to {email}.',
+    'emailConfirmedBadge': 'Email confirmed',
+    'emailNotConfirmed': 'Email not confirmed',
+    'resendConfirm': 'Send the confirmation link again',
+    'confirmSent': 'Confirmation link sent to {email}.',
+    'confirmSendFailed': 'The email could not be sent. Try again shortly.',
+    'confirmMailSubject': 'Bileklik: confirm your email address',
+    'confirmMailBody':
+        'Hello {name},\n\nOpen this link to confirm the email address of your Bileklik clinician portal account:\n{link}\n\nThe link is valid for 48 hours. If you did not create this account, ignore this email.',
+    'confirmDoneTitle': 'Your email address is confirmed',
+    'confirmDoneBody':
+        'To verify your account, the portal administrator will check your identity and licence details. Once verified, you can create patient invitations.',
+    'confirmBadTitle': 'Invalid link',
+    'confirmBadBody':
+        'The link has expired or was already used. Request a new link on the My account page.',
+    'toPanel': 'Go to the panel',
+    'inviteBlocked':
+        'You cannot create invitations or patient codes until the portal administrator verifies your account. Make sure your licence number and institution are filled in on the My account page.',
+    'adminTitle': 'Portal administration',
+    'adminLoginIntro':
+        'Sign in with the administrator key. The key is in the server\'s PORTAL_ADMIN_TOKEN environment variable.',
+    'adminKey': 'Administrator key',
+    'adminSignIn': 'Sign in',
+    'adminBadKey': 'Wrong key.',
+    'adminIntro':
+        'All accounts and groups on the portal. Verify a self-registered clinician or institution after checking the identity and licence number against an official source. A verified account can create patient invitations.',
+    'adminPending': 'Awaiting verification',
+    'adminVerified': 'Verified',
+    'adminNone': 'No accounts in this list.',
+    'adminVerify': 'Verify',
+    'adminRevoke': 'Revoke verification',
+    'adminVerifiedNotice': '{name} verified.',
+    'adminRevokedNotice': 'Verification revoked for {name}.',
+    'adminSignOut': 'Sign out',
+    'adminColAccount': 'Account',
+    'adminColEmail': 'Email',
+    'adminColAction': 'Action',
+    'adminRevokeNote':
+        'After revoking, the account cannot create new invitations; consents patients already gave remain.',
+    'adminOffTitle': 'Administration page is off',
+    'adminOffBody':
+        'The server has no PORTAL_ADMIN_TOKEN environment variable, or it is shorter than 16 characters. Add it with a value of at least 16 characters in the service\'s Environment tab on Render; after the service restarts, the sign-in form appears on this page.',
+    'adminTabClinicians': 'Clinicians and institutions',
+    'adminTabPatients': 'Patient accounts',
+    'adminTabFamily': 'Family accounts',
+    'adminTabGroups': 'Groups',
+    'adminSearch': 'Search',
+    'adminSearchHint': 'Name, email, institution or ID',
+    'adminColStatus': 'Status',
+    'adminColConsents': 'Active consents',
+    'adminColData': 'Measurements',
+    'adminColGroups': 'Groups',
+    'adminColGroup': 'Group',
+    'adminColOwner': 'Owner',
+    'adminColMembers': 'Members',
+    'adminStatusActive': 'Active',
+    'adminStatusSuspended': 'Suspended',
+    'adminStatusUnverified': 'Not verified',
+    'adminSuspend': 'Suspend',
+    'adminUnsuspend': 'Lift suspension',
+    'adminManage': 'Manage',
+    'adminDelete': 'Delete',
+    'adminSave': 'Save',
+    'adminBack': 'Back to list',
+    'adminEditTitle': 'Account details',
+    'adminSuspendedNotice':
+        '{name} is suspended. They cannot sign in to the panel or reach the portal from the app; their data and consents remain.',
+    'adminUnsuspendedNotice': '{name} is active again.',
+    'adminSavedNotice': '{name} saved.',
+    'adminDeletedNotice': '{name} deleted.',
+    'adminGroupDeletedNotice': 'Group {name} deleted.',
+    'adminEmailTaken':
+        'This email is invalid or already used by another account.',
+    'adminNameRequired': 'Name cannot be empty.',
+    'adminPatientLabel': 'Patient {id}',
+    'adminPatientNote':
+        'Patient accounts are pseudonymous; the portal does not store their names. There is nothing to edit.',
+    'adminSuspendNote':
+        'A suspended account cannot sign in to the panel or reach the portal from the app; its data, consents and records are kept. Lifting the suspension picks up where it left off.',
+    'adminDeleteTitle': 'Delete {name}?',
+    'adminDeleteGroupTitle': 'Delete group {name}?',
+    'adminDeleteIntro': 'This cannot be undone. Deleting will:',
+    'adminDeleteAccount':
+        'Delete the account, session keys, password and recovery code; nobody can sign in with this account again.',
+    'adminDeletePatientData':
+        'Delete {count} measurements and their alerts; end the {consents} active consents they gave, so clinicians and family can no longer see this data.',
+    'adminDeleteConsentsActor':
+        'End {count} active consents given to this account; it can no longer see patients\' data.',
+    'adminDeleteRecords':
+        'Delete {count} patient records with their notes, tasks, alerts and invite codes. Patients\' wristband data is not deleted.',
+    'adminDeleteGroups':
+        'Delete {count} groups they own and remove them from {members} group memberships.',
+    'adminDeleteAudit':
+        'Access logs (who saw what and when) are kept because of the legal retention duty.',
+    'adminDeleteGroupBody':
+        'Delete the group and its {count} memberships; sharing through the group ends. Members\' accounts are not deleted.',
+    'adminDeleteType': 'Type {word} to confirm',
+    'adminDeleteWord': 'DELETE',
+    'adminDeleteWrong':
+        'The confirmation word did not match; nothing was deleted.',
+    'adminDeleteConfirm': 'Delete permanently',
+    'accountSuspended':
+        'This account has been suspended by the portal administrator. Contact the administrator for help.',
   });
 
   static const ar = ClinicText._('ar', {
@@ -704,7 +916,7 @@ class ClinicText {
     'badLogin': 'البريد الإلكتروني أو كلمة المرور غير صحيحة.',
     'tooManyAttempts': 'محاولات خاطئة كثيرة. حاول مجددًا بعد 15 دقيقة.',
     'unverified':
-        'لم يتم توثيق حسابك بعد. يرى مرضاك هذا التنبيه في شاشة الدعوة؛ تواصل مع مدير البوابة للتوثيق.',
+        'لم يتم توثيق حسابك بعد. لا يمكنك إنشاء دعوات أو رموز للمرضى حتى يتحقق مدير البوابة من هويتك وترخيصك.',
     'verified': 'حساب موثّق',
     'notVerified': 'غير موثّق',
     'myAccount': 'حسابي',
@@ -731,6 +943,9 @@ class ClinicText {
     'nameForLink':
         'أعطِ الاتصال {id} اسمًا. بعد إنشاء السجل يظهر هذا الاسم في القائمة.',
     'addName': 'إضافة الاسم',
+    'removePatient': 'إزالة المريض',
+    'removeNote':
+        'ينتهي وصولك إلى هذا المريض ويخرج من قائمتك. لا تُحذف البيانات على هاتف المريض؛ تتطلب المتابعة مجددًا رمز دعوة جديدًا.',
     'deletedName':
         'تم حذف {name}. انتهى وصولك إلى هذا المريض؛ لم يعد السوار يظهر في قائمتك.',
     'birthDate': 'تاريخ الميلاد',
@@ -984,6 +1199,108 @@ class ClinicText {
     'tasksMore': '{n} مهام أخرى في سجلات المرضى.',
     // HL7
     'downloadHl7': 'تنزيل HL7 v2',
+    'emailUnconfirmed':
+        'لم يتم تأكيد بريدك الإلكتروني. افتح الرابط الذي أرسلناه إلى {email}.',
+    'emailConfirmedBadge': 'البريد مؤكَّد',
+    'emailNotConfirmed': 'البريد غير مؤكَّد',
+    'resendConfirm': 'أعد إرسال رابط التأكيد',
+    'confirmSent': 'أُرسل رابط التأكيد إلى {email}.',
+    'confirmSendFailed': 'تعذّر إرسال البريد. حاول مجددًا بعد قليل.',
+    'confirmMailSubject': 'Bileklik: أكّد بريدك الإلكتروني',
+    'confirmMailBody':
+        'مرحبًا {name}،\n\nافتح هذا الرابط لتأكيد البريد الإلكتروني لحسابك في بوابة الأطباء Bileklik:\n{link}\n\nالرابط صالح لمدة 48 ساعة. إن لم تُنشئ هذا الحساب فتجاهل هذه الرسالة.',
+    'confirmDoneTitle': 'تم تأكيد بريدك الإلكتروني',
+    'confirmDoneBody':
+        'لتوثيق حسابك سيتحقق مدير البوابة من هويتك وبيانات ترخيصك. بعد التوثيق يمكنك إنشاء دعوات للمرضى.',
+    'confirmBadTitle': 'رابط غير صالح',
+    'confirmBadBody':
+        'انتهت صلاحية الرابط أو استُخدم من قبل. اطلب رابطًا جديدًا من صفحة حسابي.',
+    'toPanel': 'انتقل إلى اللوحة',
+    'inviteBlocked':
+        'لا يمكنك إنشاء دعوات أو رموز للمرضى حتى يوثّق مدير البوابة حسابك. تأكد من إدخال رقم الترخيص والمؤسسة في صفحة حسابي.',
+    'adminTitle': 'إدارة البوابة',
+    'adminLoginIntro':
+        'سجّل الدخول بمفتاح المدير. المفتاح موجود في متغير البيئة PORTAL_ADMIN_TOKEN على الخادم.',
+    'adminKey': 'مفتاح المدير',
+    'adminSignIn': 'تسجيل الدخول',
+    'adminBadKey': 'المفتاح غير صحيح.',
+    'adminIntro':
+        'جميع الحسابات والمجموعات في البوابة. وثّق حساب الطبيب أو المؤسسة المسجّل ذاتيًا بعد التحقق من الهوية ورقم الترخيص من مصدر رسمي. يمكن للحساب الموثّق إنشاء دعوات للمرضى.',
+    'adminPending': 'بانتظار التوثيق',
+    'adminVerified': 'موثّق',
+    'adminNone': 'لا توجد حسابات في هذه القائمة.',
+    'adminVerify': 'وثّق',
+    'adminRevoke': 'إلغاء التوثيق',
+    'adminVerifiedNotice': 'تم توثيق {name}.',
+    'adminRevokedNotice': 'أُلغي توثيق {name}.',
+    'adminSignOut': 'خروج',
+    'adminColAccount': 'الحساب',
+    'adminColEmail': 'البريد الإلكتروني',
+    'adminColAction': 'الإجراء',
+    'adminRevokeNote':
+        'بعد الإلغاء لا يستطيع الحساب إنشاء دعوات جديدة؛ وتبقى موافقات المرضى السابقة.',
+    'adminOffTitle': 'صفحة الإدارة معطّلة',
+    'adminOffBody':
+        'لم يُعرَّف متغير البيئة PORTAL_ADMIN_TOKEN على الخادم أو أنه أقصر من 16 حرفًا. أضفه بقيمة لا تقل عن 16 حرفًا في تبويب Environment للخدمة على Render؛ بعد إعادة تشغيل الخدمة يظهر نموذج الدخول في هذه الصفحة.',
+    'adminTabClinicians': 'الأطباء والمؤسسات',
+    'adminTabPatients': 'حسابات المرضى',
+    'adminTabFamily': 'حسابات العائلة',
+    'adminTabGroups': 'المجموعات',
+    'adminSearch': 'بحث',
+    'adminSearchHint': 'الاسم أو البريد أو المؤسسة أو المعرّف',
+    'adminColStatus': 'الحالة',
+    'adminColConsents': 'الموافقات السارية',
+    'adminColData': 'القياسات',
+    'adminColGroups': 'المجموعات',
+    'adminColGroup': 'المجموعة',
+    'adminColOwner': 'المالك',
+    'adminColMembers': 'الأعضاء',
+    'adminStatusActive': 'نشط',
+    'adminStatusSuspended': 'معلّق',
+    'adminStatusUnverified': 'غير موثّق',
+    'adminSuspend': 'تعليق',
+    'adminUnsuspend': 'رفع التعليق',
+    'adminManage': 'إدارة',
+    'adminDelete': 'حذف',
+    'adminSave': 'حفظ',
+    'adminBack': 'العودة إلى القائمة',
+    'adminEditTitle': 'بيانات الحساب',
+    'adminSuspendedNotice':
+        'تم تعليق {name}. لا يمكنه دخول اللوحة أو الوصول إلى البوابة من التطبيق؛ تبقى بياناته وموافقاته.',
+    'adminUnsuspendedNotice': '{name} نشط من جديد.',
+    'adminSavedNotice': 'تم حفظ {name}.',
+    'adminDeletedNotice': 'تم حذف {name}.',
+    'adminGroupDeletedNotice': 'تم حذف المجموعة {name}.',
+    'adminEmailTaken': 'هذا البريد غير صالح أو مستخدم في حساب آخر.',
+    'adminNameRequired': 'لا يمكن أن يكون الاسم فارغًا.',
+    'adminPatientLabel': 'مريض {id}',
+    'adminPatientNote':
+        'حسابات المرضى بأسماء مستعارة؛ لا تحفظ البوابة أسماءهم. لا توجد بيانات للتعديل.',
+    'adminSuspendNote':
+        'لا يمكن للحساب المعلّق دخول اللوحة أو الوصول إلى البوابة من التطبيق؛ تبقى بياناته وموافقاته وسجلاته. عند رفع التعليق يستمر من حيث توقف.',
+    'adminDeleteTitle': 'حذف {name}؟',
+    'adminDeleteGroupTitle': 'حذف المجموعة {name}؟',
+    'adminDeleteIntro': 'لا يمكن التراجع عن هذا. عند الحذف:',
+    'adminDeleteAccount':
+        'يُحذف الحساب ومفاتيح الجلسة وكلمة المرور ورمز الاسترداد؛ لا يمكن الدخول بهذا الحساب مرة أخرى.',
+    'adminDeletePatientData':
+        'تُحذف {count} من القياسات وتنبيهاتها؛ وتنتهي {consents} من الموافقات السارية التي منحها، فلا يرى الأطباء والعائلة هذه البيانات بعد الآن.',
+    'adminDeleteConsentsActor':
+        'تنتهي {count} من الموافقات السارية الممنوحة لهذا الحساب؛ ولا يرى بيانات المرضى بعد الآن.',
+    'adminDeleteRecords':
+        'تُحذف {count} من سجلات المرضى مع ملاحظاتها ومهامها وتنبيهاتها ورموز الدعوة. لا تُحذف بيانات السوار للمرضى.',
+    'adminDeleteGroups':
+        'تُحذف {count} من المجموعات التي يملكها ويُزال من {members} من عضويات المجموعات.',
+    'adminDeleteAudit':
+        'تبقى سجلات الوصول (من رأى ماذا ومتى) بسبب واجب الحفظ القانوني.',
+    'adminDeleteGroupBody':
+        'تُحذف المجموعة و{count} من عضوياتها؛ وتنتهي المشاركة عبر المجموعة. لا تُحذف حسابات الأعضاء.',
+    'adminDeleteType': 'اكتب {word} للتأكيد',
+    'adminDeleteWord': 'حذف',
+    'adminDeleteWrong': 'كلمة التأكيد غير مطابقة؛ لم يُحذف شيء.',
+    'adminDeleteConfirm': 'حذف نهائي',
+    'accountSuspended':
+        'علّق مدير البوابة هذا الحساب. تواصل مع المدير للمساعدة.',
   });
 
   static const de = ClinicText._('de', {
@@ -1018,7 +1335,7 @@ class ClinicText {
     'tooManyAttempts':
         'Zu viele Fehlversuche. Versuchen Sie es in 15 Minuten erneut.',
     'unverified':
-        'Ihr Konto ist noch nicht verifiziert. Ihre Patienten sehen diesen Hinweis auf dem Einladungsbildschirm; wenden Sie sich zur Verifizierung an die Portalverwaltung.',
+        'Ihr Konto ist noch nicht verifiziert. Bis die Portalverwaltung Ihre Identität und Approbation geprüft hat, können Sie keine Patienteneinladungen oder Codes erstellen.',
     'verified': 'Verifiziertes Konto',
     'notVerified': 'Nicht verifiziert',
     'myAccount': 'Mein Konto',
@@ -1045,6 +1362,9 @@ class ClinicText {
     'nameForLink':
         'Geben Sie der Verbindung {id} einen Namen. Nach dem Anlegen der Akte zeigt die Liste diesen Namen.',
     'addName': 'Namen hinzufügen',
+    'removePatient': 'Patient entfernen',
+    'removeNote':
+        'Ihr Zugriff auf diesen Patienten endet und er verschwindet aus Ihrer Liste. Daten auf dem Telefon des Patienten werden nicht gelöscht; für eine erneute Betreuung ist ein neuer Einladungscode nötig.',
     'deletedName':
         '{name} wurde gelöscht. Ihr Zugriff auf diesen Patienten ist beendet; das Armband erscheint nicht mehr in Ihrer Liste.',
     'birthDate': 'Geburtsdatum',
@@ -1307,5 +1627,111 @@ class ClinicText {
     'tasksMore': '{n} weitere Aufgaben in den Patientenakten.',
     // HL7
     'downloadHl7': 'HL7 v2 herunterladen',
+    'emailUnconfirmed':
+        'Ihre E-Mail-Adresse ist nicht bestätigt. Öffnen Sie den Link, den wir an {email} gesendet haben.',
+    'emailConfirmedBadge': 'E-Mail bestätigt',
+    'emailNotConfirmed': 'E-Mail nicht bestätigt',
+    'resendConfirm': 'Bestätigungslink erneut senden',
+    'confirmSent': 'Bestätigungslink an {email} gesendet.',
+    'confirmSendFailed':
+        'Die E-Mail konnte nicht gesendet werden. Versuchen Sie es gleich noch einmal.',
+    'confirmMailSubject': 'Bileklik: Bestätigen Sie Ihre E-Mail-Adresse',
+    'confirmMailBody':
+        'Hallo {name},\n\nÖffnen Sie diesen Link, um die E-Mail-Adresse Ihres Kontos im Bileklik-Arztportal zu bestätigen:\n{link}\n\nDer Link ist 48 Stunden gültig. Wenn Sie dieses Konto nicht angelegt haben, ignorieren Sie diese E-Mail.',
+    'confirmDoneTitle': 'Ihre E-Mail-Adresse ist bestätigt',
+    'confirmDoneBody':
+        'Zur Verifizierung prüft die Portalverwaltung Ihre Identität und Approbationsdaten. Danach können Sie Patienteneinladungen erstellen.',
+    'confirmBadTitle': 'Ungültiger Link',
+    'confirmBadBody':
+        'Der Link ist abgelaufen oder wurde schon verwendet. Fordern Sie auf der Seite „Mein Konto“ einen neuen Link an.',
+    'toPanel': 'Zum Panel',
+    'inviteBlocked':
+        'Bis die Portalverwaltung Ihr Konto verifiziert, können Sie keine Einladungen oder Patientencodes erstellen. Achten Sie darauf, dass Approbationsnummer und Einrichtung unter „Mein Konto“ eingetragen sind.',
+    'adminTitle': 'Portalverwaltung',
+    'adminLoginIntro':
+        'Melden Sie sich mit dem Verwaltungsschlüssel an. Der Schlüssel steht in der Umgebungsvariable PORTAL_ADMIN_TOKEN des Servers.',
+    'adminKey': 'Verwaltungsschlüssel',
+    'adminSignIn': 'Anmelden',
+    'adminBadKey': 'Falscher Schlüssel.',
+    'adminIntro':
+        'Alle Konten und Gruppen im Portal. Verifizieren Sie selbst registrierte Ärzte und Einrichtungen erst, nachdem Sie Identität und Approbationsnummer an einer offiziellen Quelle geprüft haben. Ein verifiziertes Konto kann Patienteneinladungen erstellen.',
+    'adminPending': 'Wartet auf Verifizierung',
+    'adminVerified': 'Verifiziert',
+    'adminNone': 'Keine Konten in dieser Liste.',
+    'adminVerify': 'Verifizieren',
+    'adminRevoke': 'Verifizierung zurücknehmen',
+    'adminVerifiedNotice': '{name} verifiziert.',
+    'adminRevokedNotice': 'Verifizierung für {name} zurückgenommen.',
+    'adminSignOut': 'Abmelden',
+    'adminColAccount': 'Konto',
+    'adminColEmail': 'E-Mail',
+    'adminColAction': 'Aktion',
+    'adminRevokeNote':
+        'Nach dem Zurücknehmen kann das Konto keine neuen Einladungen erstellen; bereits erteilte Einwilligungen bleiben bestehen.',
+    'adminOffTitle': 'Verwaltungsseite ist deaktiviert',
+    'adminOffBody':
+        'Auf dem Server ist die Umgebungsvariable PORTAL_ADMIN_TOKEN nicht gesetzt oder kürzer als 16 Zeichen. Legen Sie sie im Tab „Environment“ des Dienstes bei Render mit mindestens 16 Zeichen an; nach dem Neustart erscheint hier das Anmeldeformular.',
+    'adminTabClinicians': 'Ärzte und Einrichtungen',
+    'adminTabPatients': 'Patientenkonten',
+    'adminTabFamily': 'Familienkonten',
+    'adminTabGroups': 'Gruppen',
+    'adminSearch': 'Suchen',
+    'adminSearchHint': 'Name, E-Mail, Einrichtung oder ID',
+    'adminColStatus': 'Status',
+    'adminColConsents': 'Laufende Einwilligungen',
+    'adminColData': 'Messungen',
+    'adminColGroups': 'Gruppen',
+    'adminColGroup': 'Gruppe',
+    'adminColOwner': 'Inhaber',
+    'adminColMembers': 'Mitglieder',
+    'adminStatusActive': 'Aktiv',
+    'adminStatusSuspended': 'Gesperrt',
+    'adminStatusUnverified': 'Nicht verifiziert',
+    'adminSuspend': 'Sperren',
+    'adminUnsuspend': 'Sperre aufheben',
+    'adminManage': 'Verwalten',
+    'adminDelete': 'Löschen',
+    'adminSave': 'Speichern',
+    'adminBack': 'Zurück zur Liste',
+    'adminEditTitle': 'Kontodaten',
+    'adminSuspendedNotice':
+        '{name} ist gesperrt und kann sich weder im Panel anmelden noch per App das Portal erreichen; Daten und Einwilligungen bleiben erhalten.',
+    'adminUnsuspendedNotice': '{name} ist wieder aktiv.',
+    'adminSavedNotice': '{name} gespeichert.',
+    'adminDeletedNotice': '{name} gelöscht.',
+    'adminGroupDeletedNotice': 'Gruppe {name} gelöscht.',
+    'adminEmailTaken':
+        'Diese E-Mail ist ungültig oder wird bereits von einem anderen Konto verwendet.',
+    'adminNameRequired': 'Der Name darf nicht leer sein.',
+    'adminPatientLabel': 'Patient {id}',
+    'adminPatientNote':
+        'Patientenkonten sind pseudonym; das Portal speichert keine Namen. Es gibt nichts zu bearbeiten.',
+    'adminSuspendNote':
+        'Ein gesperrtes Konto kann sich weder im Panel anmelden noch per App das Portal erreichen; Daten, Einwilligungen und Akten bleiben erhalten. Nach Aufheben der Sperre geht es dort weiter.',
+    'adminDeleteTitle': '{name} löschen?',
+    'adminDeleteGroupTitle': 'Gruppe {name} löschen?',
+    'adminDeleteIntro':
+        'Dies kann nicht rückgängig gemacht werden. Beim Löschen:',
+    'adminDeleteAccount':
+        'Konto, Sitzungsschlüssel, Passwort und Wiederherstellungscode werden gelöscht; mit diesem Konto ist keine Anmeldung mehr möglich.',
+    'adminDeletePatientData':
+        '{count} Messungen und ihre Warnungen werden gelöscht; {consents} laufende Einwilligungen enden, Ärzte und Familie sehen diese Daten nicht mehr.',
+    'adminDeleteConsentsActor':
+        '{count} laufende Einwilligungen für dieses Konto enden; es sieht keine Patientendaten mehr.',
+    'adminDeleteRecords':
+        '{count} Patientenakten mit Notizen, Aufgaben, Warnungen und Einladungscodes werden gelöscht. Die Armbanddaten der Patienten bleiben.',
+    'adminDeleteGroups':
+        '{count} eigene Gruppen werden gelöscht, und {members} Gruppenmitgliedschaften enden.',
+    'adminDeleteAudit':
+        'Zugriffsprotokolle (wer was wann gesehen hat) bleiben wegen der gesetzlichen Aufbewahrungspflicht erhalten.',
+    'adminDeleteGroupBody':
+        'Die Gruppe und ihre {count} Mitgliedschaften werden gelöscht; das Teilen über die Gruppe endet. Konten der Mitglieder bleiben.',
+    'adminDeleteType': 'Zum Bestätigen {word} eingeben',
+    'adminDeleteWord': 'LÖSCHEN',
+    'adminDeleteWrong':
+        'Das Bestätigungswort stimmt nicht; nichts wurde gelöscht.',
+    'adminDeleteConfirm': 'Endgültig löschen',
+    'accountSuspended':
+        'Dieses Konto wurde von der Portalverwaltung gesperrt. Wenden Sie sich an die Verwaltung.',
   });
 }
