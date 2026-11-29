@@ -323,13 +323,25 @@ ${_PanelUi.pager(m, page, pages, list.length, per, (p) => _h(href(p: p)))}
     final sharing = k == null
         ? ''
         : '<p class="faint small" style="margin:8px 0 0">${_h(t.shared)}: ${_h(PanelApi._scopes(t, k.scopes))}</p>';
+    // Düzenleme ve silme her hasta sayfasının başında görünür; ikisi de
+    // kayıt sayfasında ilgili bölümü açar (silme orada onay ister).
+    final recHref = rec == null
+        ? null
+        : '/panel/records/${_h(Uri.encodeComponent(rec.id))}';
+    final manage = recHref == null
+        ? live
+              ? '<a class="button ghost" href="/panel/patients/$enc/remove">${_h(c['removePatient'])}</a>'
+              : ''
+        : '<a class="button secondary" href="$recHref?edit=1">${_h(c['editRecord'])}</a>'
+              '<a class="button ghost" href="$recHref?del=1">${_h(c['deleteRecord'])}</a>';
     final actions = live
         ? '<div class="actions noprint">'
               '${p.lastData == null ? '' : '<span class="faint small">${_h(m['lastData'])} ${_PanelUi.ago(m, t, p.lastData!, now)}</span>'}'
               '${rec == null ? '<a class="button secondary" href="/panel/records/new?patient=$enc">${_PanelUi.icon('plus', size: 16)} ${_h(c['addName'])}</a>' : ''}'
+              '$manage'
               '${tab == 'report' ? '' : '<a class="button" href="/panel/patients/$enc/report">${_PanelUi.icon('report', size: 16)} ${_h(c['createReport'])}</a>'}</div>'
         : rec != null && pid == null
-        ? '<div class="actions noprint"><span class="faint small">${_h(m['notLinkedYet'])}</span></div>'
+        ? '<div class="actions noprint"><span class="faint small">${_h(m['notLinkedYet'])}</span>$manage</div>'
         : '';
     return '''
 <section class="panel noprint" aria-label="${_h(m['patientHeader'])}">
