@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../../data/community.dart';
 import '../../data/connections.dart';
+import '../../data/portal.dart';
 import '../../l10n/l10n.dart';
 import '../app_shell.dart';
 import '../format.dart';
@@ -118,6 +119,10 @@ class ConnectionDetailScreen extends StatelessWidget {
                   ),
               ],
             ),
+            if (PortalUploader.instance case final uploader?) ...[
+              MenuHeader(l.connUploadTitle),
+              _UploadStatus(uploader: uploader),
+            ],
             const SizedBox(height: 12),
             Padding(
               padding: const EdgeInsetsDirectional.symmetric(horizontal: 4),
@@ -140,6 +145,54 @@ class ConnectionDetailScreen extends StatelessWidget {
           ],
         ),
       ),
+    );
+  }
+}
+
+/// Telefonun ölçümleri portala gönderip göndermediği: son gönderim zamanı
+/// ve sayısı ya da hata; "Şimdi gönder" hemen dener.
+class _UploadStatus extends StatelessWidget {
+  const _UploadStatus({required this.uploader});
+  final PortalUploader uploader;
+
+  @override
+  Widget build(BuildContext context) {
+    final l = context.l10n;
+    final colors = context.colors;
+    return ListenableBuilder(
+      listenable: uploader,
+      builder: (context, _) {
+        final last = uploader.lastSuccess;
+        final failed = uploader.lastError != null;
+        final text = uploader.busy
+            ? l.connUploadBusy
+            : failed
+            ? l.connUploadFailed
+            : last == null
+            ? l.connUploadNever
+            : l.connUploadDone(hhmm(last), uploader.lastCount);
+        return Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Padding(
+              padding: const EdgeInsetsDirectional.symmetric(horizontal: 4),
+              child: Text(
+                text,
+                style: TextStyle(color: failed ? colors.danger : colors.muted),
+              ),
+            ),
+            const SizedBox(height: 8),
+            OutlinedButton.icon(
+              style: OutlinedButton.styleFrom(
+                minimumSize: const Size.fromHeight(48),
+              ),
+              onPressed: uploader.busy ? null : uploader.uploadNow,
+              icon: const Icon(Icons.cloud_upload_outlined),
+              label: Text(l.connUploadNow),
+            ),
+          ],
+        );
+      },
     );
   }
 }

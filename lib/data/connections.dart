@@ -123,6 +123,16 @@ class ConnectionCodeGone extends ConnectionUnavailable {
   const ConnectionCodeGone() : super('kod geçersiz');
 }
 
+/// Kod bulunamadı ve bellekte çalışan test portalı yakın zamanda yeniden
+/// başladı: kod ondan önce üretildiyse silinmiştir.
+class ConnectionServerRestarted extends ConnectionUnavailable {
+  const ConnectionServerRestarted(this.minutes)
+    : super('sunucu yeniden başladı');
+
+  /// Sunucu kaç dakikadır açık.
+  final int minutes;
+}
+
 /// Portal çok fazla hatalı kod denemesi gördü; bir dakika sonra yeniden.
 class ConnectionThrottled extends ConnectionUnavailable {
   const ConnectionThrottled() : super('çok fazla deneme');

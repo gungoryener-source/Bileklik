@@ -245,4 +245,15 @@ void main() {
     p.now = p.now.add(const Duration(days: 29));
     expect(await p.accept('$code', 'patient2'), 201);
   });
+
+  test(
+    'bellekteki sunucu kod bulunamayınca kaç dakikadır açık olduğunu söyler',
+    () async {
+      final p = _Portal();
+      p.now = p.now.add(const Duration(minutes: 7));
+      final r = await p.send('GET', '/invites/YOKBOYLE', bearer: 'patient');
+      expect(r.statusCode, 404);
+      expect(r.headers['x-portal-uptime-minutes'], '7');
+    },
+  );
 }

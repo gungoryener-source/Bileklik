@@ -282,7 +282,10 @@ class PortalConnectionService extends ConnectionService {
       ok: const {200, 404, 429},
     );
     if (r.statusCode == 429) throw const ConnectionThrottled();
-    if (r.statusCode == 404) return null;
+    if (r.statusCode == 404) {
+      _throwIfRestarted(r);
+      return null;
+    }
     return _offer(jsonDecode(r.body) as Map, code: c);
   }
 
@@ -300,14 +303,26 @@ class PortalConnectionService extends ConnectionService {
       ok: const {201, 404, 429},
     );
     if (r.statusCode == 429) throw const ConnectionThrottled();
-    // Kod bu arada doldu ya da başka telefon kullandı.
-    if (r.statusCode == 404) throw const ConnectionCodeGone();
+    // Kod bu arada doldu, başka telefon kullandı ya da sunucu sıfırlandı.
+    if (r.statusCode == 404) {
+      _throwIfRestarted(r);
+      throw const ConnectionCodeGone();
+    }
     final id = (jsonDecode(r.body) as Map)['id'] as String;
     await refresh();
     return _list.firstWhere(
       (c) => c.id == id,
       orElse: () => throw const ConnectionUnavailable('bağlantı listede yok'),
     );
+  }
+
+  /// Bellekteki test portalı son iki saatte yeniden başladıysa kod büyük
+  /// olasılıkla o yüzden yoktur; ekran bunu ayrıca söyler.
+  static void _throwIfRestarted(http.Response r) {
+    final minutes = int.tryParse(r.headers['x-portal-uptime-minutes'] ?? '');
+    if (minutes != null && minutes < 120) {
+      throw ConnectionServerRestarted(minutes);
+    }
   }
 
   @override
@@ -576,12 +591,17 @@ class PortalUploader extends ChangeNotifier {
     required this.store,
     this.community,
     this.debounce = const Duration(seconds: 5),
+    this.chunkSize = 400,
     DateTime Function()? clock,
   }) : _now = clock ?? DateTime.now {
     store.addListener(_schedule);
     connections.addListener(_schedule);
     community?.addListener(_schedule);
   }
+
+  /// Uygulamadaki yükleyici (portal adresi yoksa null); bağlantı ayrıntısı
+  /// ekranı gönderim durumunu buradan gösterir.
+  static PortalUploader? instance;
 
   final PortalClient client;
   final PortalConnectionService connections;
@@ -595,9 +615,22 @@ class PortalUploader extends ChangeNotifier {
   };
   final HealthStore store;
   final Duration debounce;
+
+  /// Bir istekte en çok bu kadar ölçüm gider. Ücretsiz test sunucusu tek
+  /// seferde gelen birkaç MB'lık Bundle'da zaman aşımına düşebiliyor.
+  final int chunkSize;
   final DateTime Function() _now;
   Timer? _timer;
   bool _busy = false;
+
+  /// Gönderim sürüyor mu?
+  bool get busy => _busy;
+
+  /// Son başarılı gönderimin zamanı ve gönderilen ölçüm sayısı.
+  DateTime? lastSuccess;
+  int lastCount = 0;
+
+  /// Son gönderim denemesinin hatası; başarılıysa null.
   Object? lastError;
 
   void _schedule() {
@@ -611,6 +644,7 @@ class PortalUploader extends ChangeNotifier {
     final scopes = _scopes;
     if (scopes.isEmpty || _busy) return 0;
     _busy = true;
+    notifyListeners();
     try {
       final to = _now();
       final last = client.credentials.lastPortalUpload;
@@ -629,11 +663,26 @@ class PortalUploader extends ChangeNotifier {
         ),
         {for (final s in scopes) ...fhirCodesFor(s)},
       );
-      final count = (bundle['entry']! as List).length - 1;
-      if (count > 0) await client.request('POST', '/fhir', body: bundle);
+      final entries = bundle['entry']! as List;
+      // İlk kayıt Patient; her parçada yeniden gider (portal kimliği onunla
+      // doğrular). Aynı ölçüm ikinci kez gelirse portal tanır ve atlar.
+      final patient = entries.first;
+      final observations = entries.skip(1).toList();
+      for (var i = 0; i < observations.length; i += chunkSize) {
+        await client.request(
+          'POST',
+          '/fhir',
+          body: {
+            ...bundle,
+            'entry': [patient, ...observations.skip(i).take(chunkSize)],
+          },
+        );
+      }
       await client.credentials.setLastPortalUpload(to);
       lastError = null;
-      return count;
+      lastSuccess = to;
+      lastCount = observations.length;
+      return observations.length;
     } catch (e) {
       lastError = e;
       return 0;
@@ -649,6 +698,7 @@ class PortalUploader extends ChangeNotifier {
     store.removeListener(_schedule);
     connections.removeListener(_schedule);
     community?.removeListener(_schedule);
+    if (identical(instance, this)) instance = null;
     super.dispose();
   }
 }

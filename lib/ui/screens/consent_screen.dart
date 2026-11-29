@@ -47,6 +47,9 @@ class _ConsentScreenState extends State<ConsentScreen> {
       final text = switch (e) {
         ConnectionCodeGone() => l.connCodeInvalid,
         ConnectionThrottled() => l.connTooManyTries,
+        ConnectionServerRestarted(:final minutes) => l.connServerRestarted(
+          minutes,
+        ),
         _ => l.connServerError,
       };
       messenger
