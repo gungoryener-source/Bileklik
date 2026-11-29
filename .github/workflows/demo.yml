@@ -1,7 +1,7 @@
 name: Demo
 
 # Tarayıcıda denenebilir sürüm: uygulama (web, sahte bileklik) ve portal
-# (hekim paneli, sunucusuz). Çıktı demo-site dalına yazılır; main'de ayrıca
+# (hekim paneli, sunucusuz). Çıktı demo-canli dalına yazılır (yalnızca yığının en üstündeki PR); main'de ayrıca
 # GitHub Pages'e yayımlanır (Pages ayarında kaynak "GitHub Actions" seçiliyse).
 on:
   push:
@@ -14,6 +14,7 @@ jobs:
     runs-on: ubuntu-latest
     permissions:
       contents: write
+      pull-requests: read
     steps:
       - uses: actions/checkout@v4
       - uses: subosito/flutter-action@v2
@@ -62,18 +63,27 @@ jobs:
       - uses: actions/upload-pages-artifact@v3
         with:
           path: site
-      - name: demo-site dalına yaz
+      # Yalnızca yığının en üstündeki PR demo dalına yazar; alttaki PR'a
+      # gelen commit üstteki özellikleri canlıdan silmesin.
+      - name: Yayın sırası
+        id: sira
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PR_NUMBER: ${{ github.event.pull_request.number }}
+        run: .github/scripts/yayin-sirasi.sh
+      - name: demo-canli dalına yaz
+        if: steps.sira.outputs.publish == 'true'
         run: |
           cp -r site /tmp/site
           git config user.name "github-actions"
           git config user.email "github-actions@users.noreply.github.com"
-          git checkout --orphan demo-site
+          git checkout --orphan demo-canli
           git rm -rfq --cached .
           find . -mindepth 1 -maxdepth 1 ! -name .git -exec rm -rf {} +
           cp -r /tmp/site/. .
           git add -A
           git commit -qm "Demo: ${GITHUB_SHA::7}"
-          git push -f origin HEAD:demo-site
+          git push -f origin HEAD:demo-canli
 
   pages:
     if: github.event_name != 'pull_request'
