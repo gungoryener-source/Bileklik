@@ -202,8 +202,13 @@ class FakeDevice implements DeviceTransport {
       _reply(Packet.error(bytes.isEmpty ? 0 : bytes[0]).bytes);
       return;
     }
+    if (ignoredCommands.contains(cmd.command)) return;
     scheduleMicrotask(() => _handle(cmd));
   }
+
+  /// Yanıtsız bırakılan komutlar (ör. yazılımı o geçmiş türünü
+  /// desteklemeyen bileklik). Testler için.
+  final Set<int> ignoredCommands = {};
 
   void _handle(Packet cmd) {
     final d = cmd.payload;

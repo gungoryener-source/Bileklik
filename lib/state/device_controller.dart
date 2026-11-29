@@ -51,7 +51,8 @@ class DeviceController extends ChangeNotifier {
     ],
     this.isDemo = false,
     DeviceLog? log,
-  }) : _client = WristbandClient(_transport),
+    Duration commandTimeout = const Duration(seconds: 5),
+  }) : _client = WristbandClient(_transport, timeout: commandTimeout),
        log = log ?? DeviceLog(),
        store = store ?? MemoryHealthStore() {
     _sync = SyncService(_client, this.store);
@@ -68,6 +69,7 @@ class DeviceController extends ChangeNotifier {
     _realtimeSub = _client.realtime.listen((d) {
       live = d;
       lastUpdate = DateTime.now();
+      if (_syncIssue) error = null;
       if (spot case final s?) {
         _onSpot(s, d);
       } else {
@@ -103,7 +105,12 @@ class DeviceController extends ChangeNotifier {
   set error(String? v) {
     _error = v;
     issue = v == null ? null : DeviceIssue.failed;
+    _syncIssue = false;
   }
+
+  /// Gösterilen "iletişim kurulamadı" uyarısı senkrondan mı geldi. Öyleyse
+  /// bileklikten anlık veri gelir gelmez kalkar; uyarı eskimiş olur.
+  bool _syncIssue = false;
 
   /// Son hatanın türü; ekran bunu kullanıcının dilinde gösterir.
   DeviceIssue? issue;
@@ -394,17 +401,45 @@ class DeviceController extends ChangeNotifier {
     notifyListeners();
   }
 
+  /// Bileklikten son birkaç saniyede anlık veri ya da herhangi bir paket
+  /// (pil, saat, geçmiş kaydı…) geldi mi. Geliyorsa
+  /// bileklik konuşuyordur; geçmiş kayıtlarının alınamaması "iletişim
+  /// kurulamadı" diye gösterilmez, yalnızca tanılama kaydına yazılır.
+  /// [since] verilirse o andan beri gelen her paket de sayılır (uzun süren
+  /// bir eşitlemenin başından beri).
+  bool _heardRecently({DateTime? since}) {
+    final now = DateTime.now();
+    bool recent(DateTime? t) =>
+        t != null &&
+        (now.difference(t) < liveGrace || (since != null && t.isAfter(since)));
+    return recent(lastUpdate) || recent(_client.lastHeard);
+  }
+
+  /// Anlık verinin "bileklik konuşuyor" sayıldığı süre.
+  static const liveGrace = Duration(seconds: 15);
+
   /// Bileklikteki geçmiş verileri depoya çeker (yalnızca yeni kayıtlar).
   Future<void> sync() async {
     if (!isConnected || syncing) return;
     syncing = true;
+    final started = DateTime.now();
     error = null;
     notifyListeners();
     try {
-      await _sync.syncAll();
+      final result = await _sync.syncAll();
       lastSync = DateTime.now();
+      for (final f in result.failed.entries) {
+        log.error('senkron ${f.key} başarısız: ${f.value}');
+      }
     } catch (e) {
-      error = e.toString();
+      log.error('$e');
+      // Senkron sırasında bağlantı koptuysa bağlantı durumu bunu zaten
+      // gösterir; "iletişim kurulamadı" yalnızca bağlıyken ve bileklik
+      // hiçbir isteğe yanıt vermediyse çıkar.
+      if (isConnected && !_heardRecently(since: started)) {
+        error = e.toString();
+        _syncIssue = true;
+      }
     }
     syncing = false;
     notifyListeners();

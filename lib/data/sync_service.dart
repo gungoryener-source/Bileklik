@@ -4,6 +4,24 @@ import '../device/wristband_client.dart';
 import 'health_store.dart';
 import 'models.dart';
 
+/// Bir senkronun sonucu: çekilemeyen türler ve nedenleri.
+class SyncResult {
+  const SyncResult(this.failed);
+
+  final Map<String, Object> failed;
+}
+
+/// Hiçbir tür çekilemedi; bileklik yanıt vermiyor.
+class SyncFailedException implements Exception {
+  SyncFailedException(this.failed);
+
+  final Map<String, Object> failed;
+
+  @override
+  String toString() =>
+      'senkron başarısız: ${failed.entries.map((e) => '${e.key}: ${e.value}').join('; ')}';
+}
+
 /// Bileklikteki geçmiş verileri çekip depoya yazar.
 ///
 /// Her tür için depodaki son kaydın zamanını gönderir; cihaz yalnızca daha
@@ -14,22 +32,43 @@ class SyncService {
   final WristbandClient client;
   final HealthStore store;
 
-  Future<void> syncAll() async {
-    await _steps();
-    await _heartRate();
-    await _single(HistoryKind.heartRateSingle, MetricType.heartRate);
-    await _single(HistoryKind.spo2, MetricType.spo2);
-    await _hrv();
-    await _temperature();
-    await _sleep();
-    await workouts();
-    // Eski yazılımlı bileklik 0x63'ü desteklemeyebilir; diğer veriler yine
-    // senkronlanmış olur.
+  /// Tüm türleri sırayla çeker. Her tür bağımsızdır: biri yanıtsız kalırsa
+  /// (ör. bilekliğin yazılımı o türü desteklemiyor ya da kayıt uzun sürdü)
+  /// diğerleri yine çekilir. Başarısız türler [SyncResult.failed] içinde
+  /// döner; hiçbiri çekilemediyse bileklikle iletişim yok demektir ve
+  /// [SyncFailedException] fırlatılır.
+  Future<SyncResult> syncAll() async {
+    final failed = <String, Object>{};
+    var ok = 0;
+    Future<void> step(String name, Future<void> Function() run) async {
+      try {
+        await run();
+        ok++;
+      } catch (e) {
+        failed[name] = e;
+      }
+    }
+
+    await step('adım (0x51)', _steps);
+    await step('nabız (0x52)', _heartRate);
+    await step(
+      'tek nabız (0x55)',
+      () => _single(HistoryKind.heartRateSingle, MetricType.heartRate),
+    );
+    await step('SpO2 (0x66)', () => _single(HistoryKind.spo2, MetricType.spo2));
+    await step('HRV (0x56)', _hrv);
+    await step('ısı (0x62)', _temperature);
+    await step('uyku (0x53)', _sleep);
+    await step('egzersiz (0x5C)', workouts);
+    // Eski yazılımlı bileklik 0x63'ü desteklemeyebilir; PPI olmaması
+    // senkronu başarısız saymaz.
     try {
       await _ppi();
-    } on DeviceCommandException {
-      // PPI yok sayılır.
+    } catch (_) {}
+    if (ok == 0 && failed.isNotEmpty) {
+      throw SyncFailedException(failed);
     }
+    return SyncResult(failed);
   }
 
   /// Atımdan atıma aralıklar: her aralık, atımın bittiği anla saklanır.
