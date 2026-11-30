@@ -72,11 +72,7 @@ void main() {
 
   /// Hasta hesabı, hekim, davet, rıza ve iki ölçüm.
   Future<(EncryptedPortalStore, String)> seeded() async {
-    final store = await EncryptedPortalStore.open(
-      file,
-      _key,
-      random: Random(1),
-    );
+    final store = await EncryptedPortalStore.open(file, _key, random: Random(1));
     store.addAccount(
       const Account(
         id: 'dr-1',
@@ -95,10 +91,7 @@ void main() {
     );
     expect(s1, 201);
     final token = (reg! as Map)['token'] as String;
-    expect(
-      (await _call(api, 'POST', '/fhir', token: token, body: _bundle())).$1,
-      200,
-    );
+    expect((await _call(api, 'POST', '/fhir', token: token, body: _bundle())).$1, 200);
     final (_, invite) = await _call(
       api,
       'POST',
@@ -139,10 +132,7 @@ void main() {
     final (_, token) = await seeded();
     final again = await EncryptedPortalStore.open(file, _key);
     expect(again.accountByToken(token)!.id, _patientId);
-    expect(
-      again.accountByToken('doctor-token')!.organization,
-      'Kardiyoloji Polikliniği',
-    );
+    expect(again.accountByToken('doctor-token')!.organization, 'Kardiyoloji Polikliniği');
     expect(again.observations(_patientId), hasLength(2));
     final consent = again.consentsForPatient(_patientId).single;
     expect(consent.scopes, {ShareScope.heartRate});
@@ -176,15 +166,7 @@ void main() {
   test('dosyada açık metin ve oturum anahtarı yok', () async {
     final (store, token) = await seeded();
     final raw = await file.readAsString();
-    for (final secret in [
-      _patientId,
-      '8867-4',
-      'Ayşe',
-      'Ritim',
-      token,
-      'doctor-token',
-      'Grafik',
-    ]) {
+    for (final secret in [_patientId, '8867-4', 'Ayşe', 'Ritim', token, 'doctor-token', 'Grafik']) {
       expect(raw, isNot(contains(secret)), reason: secret);
     }
     // Çözülmüş olaylarda bile anahtarın kendisi değil özeti var.
@@ -208,54 +190,37 @@ void main() {
 
   test('rıza geri alınması kalıcıdır', () async {
     final (store, token) = await seeded();
-    final api = PortalApi(
-      store,
-      clock: () => _t0.add(const Duration(hours: 1)),
-    );
+    final api = PortalApi(store, clock: () => _t0.add(const Duration(hours: 1)));
     final id = store.consentsForPatient(_patientId).single.id;
     expect((await _call(api, 'DELETE', '/consents/$id', token: token)).$1, 200);
     await store.flush();
     final again = await EncryptedPortalStore.open(file, _key);
-    expect(
-      again.consent(id)!.activeAt(_t0.add(const Duration(hours: 2))),
-      isFalse,
-    );
+    expect(again.consent(id)!.activeAt(_t0.add(const Duration(hours: 2))), isFalse);
   });
 
-  test(
-    'unutulma hakkı: ölçümler dosyadan da silinir, kayıtlar kalır',
-    () async {
-      final (store, token) = await seeded();
-      final before = store.eventCount;
-      final api = PortalApi(store, clock: () => _t0);
-      expect(
-        (await _call(
-          api,
-          'DELETE',
-          '/patients/$_patientId/data',
-          token: token,
-        )).$1,
-        200,
-      );
-      await store.flush();
-      // İki ölçüm olayı çıktı; rıza bitişi ve erişim kaydı eklendi.
-      expect(store.eventCount, before - 2 + 2);
-      expect(await file.exists(), isTrue);
-      expect(File('${file.path}.tmp').existsSync(), isFalse);
+  test('unutulma hakkı: ölçümler dosyadan da silinir, kayıtlar kalır', () async {
+    final (store, token) = await seeded();
+    final before = store.eventCount;
+    final api = PortalApi(store, clock: () => _t0);
+    expect(
+      (await _call(api, 'DELETE', '/patients/$_patientId/data', token: token)).$1,
+      200,
+    );
+    await store.flush();
+    // İki ölçüm olayı çıktı; rıza bitişi ve erişim kaydı eklendi.
+    expect(store.eventCount, before - 2 + 2);
+    expect(await file.exists(), isTrue);
+    expect(File('${file.path}.tmp').existsSync(), isFalse);
 
-      final again = await EncryptedPortalStore.open(file, _key);
-      expect(again.observations(_patientId), isEmpty);
-      expect(
-        again.consentsForPatient(_patientId).single.activeAt(_t0),
-        isFalse,
-      );
-      expect(
-        again.auditForPatient(_patientId).map((e) => e.action),
-        contains(AuditAction.delete),
-      );
-      expect(again.eventCount, store.eventCount);
-    },
-  );
+    final again = await EncryptedPortalStore.open(file, _key);
+    expect(again.observations(_patientId), isEmpty);
+    expect(again.consentsForPatient(_patientId).single.activeAt(_t0), isFalse);
+    expect(
+      again.auditForPatient(_patientId).map((e) => e.action),
+      contains(AuditAction.delete),
+    );
+    expect(again.eventCount, store.eventCount);
+  });
 
   test('anahtar değişimi ve kurtarma kodu kalıcıdır', () async {
     final (store, token) = await seeded();
