@@ -324,7 +324,9 @@ sürümü (`/uygulama/`), açılış sayfası, `Dockerfile` ve `render.yaml`.
    - `/panel`: hekim paneli (`demo@bileklik.app` / `demo-sifre-2026`)
 
 Ücretsiz planda servis 15 dakika boş kalınca uyur; ilk istek yaklaşık bir
-dakika sürer. Veriler bellekte tutulur, yeniden başlayınca deneme verisiyle
-sıfırlanır. Kalıcı veri için diskli bir planda `PORTAL_KEY` ve `PORTAL_DATA`
-verin (`--new-key` ile anahtar üretilir).
+dakika sürer. `DATABASE_URL` verilmezse veriler bellekte tutulur, yeniden
+başlayınca deneme verisiyle sıfırlanır. Ücretsiz planda kalıcı veri için
+`DATABASE_URL` (Neon PostgreSQL) ve `PORTAL_KEY` verin: adımlar
+`docs/portal-veritabani.md`. Diskli planda `PORTAL_KEY` ve `PORTAL_DATA` de
+çalışır (`--new-key` ile anahtar üretilir).
 

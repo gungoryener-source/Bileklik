@@ -79,8 +79,8 @@ Ek denemeler: aynı kodu ikinci bir telefona yazın (reddedilir); kod
 beklerken **Davet kodu oluştur** ile yenisini üretin (eskisi geçersiz olur).
 
 Not: ücretsiz Render planında sunucu uyuyunca bellekteki hesaplar ve
-kayıtlar sıfırlanır; deneme aynı oturumda yapılmalıdır. Kalıcılık için
-`docs/topluluk-canli.md` içindeki disk ve `PORTAL_KEY` adımları.
+kayıtlar sıfırlanır; deneme aynı oturumda yapılmalıdır. Ücretsiz planda
+kalıcılık için `DATABASE_URL` + `PORTAL_KEY` (`docs/portal-veritabani.md`).
 
 ## Hekim hesabını doğrulama
 
@@ -146,6 +146,7 @@ e-postanın teyitli olup olmadığı görünür; doğrulamadan önce bakın.
 
 Ücretsiz Render'daki test portalı verileri bellekte tutar: servis uyuyup
 uyanınca hesaplar ve doğrulamalar silinir, hekimin yeniden kaydolması
-gerekir. Kalıcı kullanım için ücretli plan, disk ve `PORTAL_KEY` /
-`PORTAL_DATA` gerekir (`docs/topluluk-canli.md`). Kalıcı depoda sunucu
+gerekir. Kalıcı kullanım için `DATABASE_URL` + `PORTAL_KEY` (ücretsiz Neon,
+`docs/portal-veritabani.md`) ya da diskli planda `PORTAL_KEY` /
+`PORTAL_DATA` (`docs/topluluk-canli.md`). Kalıcı depoda sunucu
 komutu da çalışır: `dart run bin/server.dart --verify-clinician=<e-posta>`.

@@ -32,7 +32,9 @@ kendiliğinden yeniden yayına alır. Sağlık kontrolü: `https://<adres>/healt
 Ücretsiz planda sunucu `PORTAL_DEMO=1` ile bellekte çalışır: 15 dakika boşta
 kalınca uyur, uyanınca gruplar ve hesaplar sıfırlanır. Uygulama bunu fark
 edince hesabı kendiliğinden yeniden açar, ama gruplar yeniden kurulmalıdır.
-Deneme için yeterlidir. Kalıcı olması için:
+Deneme için yeterlidir. Ücretsiz planda kalıcı olması için harici ücretsiz
+veritabanı (Neon) bağlayın: `DATABASE_URL` ve `PORTAL_KEY`, adımlar
+`docs/portal-veritabani.md`. Diskli ücretli plan da olur:
 
 1. Render'da servisi ücretli bir plana alın ve Disks bölümünden disk ekleyin
    (Mount path: `/var/data`).

@@ -99,7 +99,10 @@ Map<String, Object?> _bundle() => {
         'resource': {
           'resourceType': 'Observation',
           'identifier': [
-            {'system': 'https://bileklik.app/fhir/observation', 'value': '$kind-$i'},
+            {
+              'system': 'https://bileklik.app/fhir/observation',
+              'value': '$kind-$i',
+            },
           ],
           'status': 'final',
           'code': {
@@ -108,8 +111,9 @@ Map<String, Object?> _bundle() => {
             ],
           },
           'subject': {'reference': 'urn:uuid:$_patientId'},
-          'effectiveDateTime':
-              _now.subtract(Duration(hours: i)).toIso8601String(),
+          'effectiveDateTime': _now
+              .subtract(Duration(hours: i))
+              .toIso8601String(),
           'valueQuantity': {'value': v, 'unit': unit},
         },
       },
@@ -117,22 +121,36 @@ Map<String, Object?> _bundle() => {
 };
 
 void main() {
-  test('girişsiz panel giriş formunu gösterir; yanlış anahtar reddedilir', () async {
-    final p = _Portal();
-    final r = await p.send('GET', '/panel');
-    expect(r.statusCode, 200);
-    expect(r.headers['content-type'], startsWith('text/html'));
-    expect(r.headers['content-security-policy'], contains("default-src 'none'"));
-    expect(await r.readAsString(), contains('name="token"'));
+  test(
+    'girişsiz panel giriş formunu gösterir; yanlış anahtar reddedilir',
+    () async {
+      final p = _Portal();
+      final r = await p.send('GET', '/panel');
+      expect(r.statusCode, 200);
+      expect(r.headers['content-type'], startsWith('text/html'));
+      expect(
+        r.headers['content-security-policy'],
+        contains("default-src 'none'"),
+      );
+      expect(await r.readAsString(), contains('name="token"'));
 
-    final bad = await p.send('POST', '/panel/login', form: {'token': 'yanlis'});
-    expect(bad.statusCode, 401);
-    expect(await bad.readAsString(), contains('Anahtar geçersiz'));
+      final bad = await p.send(
+        'POST',
+        '/panel/login',
+        form: {'token': 'yanlis'},
+      );
+      expect(bad.statusCode, 401);
+      expect(await bad.readAsString(), contains('Anahtar geçersiz'));
 
-    // Hasta paneli kullanamaz.
-    final patient = await p.send('POST', '/panel/login', form: {'token': 'patient'});
-    expect(patient.statusCode, 401);
-  });
+      // Hasta paneli kullanamaz.
+      final patient = await p.send(
+        'POST',
+        '/panel/login',
+        form: {'token': 'patient'},
+      );
+      expect(patient.statusCode, 401);
+    },
+  );
 
   test('hekim davet oluşturur; CSRF olmadan oluşturamaz', () async {
     final p = _Portal();
@@ -163,9 +181,9 @@ void main() {
       },
     );
     expect(r.statusCode, 201);
-    final code = RegExp(r'class="code">([A-Z2-9]{7})<')
-        .firstMatch(await r.readAsString())!
-        .group(1)!;
+    final code = RegExp(
+      r'class="code">([A-Z2-9]{7})<',
+    ).firstMatch(await r.readAsString())!.group(1)!;
     final invite = p.store.invite(code)!;
     expect(invite.actorId, 'dr-1');
     expect(invite.requested, {ShareScope.heartRate, ShareScope.ecg});
@@ -180,67 +198,79 @@ void main() {
     expect(empty.statusCode, 400);
   });
 
-  test('hasta sayfası yalnızca rızadaki türleri gösterir ve kayda geçer', () async {
-    final p = _Portal();
-    final cookie = await p.login('doctor');
-    final home = await p.page('/panel', cookie);
-    final created = await p.send(
-      'POST',
-      '/panel/invites',
-      cookie: cookie,
-      form: {
-        'csrf': _Portal.csrf(home),
-        'purpose': 'Ritim takibi',
-        'scope': ['heartRate', 'spo2'],
-        'days': '30',
-      },
-    );
-    final code = RegExp(r'class="code">([A-Z2-9]{7})<')
-        .firstMatch(await created.readAsString())!
-        .group(1)!;
+  test(
+    'hasta sayfası yalnızca rızadaki türleri gösterir ve kayda geçer',
+    () async {
+      final p = _Portal();
+      final cookie = await p.login('doctor');
+      final home = await p.page('/panel', cookie);
+      final created = await p.send(
+        'POST',
+        '/panel/invites',
+        cookie: cookie,
+        form: {
+          'csrf': _Portal.csrf(home),
+          'purpose': 'Ritim takibi',
+          'scope': ['heartRate', 'spo2'],
+          'days': '30',
+        },
+      );
+      final code = RegExp(
+        r'class="code">([A-Z2-9]{7})<',
+      ).firstMatch(await created.readAsString())!.group(1)!;
 
-    // Hasta yalnızca nabzı paylaşır ve veri yükler (uygulamanın API'si).
-    final accept = await p.send(
-      'POST',
-      '/invites/$code/accept',
-      bearer: 'patient',
-      json: {
-        'scopes': ['heartRate'],
-      },
-    );
-    expect(accept.statusCode, 201);
-    expect(
-      (await p.send('POST', '/fhir', bearer: 'patient', json: _bundle())).statusCode,
-      200,
-    );
+      // Hasta yalnızca nabzı paylaşır ve veri yükler (uygulamanın API'si).
+      final accept = await p.send(
+        'POST',
+        '/invites/$code/accept',
+        bearer: 'patient',
+        json: {
+          'scopes': ['heartRate'],
+        },
+      );
+      expect(accept.statusCode, 201);
+      expect(
+        (await p.send(
+          'POST',
+          '/fhir',
+          bearer: 'patient',
+          json: _bundle(),
+        )).statusCode,
+        200,
+      );
 
-    final list = await p.page('/panel/patients', cookie);
-    expect(list, contains('>6f1c2a3e</a>'), reason: 'ekranda kısa kimlik');
+      final list = await p.page('/panel/patients', cookie);
+      expect(list, contains('>6f1c2a3e</a>'), reason: 'ekranda kısa kimlik');
 
-    final detail = await p.page('/panel/patients/$_patientId', cookie);
-    expect(detail, contains('Nabız'));
-    expect(detail, contains('72 atım/dk'));
-    expect(detail, contains('<svg class="spark'));
-    expect(detail, isNot(contains('SpO2</h2>')), reason: 'SpO2 paylaşılmadı');
-    expect(detail, isNot(contains('97 %')));
+      final detail = await p.page('/panel/patients/$_patientId', cookie);
+      expect(detail, contains('Nabız'));
+      expect(detail, contains('72 atım/dk'));
+      expect(detail, contains('<svg class="spark'));
+      expect(detail, isNot(contains('SpO2</h2>')), reason: 'SpO2 paylaşılmadı');
+      expect(detail, isNot(contains('97 %')));
 
-    final reads = p.store
-        .auditForPatient(_patientId)
-        .where((e) => e.action == AuditAction.read && e.actorId == 'dr-1');
-    expect(reads.single.success, isTrue);
-    expect(reads.single.description, contains('2 ölçüm'));
-
-    // Rızası olmayan hekim göremez; deneme kayda geçer.
-    final other = await p.login('stranger');
-    final denied = await p.send('GET', '/panel/patients/$_patientId', cookie: other);
-    expect(denied.statusCode, 403);
-    expect(
-      p.store
+      final reads = p.store
           .auditForPatient(_patientId)
-          .where((e) => e.actorId == 'dr-2' && !e.success),
-      hasLength(1),
-    );
-  });
+          .where((e) => e.action == AuditAction.read && e.actorId == 'dr-1');
+      expect(reads.single.success, isTrue);
+      expect(reads.single.description, contains('2 ölçüm'));
+
+      // Rızası olmayan hekim göremez; deneme kayda geçer.
+      final other = await p.login('stranger');
+      final denied = await p.send(
+        'GET',
+        '/panel/patients/$_patientId',
+        cookie: other,
+      );
+      expect(denied.statusCode, 403);
+      expect(
+        p.store
+            .auditForPatient(_patientId)
+            .where((e) => e.actorId == 'dr-2' && !e.success),
+        hasLength(1),
+      );
+    },
+  );
 
   test('çıkış oturumu kapatır; süresi dolan oturum geçmez', () async {
     var now = _now;
@@ -256,21 +286,29 @@ void main() {
       String? cookie,
       String? body,
     }) async => await api.handler(
-          Request(
-            m,
-            Uri.parse('http://portal.test$path'),
-            headers: {'accept-language': 'tr', 'cookie': ?cookie},
-            body: body,
-          ),
-        );
+      Request(
+        m,
+        Uri.parse('http://portal.test$path'),
+        headers: {'accept-language': 'tr', 'cookie': ?cookie},
+        body: body,
+      ),
+    );
 
     final login = await send('POST', '/panel/login', body: 'token=doctor');
     final cookie = login.headers['set-cookie']!.split(';').first;
-    final home = await (await send('GET', '/panel', cookie: cookie)).readAsString();
+    final home = await (await send(
+      'GET',
+      '/panel',
+      cookie: cookie,
+    )).readAsString();
     expect(home, contains('Çıkış'));
 
     now = now.add(PanelApi.sessionLength);
-    final expired = await (await send('GET', '/panel', cookie: cookie)).readAsString();
+    final expired = await (await send(
+      'GET',
+      '/panel',
+      cookie: cookie,
+    )).readAsString();
     expect(expired, contains('name="token"'));
 
     now = _now;
@@ -285,7 +323,11 @@ void main() {
     );
     expect(out.statusCode, 303);
     expect(out.headers['set-cookie'], contains('Max-Age=0'));
-    final after = await (await send('GET', '/panel', cookie: c2)).readAsString();
+    final after = await (await send(
+      'GET',
+      '/panel',
+      cookie: c2,
+    )).readAsString();
     expect(after, contains('name="token"'));
   });
 
@@ -295,44 +337,59 @@ void main() {
     expect((await p.send('GET', '/health')).statusCode, 200);
   });
 
-  test('panel dört dilde: ?lang çerezde kalır, yoksa tarayıcının dili', () async {
-    final p = _Portal();
-    Future<Response> get(String path, {Map<String, String> headers = const {}}) async =>
-        await p.api.handler(
-          Request('GET', Uri.parse('http://portal.test$path'), headers: headers),
+  test(
+    'panel dört dilde: ?lang çerezde kalır, yoksa tarayıcının dili',
+    () async {
+      final p = _Portal();
+      Future<Response> get(
+        String path, {
+        Map<String, String> headers = const {},
+      }) async => await p.api.handler(
+        Request('GET', Uri.parse('http://portal.test$path'), headers: headers),
+      );
+
+      final de = await get(
+        '/panel',
+        headers: {'accept-language': 'fr-FR, de;q=0.8, en;q=0.5'},
+      );
+      final deHtml = await de.readAsString();
+      expect(deHtml, contains('<html lang="de" dir="ltr">'));
+      expect(deHtml, contains('Sitzungsschlüssel'));
+      expect(de.headers['set-cookie'], isNull);
+
+      final ar = await get('/panel?lang=ar');
+      expect(await ar.readAsString(), contains('<html lang="ar" dir="rtl">'));
+      final langCookie = ar.headers['set-cookie']!;
+      expect(langCookie, startsWith('bk_lang=ar;'));
+
+      // Seçim çerezde kalır; tarayıcı dili ezmez.
+      final again = await get(
+        '/panel',
+        headers: {
+          'cookie': langCookie.split(';').first,
+          'accept-language': 'en',
+        },
+      );
+      expect(await again.readAsString(), contains('مفتاح الجلسة'));
+
+      // Girişten sonra sayfa da seçilen dilde; değerler dile göre biçimlenir.
+      final cookie = await p.login('doctor');
+      final home = await p.page('/panel?lang=en', cookie);
+      expect(home, contains('Monitored patients'));
+      expect(home, contains('Priority patients'));
+      expect(home, contains('Sign out'));
+
+      expect(PanelText.de.number(36.6), '36,6');
+      expect(PanelText.en.number(36.6), '36.6');
+      expect(PanelText.en.duration(452), '7 h 32 min');
+      for (final lang in PanelText.supported) {
+        final t = PanelText.of(lang);
+        expect(
+          t.scopeLabels.keys.toSet(),
+          ShareScope.values.toSet(),
+          reason: lang,
         );
-
-    final de = await get('/panel', headers: {'accept-language': 'fr-FR, de;q=0.8, en;q=0.5'});
-    final deHtml = await de.readAsString();
-    expect(deHtml, contains('<html lang="de" dir="ltr">'));
-    expect(deHtml, contains('Sitzungsschlüssel'));
-    expect(de.headers['set-cookie'], isNull);
-
-    final ar = await get('/panel?lang=ar');
-    expect(await ar.readAsString(), contains('<html lang="ar" dir="rtl">'));
-    final langCookie = ar.headers['set-cookie']!;
-    expect(langCookie, startsWith('bk_lang=ar;'));
-
-    // Seçim çerezde kalır; tarayıcı dili ezmez.
-    final again = await get(
-      '/panel',
-      headers: {'cookie': langCookie.split(';').first, 'accept-language': 'en'},
-    );
-    expect(await again.readAsString(), contains('مفتاح الجلسة'));
-
-    // Girişten sonra sayfa da seçilen dilde; değerler dile göre biçimlenir.
-    final cookie = await p.login('doctor');
-    final home = await p.page('/panel?lang=en', cookie);
-    expect(home, contains('Monitored patients'));
-    expect(home, contains('Priority patients'));
-    expect(home, contains('Sign out'));
-
-    expect(PanelText.de.number(36.6), '36,6');
-    expect(PanelText.en.number(36.6), '36.6');
-    expect(PanelText.en.duration(452), '7 h 32 min');
-    for (final lang in PanelText.supported) {
-      final t = PanelText.of(lang);
-      expect(t.scopeLabels.keys.toSet(), ShareScope.values.toSet(), reason: lang);
-    }
-  });
+      }
+    },
+  );
 }
