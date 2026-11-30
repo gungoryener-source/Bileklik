@@ -5,6 +5,7 @@ import 'dart:math';
 import 'package:crypto/crypto.dart' as crypto;
 import 'package:cryptography/cryptography.dart';
 
+import 'event_log.dart';
 import 'model.dart';
 import 'store.dart';
 
@@ -27,19 +28,24 @@ String tokenHash(String token) =>
 /// - Yanlış anahtar ya da bozuk satır açılışta hata verir; sessizce veri
 ///   kaybedilmez.
 ///
-/// Pilot için tek dosya yeterli; çok kullanıcılı üretimde aynı arayüzün
-/// arkasına PostgreSQL gelebilir.
+/// Satırlar dosyada ([open], `PORTAL_DATA`) ya da veritabanında
+/// ([openLog] + `PostgresEventLog`, `DATABASE_URL`) durur; ikisinde de aynı
+/// şifreli satırlar yazılır.
 class EncryptedPortalStore implements PortalStore {
-  EncryptedPortalStore._(this._file, this._key, {Random? random})
+  EncryptedPortalStore._(this._log, this._key, {Random? random})
     : _random = random ?? Random.secure();
 
-  final File _file;
+  final EventLog _log;
   final SecretKey _key;
   final Random _random;
   final _mem = MemoryPortalStore();
 
   /// Dosyadaki olaylar (çözülmüş). Yeniden yazmada kullanılır.
   final _events = <Map<String, Object?>>[];
+
+  /// Olayın şifreli satırı. Baştan yazmada yeniden şifrelenmez; veritabanı
+  /// yalnızca çıkan satırları siler.
+  final _lineOf = Expando<String>();
 
   Future<void> _pending = Future.value();
 
@@ -52,38 +58,62 @@ class EncryptedPortalStore implements PortalStore {
     return base64.encode(List.generate(32, (_) => r.nextInt(256)));
   }
 
+  /// `PORTAL_KEY` değerinden 32 baytlık anahtar. Base64 ile 32 bayt
+  /// veriyorsa olduğu gibi (`--new-key`, Render'ın "Generate" değeri),
+  /// değilse metnin SHA-256 özeti kullanılır. Boş değer kabul edilmez.
+  static List<int> keyFrom(String value) {
+    final v = value.trim();
+    if (v.isEmpty) throw ArgumentError.value(value, 'PORTAL_KEY', 'boş');
+    try {
+      final raw = base64.decode(v);
+      if (raw.length == 32) return raw;
+    } on FormatException {
+      // Base64 değil: özet kullanılır.
+    }
+    return crypto.sha256.convert(utf8.encode(v)).bytes;
+  }
+
   /// [file] yoksa boş depo açılır. [key] 32 bayt olmalı.
   static Future<EncryptedPortalStore> open(
     File file,
+    List<int> key, {
+    Random? random,
+  }) => openLog(FileEventLog(file), key, random: random);
+
+  /// Satırları [log]'dan okur ve sonrakileri ona yazar.
+  static Future<EncryptedPortalStore> openLog(
+    EventLog log,
     List<int> key, {
     Random? random,
   }) async {
     if (key.length != 32) {
       throw ArgumentError.value(key.length, 'key', '32 bayt olmalı');
     }
-    final store = EncryptedPortalStore._(file, SecretKey(key), random: random);
-    if (await file.exists()) {
-      final lines = await file.readAsLines();
-      for (var i = 0; i < lines.length; i++) {
-        if (lines[i].trim().isEmpty) continue;
-        final Map<String, Object?> event;
-        try {
-          event = await store._decrypt(lines[i]);
-        } catch (e) {
-          throw StateError(
-            'Portal deposu çözülemedi (satır ${i + 1}): anahtar yanlış ya da '
-            'dosya bozuk',
-          );
-        }
-        store._apply(event);
-        store._events.add(event);
+    final store = EncryptedPortalStore._(log, SecretKey(key), random: random);
+    final lines = await log.readAll();
+    for (var i = 0; i < lines.length; i++) {
+      if (lines[i].trim().isEmpty) continue;
+      final Map<String, Object?> event;
+      try {
+        event = await store._decrypt(lines[i]);
+      } catch (e) {
+        throw StateError(
+          'Portal deposu çözülemedi (satır ${i + 1}): anahtar yanlış ya da '
+          'kayıt bozuk',
+        );
       }
+      store._apply(event);
+      store._events.add(event);
+      store._lineOf[event] = lines[i];
     }
     return store;
   }
 
-  /// Bekleyen yazımlar bitince tamamlanır.
-  Future<void> flush() => _pending;
+  /// Bekleyen yazımlar (şifreleme ve dosya/veritabanı) bitince tamamlanır.
+  Future<void> flush() => _pending.then((_) => _log.flush());
+
+  /// Bekleyenleri yazar ve bağlantıyı kapatır (sunucu kapanırken).
+  Future<void> close() => _pending.then((_) => _log.close());
 
   /// Dosyadaki olay sayısı (yeniden yazmadan sonra azalır).
   int get eventCount => _events.length;
@@ -114,24 +144,18 @@ class EncryptedPortalStore implements PortalStore {
     _apply(event);
     _events.add(event);
     _pending = _pending.then((_) async {
-      final line = await _encrypt(event);
-      await _file.parent.create(recursive: true);
-      await _file.writeAsString('$line\n', mode: FileMode.append, flush: true);
+      _log.append(_lineOf[event] ??= await _encrypt(event));
     });
   }
 
-  /// Dosyayı bellekteki olaylardan baştan yazar (geçici dosya + yeniden ad).
+  /// Günlüğü bellekteki olaylardan baştan yazar (dosyada geçici dosya +
+  /// yeniden ad, veritabanında tek işlem).
   void _rewrite() {
     final snapshot = [..._events];
     _pending = _pending.then((_) async {
-      final buffer = StringBuffer();
-      for (final e in snapshot) {
-        buffer.writeln(await _encrypt(e));
-      }
-      await _file.parent.create(recursive: true);
-      final tmp = File('${_file.path}.tmp');
-      await tmp.writeAsString(buffer.toString(), flush: true);
-      await tmp.rename(_file.path);
+      _log.replaceAll([
+        for (final e in snapshot) _lineOf[e] ??= await _encrypt(e),
+      ]);
     });
   }
 

@@ -14,13 +14,20 @@ import 'resend_mailer.dart';
 /// dart run bin/server.dart --demo            # bellekte, deneme hesaplarıyla
 /// dart run bin/server.dart --new-key         # PORTAL_KEY için anahtar üretir
 /// PORTAL_KEY=… PORTAL_DATA=data/portal.log dart run bin/server.dart
+/// PORTAL_KEY=… DATABASE_URL=postgres://… dart run bin/server.dart
 /// PORTAL_KEY=… PORTAL_DATA=… dart run bin/server.dart \
 ///   --add-clinician="Dr. Ayşe Kaya" --org="Kardiyoloji Polikliniği"
 /// ```
 ///
 /// `--demo` deneme verisiyle açılır ([seedDemo]): `demo-doctor` (hekim),
 /// `demo-research` (araştırma), `demo-patient` (hasta) anahtarları; veriler
-/// sunucu kapanınca silinir.
+/// sunucu kapanınca silinir. `DATABASE_URL` ile birlikte verilirse deneme
+/// verisi bir kez kurulur ve sonra veritabanından gelir.
+///
+/// `DATABASE_URL` (PostgreSQL, ör. Neon'un ücretsiz katmanı) verilirse tüm
+/// portal verisi oraya şifreli yazılır ve yeniden başlatmada geri gelir;
+/// `PORTAL_KEY` de gerekir. Verilmezse eski davranış: `PORTAL_DATA` dosyası
+/// ya da bellekte deneme. Adımlar `docs/portal-veritabani.md`.
 /// `--feedback` uygulamadan gelen geri bildirimleri, `--inquiries` sitedeki
 /// iş birliği başvurularını yazar.
 /// `--add-clinician` (araştırma kurumu için ayrıca `--researcher`; isteğe
@@ -37,8 +44,31 @@ Future<void> main(List<String> args) async {
       args.contains('--demo') || Platform.environment['PORTAL_DEMO'] == '1';
   final key = Platform.environment['PORTAL_KEY'];
   final path = Platform.environment['PORTAL_DATA'];
+  final dbUrl = Platform.environment['DATABASE_URL']?.trim() ?? '';
   final PortalStore store;
-  if (key == null || path == null) {
+  if (dbUrl.isNotEmpty) {
+    if (key == null || key.trim().isEmpty) {
+      stderr.writeln(
+        'DATABASE_URL verildi ama PORTAL_KEY yok: veriler şifreli yazılır, '
+        'anahtar gerekli (Render: Environment > PORTAL_KEY > Generate).',
+      );
+      exitCode = 64;
+      return;
+    }
+    if (path != null) {
+      stderr.writeln('DATABASE_URL verildiği için PORTAL_DATA kullanılmıyor.');
+    }
+    final log = PostgresEventLog.fromUrl(dbUrl);
+    final db = await EncryptedPortalStore.openLog(
+      log,
+      EncryptedPortalStore.keyFrom(key),
+    );
+    stdout.writeln(
+      'Portal verisi veritabanında (${log.endpoint.host}, '
+      '${db.eventCount} kayıt).',
+    );
+    store = db;
+  } else if (key == null || path == null) {
     // Anahtar ve dosya verilmediyse yalnızca deneme kipinde, bellekte açılır.
     if (demo) {
       store = MemoryPortalStore();
@@ -51,7 +81,10 @@ Future<void> main(List<String> args) async {
       return;
     }
   } else {
-    store = await EncryptedPortalStore.open(File(path), base64.decode(key));
+    store = await EncryptedPortalStore.open(
+      File(path),
+      EncryptedPortalStore.keyFrom(key),
+    );
   }
 
   // Geri bildirimleri JSON satırları olarak yazar ve çıkar.
@@ -159,6 +192,26 @@ Future<void> main(List<String> args) async {
   final handler = const Pipeline().addMiddleware(logRequests()).addHandler(app);
   final port = int.tryParse(Platform.environment['PORT'] ?? '') ?? 8080;
   final server = await io.serve(handler, InternetAddress.anyIPv4, port);
+  // Yeni sürümde Render önce SIGTERM gönderir: bekleyen yazımlar
+  // dosyaya/veritabanına bitirilip öyle kapanılır.
+  final durable = store;
+  if (durable is EncryptedPortalStore && !Platform.isWindows) {
+    var stopping = false;
+    for (final signal in [ProcessSignal.sigterm, ProcessSignal.sigint]) {
+      signal.watch().listen((_) async {
+        if (stopping) return;
+        stopping = true;
+        await server.close();
+        await durable.close().timeout(
+          const Duration(seconds: 20),
+          onTimeout: () {
+            stderr.writeln('Bekleyen yazımlar 20 sn içinde bitmedi.');
+          },
+        );
+        exit(0);
+      });
+    }
+  }
   stdout.writeln('Portal http://${server.address.host}:${server.port}');
   stdout.writeln(
     'Hekim paneli http://${server.address.host}:${server.port}/panel',
