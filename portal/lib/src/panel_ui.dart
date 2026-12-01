@@ -8,6 +8,7 @@ extension _PanelUi on PanelApi {
 
   /// Çizgi simgeler (24x24, metin rengini alır).
   static const icons = {
+    'expand': 'M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7',
     'overview': 'M3 13h8V3H3zM13 21h8V11h-8zM3 21h8v-6H3zM13 3v6h8V3z',
     'patients':
         'M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM22 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75',

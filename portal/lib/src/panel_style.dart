@@ -321,6 +321,15 @@ td .latest { display: flex; align-items: center; gap: 12px; justify-content: spa
 .chart .hit:hover { fill: rgba(255,255,255,.06); }
 .seg.seg-wrap { max-width: 100%; flex-wrap: wrap; }
 .chart-scroll { overflow-x: auto; overscroll-behavior-x: contain; }
+.m-distance, .m-calories { color: var(--steps); } .m-bmi, .m-bodyFat, .m-muscleMass { color: var(--body); }
+.chart-scroll.wide .chart { max-height: none; }
+.print-only { display: none; }
+.range-pick { display: flex; flex-wrap: wrap; gap: 10px 14px; align-items: flex-end; width: 100%; }
+.range-pick .range-form { display: flex; flex-wrap: wrap; gap: 8px; align-items: flex-end; flex: 0 1 auto; margin: 0; }
+.range-pick .range-form label { display: grid; gap: 2px; font-size: .75rem; color: var(--fg-3); margin: 0; }
+.range-pick .range-form input { margin: 0; min-height: 38px; width: auto; }
+.range-pick .range-form button { min-height: 38px; }
+.chart-page .panel-head .actions { display: flex; flex-wrap: wrap; gap: 8px; margin-inline-start: auto; }
 .chart-legend { display: flex; flex-wrap: wrap; gap: 6px 16px; font-size: .8rem; color: var(--fg-2); margin: 6px 0 0; padding: 0; list-style: none; }
 .chart-legend li { display: inline-flex; align-items: center; gap: 6px; }
 .chart-legend .sw { width: 14px; height: 4px; border-radius: 2px; background: currentColor; }
@@ -554,6 +563,7 @@ ${PortalLocale.switcherCss}
   a.vital .vh { flex-wrap: wrap; row-gap: 4px; }
   a.vital .vh .status { margin-inline-start: 0; }
   .chart-scroll .chart { min-width: 600px; }
+  .chart-scroll.wide .chart { min-width: 760px; }
   .seg { max-width: 100%; overflow-x: auto; }
   .phead .actions { grid-column: 1 / -1; }
   .avatar.lg { width: 52px; height: 52px; font-size: 18px; }
@@ -593,5 +603,18 @@ ${PortalLocale.switcherCss}
   details.daily:not([open]) { display: none; }
   .table-wrap { overflow: visible; }
   a { color: inherit; text-decoration: none; }
+  /* Grafik ekrandakiyle aynı; açık zeminde okunur renkler ve ızgara. */
+  :root { --hrv: #0E7C6B; --oxygen: #0B63A8; --temp: #B25A00; --steps: #3D7A12; --stress: #6B3FB0; --resp: #0B7285; --light: #3B4CC0; --body: #8A6D00; --deep: #2A3590; --rem: #7B2FA8; --awake: #8A6D00; }
+  .chart { max-height: none; }
+  .chart .grid { stroke: #d6d6d6; }
+  .chart .axis { stroke: #888; }
+  .chart .ref { opacity: .12; }
+  .chart .pt.out, .chart .pt.crit { stroke: #fff; }
+  .chart-scroll { overflow: visible; }
+  .chart-scroll .chart { min-width: 0 !important; }
+  .print-only { display: block; }
+  .print-head { margin-bottom: 8px; }
+  .chart-stats { break-inside: avoid; }
+  * { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
 }
 ''';
