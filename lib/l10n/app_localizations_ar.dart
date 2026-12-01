@@ -4589,8 +4589,9 @@ class AppLocalizationsAr extends AppLocalizations {
   String get signOutTitle => 'تسجيل الخروج؟';
 
   @override
-  String get signOutBody =>
-      'تبقى قياساتك ومعلوماتك الشخصية وحسابك في البوابة على هذا الهاتف، ويُقطع الاتصال بالسوار. يعود التطبيق إلى شاشة البداية، وتتابع من حيث توقفت بعد اختيار اللغة.';
+  String signOutBody(String email) {
+    return 'يتم تسجيل خروجك من حسابك على هذا الهاتف ويُقطع الاتصال بالسوار. لا تُحذف قياساتك. للعودة إلى حسابك، سجّل الدخول باستخدام $email في شاشة البداية.';
+  }
 
   @override
   String get deleteAccountTitle => 'حذف حسابك؟';
@@ -4711,4 +4712,34 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get emailLoginLink => 'لديّ حساب: تسجيل الدخول بالبريد الإلكتروني';
+
+  @override
+  String get signOutNeedsEmailTitle => 'اربط بريدًا إلكترونيًا أولًا';
+
+  @override
+  String get signOutNeedsEmailBody =>
+      'بعد تسجيل الخروج، لا يمكنك العودة إلى حسابك إلا عبر البريد الإلكتروني. لم يُربط بريد إلكتروني بحسابك بعد.';
+
+  @override
+  String get signOutLinkEmail => 'ربط البريد الإلكتروني';
+
+  @override
+  String signedOutNote(String email) {
+    return 'سجّلت الخروج من $email. سجّل الدخول بالبريد الإلكتروني للعودة إلى الحساب نفسه. إذا دخلت إلى حساب آخر أو أنشأت حسابًا جديدًا، تُحذف بيانات الحساب السابق من هذا الهاتف.';
+  }
+
+  @override
+  String get newAccountTitle => 'إنشاء حساب جديد؟';
+
+  @override
+  String newAccountBody(String email) {
+    return 'تُحذف من هذا الهاتف قياسات $email ومعلوماته الشخصية وإقران السوار. يبقى الحساب في البوابة، ويمكنك الدخول إليه مجددًا بالبريد الإلكتروني.';
+  }
+
+  @override
+  String get newAccountConfirm => 'إنشاء حساب جديد';
+
+  @override
+  String get emailLoginOtherAccount =>
+      'تم الدخول إلى حساب آخر؛ حُذفت بيانات الحساب السابق من هذا الهاتف.';
 }

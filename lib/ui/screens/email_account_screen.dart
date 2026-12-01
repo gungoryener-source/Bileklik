@@ -189,6 +189,8 @@ class EmailLoginScreen extends StatelessWidget {
             demoCode: service.demoCode,
             actionLabel: l.emailLoginButton,
             sentText: l.emailLoginSent,
+            // Çıkış yapıldıysa aynı hesabın adresi hazır gelir.
+            initialEmail: SettingsScope.of(context).signedOutEmail,
             requestCode: (email) =>
                 service.requestLogin(email, lang: l.localeName),
             verify: service.login,

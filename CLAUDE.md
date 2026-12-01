@@ -152,7 +152,13 @@ UI (lib/ui)  ->  DeviceController (lib/state)  ->  WristbandClient  ->  DeviceTr
   tarihi, cinsiyet, boy `AppSettings` içinde telefonda durur; bileklik
   bağlıyken yaş/cinsiyet/boy/kilo 0x02 ile yazılır. Kilo satırı
   `addBodyEntry`'yi açar. "Çıkış yap" (`signOut`, `lib/state/account_actions.dart`)
-  hiçbir şey silmeden dil seçimine döner; "Hesabı sil" (`deleteAccount`) dilin
+  yalnızca e-posta bağlıyken yapılır; portal anahtarı, kurtarma kodu, takma
+  kimlik ve e-posta telefondan kalkar (`AppSettings.signedOutEmail` işareti
+  kalır), ölçümler ve kişisel bilgiler silinmez. Çıkıştayken `PortalClient`
+  hesap açmaz, `PortalUploader` göndermez. İlk açılışta aynı e-postayla
+  giriş kaldığı yerden sürer (`finishSignIn`); başka hesaba giriş ya da
+  "Devam" ile yeni hesap (onay ister, `startNewAccount`) önceki kişinin
+  telefondaki verilerini siler. "Hesabı sil" (`deleteAccount`) dilin
   onay sözcüğünü (SİL/DELETE/حذف/LÖSCHEN) ister, önce portalda
   `DELETE /patients/<id>` (ulaşılamazsa telefonda hiçbir şey silinmez), sonra
   rızalar, gruplar, eşleşme, ölçümler ve tercihler silinir.

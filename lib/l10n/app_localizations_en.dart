@@ -4626,8 +4626,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get signOutTitle => 'Sign out?';
 
   @override
-  String get signOutBody =>
-      'Your measurements, personal info and portal account stay on this phone; the wristband is disconnected. The app returns to the welcome screen, and you continue where you left off once you choose a language.';
+  String signOutBody(String email) {
+    return 'You are signed out of your account on this phone and the wristband is disconnected. Your measurements are not deleted. To return to your account, sign in with $email on the welcome screen.';
+  }
 
   @override
   String get deleteAccountTitle => 'Delete your account?';
@@ -4748,4 +4749,34 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get emailLoginLink => 'I have an account: sign in with email';
+
+  @override
+  String get signOutNeedsEmailTitle => 'Link an email first';
+
+  @override
+  String get signOutNeedsEmailBody =>
+      'After signing out, you can only return to your account with your email. No email is linked to your account yet.';
+
+  @override
+  String get signOutLinkEmail => 'Link email';
+
+  @override
+  String signedOutNote(String email) {
+    return 'You signed out of $email. Sign in with email to return to the same account. If you sign in to another account or create a new one, the previous account\'s data on this phone is deleted.';
+  }
+
+  @override
+  String get newAccountTitle => 'Create a new account?';
+
+  @override
+  String newAccountBody(String email) {
+    return 'The measurements, personal info and wristband pairing of $email on this phone are deleted. The portal account stays; you can sign in again with email.';
+  }
+
+  @override
+  String get newAccountConfirm => 'Create new account';
+
+  @override
+  String get emailLoginOtherAccount =>
+      'Signed in to another account; the previous account\'s data on this phone was deleted.';
 }

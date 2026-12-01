@@ -4641,8 +4641,9 @@ class AppLocalizationsDe extends AppLocalizations {
   String get signOutTitle => 'Abmelden?';
 
   @override
-  String get signOutBody =>
-      'Messwerte, persönliche Daten und Portalkonto bleiben auf diesem Telefon; das Armband wird getrennt. Die App kehrt zum Startbildschirm zurück, nach der Sprachwahl machen Sie dort weiter, wo Sie aufgehört haben.';
+  String signOutBody(String email) {
+    return 'Sie werden auf diesem Telefon von Ihrem Konto abgemeldet und das Armband wird getrennt. Ihre Messwerte werden nicht gelöscht. Um zu Ihrem Konto zurückzukehren, melden Sie sich auf dem Startbildschirm mit $email an.';
+  }
 
   @override
   String get deleteAccountTitle => 'Konto löschen?';
@@ -4765,4 +4766,34 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get emailLoginLink => 'Ich habe ein Konto: mit E-Mail anmelden';
+
+  @override
+  String get signOutNeedsEmailTitle => 'Zuerst E-Mail verknüpfen';
+
+  @override
+  String get signOutNeedsEmailBody =>
+      'Nach dem Abmelden kommen Sie nur per E-Mail zu Ihrem Konto zurück. Mit Ihrem Konto ist noch keine E-Mail verknüpft.';
+
+  @override
+  String get signOutLinkEmail => 'E-Mail verknüpfen';
+
+  @override
+  String signedOutNote(String email) {
+    return 'Sie haben sich von $email abgemeldet. Melden Sie sich per E-Mail an, um zum selben Konto zurückzukehren. Wenn Sie sich bei einem anderen Konto anmelden oder ein neues erstellen, werden die Daten des vorherigen Kontos auf diesem Telefon gelöscht.';
+  }
+
+  @override
+  String get newAccountTitle => 'Neues Konto erstellen?';
+
+  @override
+  String newAccountBody(String email) {
+    return 'Messwerte, persönliche Daten und Armband-Kopplung von $email werden auf diesem Telefon gelöscht. Das Portalkonto bleibt; Sie können sich per E-Mail wieder anmelden.';
+  }
+
+  @override
+  String get newAccountConfirm => 'Neues Konto erstellen';
+
+  @override
+  String get emailLoginOtherAccount =>
+      'Bei einem anderen Konto angemeldet; die Daten des vorherigen Kontos auf diesem Telefon wurden gelöscht.';
 }

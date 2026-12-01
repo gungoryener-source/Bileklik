@@ -82,7 +82,8 @@ Future<Widget> _start() async {
   if (kIsWeb) {
     unawaited(controller.connect());
   } else if (real) {
-    unawaited(controller.start());
+    // Çıkış yapılmışsa bilekliğe hesaba yeniden girilince bağlanılır.
+    if (settings.signedOutEmail == null) unawaited(controller.start());
     _lifecycle = AppLifecycleListener(onResume: controller.onResumed);
   }
   final portal = _portal(settings, controller);

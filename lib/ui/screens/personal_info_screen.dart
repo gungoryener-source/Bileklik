@@ -214,11 +214,37 @@ class _PersonalInfoScreenState extends State<PersonalInfoScreen> {
     final l = context.l10n;
     final settings = SettingsScope.of(context);
     final device = DeviceScope.of(context);
+    final email = settings.accountEmail;
+    if (email == null) {
+      // E-posta yoksa çıkıştan sonra hesaba dönülemez; önce bağlansın.
+      final link = await showCamDialog<bool>(
+        context: context,
+        builder: (ctx) => AlertDialog(
+          title: Text(l.signOutNeedsEmailTitle),
+          content: Text(l.signOutNeedsEmailBody),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.pop(ctx, false),
+              child: Text(l.actionCancel),
+            ),
+            FilledButton(
+              onPressed: () => Navigator.pop(ctx, true),
+              child: Text(l.signOutLinkEmail),
+            ),
+          ],
+        ),
+      );
+      if (link != true || !mounted) return;
+      await Navigator.of(context).push(
+        MaterialPageRoute<void>(builder: (_) => const EmailAccountScreen()),
+      );
+      return;
+    }
     final ok = await showCamDialog<bool>(
       context: context,
       builder: (ctx) => AlertDialog(
         title: Text(l.signOutTitle),
-        content: Text(l.signOutBody),
+        content: Text(l.signOutBody(email)),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(ctx, false),

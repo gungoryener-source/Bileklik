@@ -1265,7 +1265,7 @@
   "personalSignOut": "Sign out",
   "personalDeviceSaveFailed": "Saved on the phone; couldn’t write it to the wristband.",
   "signOutTitle": "Sign out?",
-  "signOutBody": "Your measurements, personal info and portal account stay on this phone; the wristband is disconnected. The app returns to the welcome screen, and you continue where you left off once you choose a language.",
+  "signOutBody": "You are signed out of your account on this phone and the wristband is disconnected. Your measurements are not deleted. To return to your account, sign in with {email} on the welcome screen.",
   "deleteAccountTitle": "Delete your account?",
   "deleteAccountBody": "All measurements, ECG recordings, personal info and settings on this phone are deleted and the wristband is unpaired. Sharing with doctors, institutions and family ends; your portal account and data are deleted. Access logs are kept because the law requires it. This can’t be undone.",
   "deleteAccountType": "Type {word} to confirm",
@@ -1300,5 +1300,13 @@
   "emailLoginSent": "If this address is linked to an account, we sent a 6-digit code to {email}.",
   "emailLoginButton": "Sign in",
   "emailLoginDone": "Your account is now on this phone.",
-  "emailLoginLink": "I have an account: sign in with email"
+  "emailLoginLink": "I have an account: sign in with email",
+  "signOutNeedsEmailTitle": "Link an email first",
+  "signOutNeedsEmailBody": "After signing out, you can only return to your account with your email. No email is linked to your account yet.",
+  "signOutLinkEmail": "Link email",
+  "signedOutNote": "You signed out of {email}. Sign in with email to return to the same account. If you sign in to another account or create a new one, the previous account's data on this phone is deleted.",
+  "newAccountTitle": "Create a new account?",
+  "newAccountBody": "The measurements, personal info and wristband pairing of {email} on this phone are deleted. The portal account stays; you can sign in again with email.",
+  "newAccountConfirm": "Create new account",
+  "emailLoginOtherAccount": "Signed in to another account; the previous account's data on this phone was deleted."
 }
