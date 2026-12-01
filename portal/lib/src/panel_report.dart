@@ -108,6 +108,19 @@ extension _PanelReport on PanelApi {
       for (final sc in sections) 's=${sc.name}',
     ].join('&');
     final base = '/panel/patients/${esc(Uri.encodeComponent(id))}';
+    final mt = PanelApi._m(r);
+    final chartRange = _ChartRange.ofDays(from, to);
+    // Ekrandaki ve yazdırılan grafik izlemdekiyle aynı çizim ve aralık;
+    // "Geniş görünüm" aynı günlerle geniş grafik sayfasını açar.
+    String chart(ReportMetric metric) {
+      final cm = _ChartMetric.byCode(metric.code);
+      if (cm == null) return '';
+      final parts = _metricChart(t, c, mt, cm, items, chartRange);
+      if (parts.empty) return '';
+      return '<div class="m-${cm.name}">${parts.svg}${parts.legend}</div>'
+          '<p class="noprint small" style="margin:4px 0 0"><a href="$base/chart/${cm.name}?${chartRange.reportQuery}">${PanelApi._h(mt['wideView'])} ›</a></p>';
+    }
+
     final html = StringBuffer()
       ..write('''
 ${_patientHeader(t, c, PanelApi._m(r), _snapshotFor(me, now, patientId: id)!, now, 'report')}
@@ -133,7 +146,7 @@ ${_patientHeader(t, c, PanelApi._m(r), _snapshotFor(me, now, patientId: id)!, no
 <article class="report">
 ''')
       ..write(_reportHeader(t, c, me, id, record, consent, report, sections))
-      ..write(_reportBody(t, c, report, sections))
+      ..write(_reportBody(t, c, report, sections, chart))
       ..write('''
 <section class="card avoid">
 <h2>${esc(c['thresholds'])}</h2>
@@ -266,6 +279,7 @@ ${fact('source', c['sourceValue'])}
     ClinicText c,
     PatientReport report,
     Set<ShareScope> sections,
+    String Function(ReportMetric) chart,
   ) {
     final esc = PanelApi._h;
     if (report.isEmpty) {
@@ -371,11 +385,12 @@ ${fact('source', c['sourceValue'])}
           t,
           c,
           report,
+          chart,
           ReportMetric.heartRate,
           extra: '<dl class="facts">$extra</dl>',
         ),
       );
-      out.write(_metricSection(t, c, report, ReportMetric.hrv));
+      out.write(_metricSection(t, c, report, chart, ReportMetric.hrv));
     }
     for (final (scope, metric) in const [
       (ShareScope.spo2, ReportMetric.spo2),
@@ -384,14 +399,14 @@ ${fact('source', c['sourceValue'])}
       (ShareScope.stress, ReportMetric.stress),
     ]) {
       if (sections.contains(scope)) {
-        out.write(_metricSection(t, c, report, metric));
+        out.write(_metricSection(t, c, report, chart, metric));
       }
     }
     if (sections.contains(ShareScope.bloodPressure)) {
-      out.write(_bpSection(t, c, report));
+      out.write(_bpSection(t, c, report, chart));
     }
     if (sections.contains(ShareScope.sleep)) {
-      out.write(_sleepSection(t, c, report));
+      out.write(_sleepSection(t, c, report, chart));
     }
     if (sections.contains(ShareScope.activity)) {
       for (final m in const [
@@ -399,7 +414,7 @@ ${fact('source', c['sourceValue'])}
         ReportMetric.distance,
         ReportMetric.calories,
       ]) {
-        out.write(_metricSection(t, c, report, m, bars: true));
+        out.write(_metricSection(t, c, report, chart, m, bars: true));
       }
       out.write(_workoutSection(t, c, report));
     }
@@ -410,14 +425,14 @@ ${fact('source', c['sourceValue'])}
           ? ''
           : '<dl class="facts"><dt>${esc(c['bmiClass'])}</dt><dd>${esc(c['bmi.${_bmiClass(bmi.latest)}'])} (${esc(t.number((bmi.latest * 10).round() / 10))} ${esc(c['u.kgm2'])})</dd></dl>';
       out.write(
-        _metricSection(t, c, report, ReportMetric.weight, extra: extra),
+        _metricSection(t, c, report, chart, ReportMetric.weight, extra: extra),
       );
       for (final m in const [
         ReportMetric.bmi,
         ReportMetric.bodyFat,
         ReportMetric.muscleMass,
       ]) {
-        out.write(_metricSection(t, c, report, m, table: false));
+        out.write(_metricSection(t, c, report, chart, m, table: false));
       }
     }
     return out.toString();
@@ -436,6 +451,7 @@ ${fact('source', c['sourceValue'])}
     PanelText t,
     ClinicText c,
     PatientReport report,
+    String Function(ReportMetric) chart,
     ReportMetric m, {
     String extra = '',
     bool bars = false,
@@ -466,12 +482,17 @@ ${fact('source', c['sourceValue'])}
 <p class="big">${esc(_withUnit(t, c, m, st.mean))} <span class="muted small">${esc(total ? c['dailyMean'] : c['colMean'])}</span></p>
 <p class="muted small">${esc(c['colMin'])} ${esc(_withUnit(t, c, m, st.min))} · ${esc(c['colMax'])} ${esc(_withUnit(t, c, m, st.max))} · ${esc(c['colLatest'])} ${esc(_withUnit(t, c, m, st.latest))} (${esc(PanelApi._dateTime(t, st.latestAt))})</p>
 $extra
-${_chart(t, c, report, st.days, m, bars: bars)}
+${chart(m)}
 ${table ? '<details class="daily"><summary>${esc(c['daily'])}</summary><div class="table-wrap" tabindex="0"><table class="compact"><thead>$head</thead><tbody>$rows</tbody></table></div></details>' : ''}
 </section>''';
   }
 
-  String _bpSection(PanelText t, ClinicText c, PatientReport report) {
+  String _bpSection(
+    PanelText t,
+    ClinicText c,
+    PatientReport report,
+    String Function(ReportMetric) chart,
+  ) {
     final bp = report.bp;
     if (bp == null) return '';
     final esc = PanelApi._h;
@@ -500,7 +521,7 @@ ${table ? '<details class="daily"><summary>${esc(c['daily'])}</summary><div clas
 <h2>${esc(_label(t, m))}</h2>
 <p class="big">${esc(_fmt(t, m, bp.systolic.mean))}/${esc(_fmt(t, m, bp.diastolic.mean))} mmHg <span class="muted small">${esc(c['colMean'])}</span></p>
 <p class="muted small">${esc(c['colLatest'])} ${esc(_fmt(t, m, bp.systolic.latest))}/${esc(_fmt(t, m, bp.diastolic.latest))} mmHg (${esc(PanelApi._dateTime(t, bp.systolic.latestAt))})</p>
-${_chart(t, c, report, bp.systolic.days, m, second: bp.diastolic.days)}
+${chart(m)}
 <h3>${esc(c['bpCategories'])}</h3>
 <table class="compact"><tbody>$cats</tbody></table>
 <details class="daily"><summary>${esc(c['daily'])}</summary><div class="table-wrap" tabindex="0"><table class="compact">
@@ -509,7 +530,12 @@ ${_chart(t, c, report, bp.systolic.days, m, second: bp.diastolic.days)}
 </section>''';
   }
 
-  String _sleepSection(PanelText t, ClinicText c, PatientReport report) {
+  String _sleepSection(
+    PanelText t,
+    ClinicText c,
+    PatientReport report,
+    String Function(ReportMetric) chart,
+  ) {
     final sl = report.sleep;
     if (sl == null) return '';
     final esc = PanelApi._h;
@@ -534,7 +560,7 @@ ${_chart(t, c, report, bp.systolic.days, m, second: bp.diastolic.days)}
 <p class="big">${esc(t.duration(sl.duration.mean.round()))} <span class="muted small">${esc(c['colMean'])}</span></p>
 <p class="muted small">${esc(c['colMin'])} ${esc(t.duration(sl.duration.min.round()))} · ${esc(c['colMax'])} ${esc(t.duration(sl.duration.max.round()))} · ${sl.nights.length} ${esc(c['nights'])}</p>
 ${stages.isEmpty ? '' : '<h3>${esc(c['sleepStages'])}</h3><dl class="facts">$stages</dl>'}
-${_chart(t, c, report, sl.duration.days, m, bars: true)}
+${chart(m)}
 <details class="daily"><summary>${esc(c['daily'])}</summary><div class="table-wrap" tabindex="0"><table class="compact">
 <thead><tr><th>${esc(c['nights'])}</th><th class="num">${esc(c['sleepTotal'])}</th>${[for (final s in PatientReport.sleepStages) '<th class="num">${esc(c['sleep.$s'])}</th>'].join()}</tr></thead>
 <tbody>$rows</tbody></table></div></details>
@@ -587,110 +613,6 @@ ${_chart(t, c, report, sl.duration.days, m, bars: true)}
 <tbody>$rows</tbody></table></div>
 <p class="muted small">${esc(c['ecgNote'])}</p>
 </section>''';
-  }
-
-  /// Günlük değerlerin satır içi SVG grafiği. Ortalama türlerde çizgi ve en
-  /// düşük–en yüksek bandı, toplanan türlerde ve uykuda sütun; [second]
-  /// verilirse (diastolik) ikinci çizgi. Zaman her dilde soldan sağa akar.
-  String _chart(
-    PanelText t,
-    ClinicText c,
-    PatientReport report,
-    List<DayValue> days,
-    ReportMetric m, {
-    bool bars = false,
-    List<DayValue>? second,
-  }) {
-    if (days.isEmpty) return '';
-    const w = 640.0,
-        h = 170.0,
-        left = 52.0,
-        right = 8.0,
-        top = 10.0,
-        bottom = 24.0;
-    final start = DateTime(
-      report.from.year,
-      report.from.month,
-      report.from.day,
-    );
-    final span = max(1, report.periodDays - 1);
-    final total = m.kind == MetricKind.total || bars;
-    double val(DayValue d) => m.kind == MetricKind.total ? d.total : d.mean;
-    final all = <double>[
-      for (final d in days) ...(total ? [val(d)] : [d.min, d.max]),
-      for (final d in second ?? const <DayValue>[]) ...[d.min, d.max],
-    ];
-    var lo = total ? 0.0 : all.reduce(min);
-    var hi = all.reduce(max);
-    if (hi - lo < 1e-6) {
-      hi += 1;
-      if (!total) lo -= 1;
-    }
-    final pad = total ? 0 : (hi - lo) * 0.1;
-    lo -= pad;
-    hi += pad;
-    double x(DateTime day) =>
-        left +
-        (w - left - right) *
-            (day.difference(start).inHours / 24).round() /
-            span;
-    double y(double v) => top + (h - top - bottom) * (1 - (v - lo) / (hi - lo));
-    String f(double v) => v.toStringAsFixed(1);
-    final svg = StringBuffer(
-      '<svg class="chart" viewBox="0 0 ${w.toInt()} ${h.toInt()}" role="img" '
-      'aria-label="${PanelApi._h(c.f('chartDaily', {'metric': _label(t, m)}))}" dir="ltr">',
-    );
-    for (var i = 0; i <= 2; i++) {
-      final v = lo + (hi - lo) * i / 2;
-      final yy = y(v);
-      final label = m == ReportMetric.sleep
-          ? t.duration(v.round())
-          : _fmt(t, m, v);
-      svg.write(
-        '<line x1="$left" x2="${w - right}" y1="${f(yy)}" y2="${f(yy)}" class="grid"/>'
-        '<text x="${left - 4}" y="${f(yy + 4)}" text-anchor="end">${PanelApi._h(label)}</text>',
-      );
-    }
-    final end = start.add(Duration(days: span));
-    svg.write(
-      '<text x="$left" y="${h - 6}">${PanelApi._h(PanelApi._date(t, start))}</text>'
-      '<text x="${w - right}" y="${h - 6}" text-anchor="end">${PanelApi._h(PanelApi._date(t, end))}</text>',
-    );
-    if (total) {
-      final bw = max(2.0, (w - left - right) / (span + 1) * 0.7);
-      for (final d in days) {
-        final yy = y(val(d));
-        svg.write(
-          '<rect x="${f(x(d.day) - bw / 2)}" y="${f(yy)}" width="${f(bw)}" height="${f(max(0, h - bottom - yy))}" class="bar"/>',
-        );
-      }
-    } else {
-      if (days.length > 1) {
-        final band = [
-          for (final d in days) '${f(x(d.day))},${f(y(d.max))}',
-          for (final d in days.reversed) '${f(x(d.day))},${f(y(d.min))}',
-        ].join(' ');
-        svg.write('<polygon points="$band" class="band"/>');
-      }
-      for (final (list, cls) in [
-        (days, 'line'),
-        if (second != null) (second, 'line2'),
-      ]) {
-        final pts = [
-          for (final d in list) '${f(x(d.day))},${f(y(d.mean))}',
-        ].join(' ');
-        if (list.length > 1) {
-          svg.write('<polyline points="$pts" class="$cls"/>');
-        }
-        for (final d in list) {
-          svg.write(
-            '<circle cx="${f(x(d.day))}" cy="${f(y(d.mean))}" r="2.5" class="$cls"/>',
-          );
-        }
-      }
-    }
-    svg.write('</svg>');
-    return svg.toString();
   }
 
   // ------------------------------------------------------------ dışa aktarma

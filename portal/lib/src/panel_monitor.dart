@@ -279,8 +279,9 @@ ${_PanelUi.pager(m, page, pages, list.length, per, (p) => _h(href(p: p)))}
     MonitorText m,
     PatientSnapshot p,
     DateTime now,
-    String tab,
-  ) {
+    String tab, {
+    String? reportQuery,
+  }) {
     final rec = p.record;
     final k = p.consent;
     final pid = p.patientId;
@@ -339,7 +340,7 @@ ${_PanelUi.pager(m, page, pages, list.length, per, (p) => _h(href(p: p)))}
               '${p.lastData == null ? '' : '<span class="faint small">${_h(m['lastData'])} ${_PanelUi.ago(m, t, p.lastData!, now)}</span>'}'
               '${rec == null ? '<a class="button secondary" href="/panel/records/new?patient=$enc">${_PanelUi.icon('plus', size: 16)} ${_h(c['addName'])}</a>' : ''}'
               '$manage'
-              '${tab == 'report' ? '' : '<a class="button" href="/panel/patients/$enc/report">${_PanelUi.icon('report', size: 16)} ${_h(c['createReport'])}</a>'}</div>'
+              '${tab == 'report' ? '' : '<a class="button" href="/panel/patients/$enc/report${reportQuery == null ? '' : '?${_h(reportQuery)}'}">${_PanelUi.icon('report', size: 16)} ${_h(c['createReport'])}</a>'}</div>'
         : rec != null && pid == null
         ? '<div class="actions noprint"><span class="faint small">${_h(m['notLinkedYet'])}</span>$manage</div>'
         : '';
@@ -426,7 +427,17 @@ $actions
     }
 
     final body = StringBuffer()
-      ..write(_patientHeader(t, c, m, snap, now, 'monitor'))
+      ..write(
+        _patientHeader(
+          t,
+          c,
+          m,
+          snap,
+          now,
+          'monitor',
+          reportQuery: _ChartRange.preset(days, now).reportQuery,
+        ),
+      )
       ..write('<div class="grid cols-main mt"><div class="stack">');
 
     // Durumun dayanağı.
@@ -504,7 +515,7 @@ $actions
 
     // Seçilen ölçümün grafiği ve geçmişi.
     if (focus != null) {
-      body.write(_focusChart(t, c, m, focus, items, from, now, days, link));
+      body.write(_focusChart(t, c, m, focus, all, now, days, enc, link));
       body.write(_historyTable(t, c, m, focus, items, qp, link));
     }
     body.write('</div><div class="stack">');
@@ -561,132 +572,24 @@ $actions
     return null;
   }
 
+  /// Seçilen ölçümün grafiği. Çizim [_PanelChart._metricChart] ile rapor ve
+  /// geniş grafik sayfasıyla aynıdır; "Geniş görünüm" aynı aralıkla o
+  /// sayfayı açar.
   String _focusChart(
     PanelText t,
     ClinicText c,
     MonitorText m,
     Vital v,
     List<StoredObservation> items,
-    DateTime from,
     DateTime now,
     int days,
+    String enc,
     String Function({String? metric, int? d, int? hp}) link,
   ) {
-    final obs = [
-      for (final o in items)
-        if (o.code == v.code) o,
-    ]..sort((a, b) => a.effective.compareTo(b.effective));
-    final summed = v == Vital.steps || v == Vital.sleep;
-    final daily = days > 7 || summed;
-    final s1 = <(DateTime, double, double?, double?)>[];
-    final s2 = <(DateTime, double, double?, double?)>[];
-    final values = <double>[];
-    var outCount = 0;
-    if (!daily) {
-      for (final o in obs) {
-        final (a, b) = _read(v, o);
-        if (a == null) continue;
-        s1.add((o.effective, a, null, null));
-        if (b != null) s2.add((o.effective, b, null, null));
-        values.add(a);
-        if (flagOf(v, a, b) > 0) outCount++;
-      }
-    } else {
-      final byDay = <DateTime, List<(double, double?)>>{};
-      for (final o in obs) {
-        final (a, b) = _read(v, o);
-        if (a == null) continue;
-        final l = o.effective.toLocal();
-        byDay.putIfAbsent(DateTime(l.year, l.month, l.day), () => []).add((
-          a,
-          b,
-        ));
-        values.add(a);
-        if (flagOf(v, a, b) > 0) outCount++;
-      }
-      final keys = byDay.keys.toList()..sort();
-      for (final d in keys) {
-        final l = byDay[d]!;
-        final at = d.add(const Duration(hours: 12));
-        final xs = [for (final e in l) e.$1];
-        if (summed) {
-          s1.add((at, xs.reduce((a, b) => a + b), null, null));
-          continue;
-        }
-        s1.add((
-          at,
-          xs.reduce((a, b) => a + b) / xs.length,
-          xs.reduce(min),
-          xs.reduce(max),
-        ));
-        final ys = [for (final e in l) ?e.$2];
-        if (ys.isNotEmpty) {
-          s2.add((
-            at,
-            ys.reduce((a, b) => a + b) / ys.length,
-            ys.reduce(min),
-            ys.reduce(max),
-          ));
-        }
-      }
-    }
-    final l = now.toLocal();
-    final start = days == 1
-        ? from
-        : DateTime(l.year, l.month, l.day).subtract(Duration(days: days - 1));
-    final end = days == 1 ? now : DateTime(l.year, l.month, l.day + 1);
-    final ticks = <DateTime>[];
-    if (days == 1) {
-      var tk = DateTime(
-        from.toLocal().year,
-        from.toLocal().month,
-        from.toLocal().day,
-        from.toLocal().hour - from.toLocal().hour % 3 + 3,
-      );
-      while (tk.isBefore(now)) {
-        ticks.add(tk);
-        tk = tk.add(const Duration(hours: 3));
-      }
-    } else {
-      final stepDays = switch (days) {
-        7 => 1,
-        30 => 5,
-        _ => 15,
-      };
-      for (
-        var d = start;
-        d.isBefore(end);
-        d = d.add(Duration(days: stepDays))
-      ) {
-        ticks.add(daily ? d.add(const Duration(hours: 12)) : d);
-      }
-    }
-    String fmt(double x) => switch (v) {
-      Vital.temperature || Vital.weight => t.number((x * 10).round() / 10),
-      Vital.sleep => t.duration(x.round()),
-      Vital.spo2 => _PanelUi.pct(m, x),
-      _ => t.number(x.roundToDouble()),
-    };
+    final range = _ChartRange.preset(days, now);
+    final cm = _ChartMetric.byCode(v.code)!;
+    final parts = _metricChart(t, c, m, cm, items, range);
     final label = _PanelUi.vitalLabel(t, v);
-    final chart = s1.isEmpty
-        ? _PanelUi.empty('data', m['noDataRange'], m['noDataRangeBody'])
-        : '<div class="chart-scroll" tabindex="0" role="region" aria-label="${_h(label)}">${timeChart(
-            series: [s1, if (s2.isNotEmpty) s2],
-            classes: ['m-${v.name}', 'm-${v.name} second'],
-            from: start,
-            to: end,
-            fmt: fmt,
-            when: (d) => daily ? PanelApi._date(t, d) : PanelApi._dateTime(t, d),
-            tick: (d) => days == 1 ? '${PanelApi._two(d.hour)}:00' : '${PanelApi._two(d.day)}.${PanelApi._two(d.month)}',
-            ticks: ticks,
-            label: m.f('chartAria', {'metric': label}),
-            flag: (si, x) => v == Vital.bloodPressure ? (si == 0 ? flagOf(v, x, 0) : flagOf(v, 0, x)) : flagOf(v, x),
-            ref: _PanelUi.refRange(v),
-            refLines: v == Vital.bloodPressure ? [MonitorBoard.systolicHigh, MonitorBoard.diastolicHigh] : const [],
-            bars: summed,
-            gap: daily ? const Duration(days: 2) : Duration(hours: v == Vital.heartRate ? 6 : 13),
-            floor: v == Vital.spo2 ? 80 : null,
-          )}</div>';
     final metricSeg = [
       for (final x in Vital.values)
         if (items.any((o) => o.code == x.code) || x == v)
@@ -695,44 +598,24 @@ $actions
               : '<a href="${_h(link(metric: x.name))}"><span class="dot m-${x.name}"></span>${_h(_PanelUi.vitalLabel(t, x))}</a>',
     ].join();
     final rangeSeg = [
-      for (final d in const [1, 7, 30, 90])
+      for (final d in _ChartRange.presets)
         d == days
             ? '<span aria-current="true">${_h(m['range$d'])}</span>'
             : '<a href="${_h(link(d: d))}">${_h(m['range$d'])}</a>',
     ].join();
-    final ref = _PanelUi.refRange(v);
-    final legend = [
-      '<li class="m-${v.name}"><span class="sw"></span>${_h(daily && !summed ? m['legendMean'] : label)}</li>',
-      if (daily && !summed)
-        '<li class="m-${v.name}"><span class="sw box"></span>${_h(m['legendRange'])}</li>',
-      if (v == Vital.bloodPressure)
-        '<li style="color:var(--pressure)"><span class="sw" style="opacity:.6"></span>${_h(m['legendDia'])}</li>',
-      if (ref != null || v == Vital.bloodPressure)
-        '<li><span class="sw ref"></span>${_h(m['legendRef'])}</li>',
-      if (outCount > 0)
-        '<li><span class="sw out"></span>${_h(m['legendOut'])}</li>',
-    ].join();
-    String stat(String k, String v) =>
-        '<div><dt>${_h(k)}</dt><dd>${_h(v)}</dd></div>';
-    final stats = values.isEmpty
-        ? ''
-        : '<dl class="chart-stats">'
-              '${stat(m['statMin'], fmt(values.reduce(min)))}'
-              '${stat(m['statMean'], fmt(values.reduce((a, b) => a + b) / values.length))}'
-              '${stat(m['statMax'], fmt(values.reduce(max)))}'
-              '${stat(m['statCount'], '${values.length}')}'
-              '${stat(m['statOut'], '$outCount')}'
-              '</dl>';
+    final q = range.query;
+    final wideHref =
+        '/panel/patients/$enc/chart/${cm.name}${q.isEmpty ? '' : '?${Uri(queryParameters: q).query}'}';
     return '''
 <section class="panel" aria-labelledby="chart-h">
-<div class="panel-head"><h2 id="chart-h"><span class="dot m-${v.name}"></span>${_h(label)}</h2><nav class="seg" aria-label="${_h(m['rangeLabel'])}">$rangeSeg</nav></div>
+<div class="panel-head"><h2 id="chart-h"><span class="dot m-${v.name}"></span>${_h(label)}</h2><nav class="seg" aria-label="${_h(m['rangeLabel'])}">$rangeSeg</nav><a class="button small secondary" href="${_h(wideHref)}">${_PanelUi.icon('expand', size: 16)} ${_h(m['wideView'])}</a></div>
 <div class="toolbar" style="padding-block:8px"><nav class="seg seg-wrap" aria-label="${_h(m['metricLabel'])}">$metricSeg</nav></div>
 <div class="panel-body m-${v.name}">
-$chart
-<ul class="chart-legend">$legend</ul>
+${parts.svg}
+${parts.legend}
 ${v == Vital.bloodPressure ? '<p class="faint small" style="margin-bottom:0">${_h(m['bpEstimateNote'])}</p>' : ''}
 </div>
-$stats
+${parts.stats}
 </section>''';
   }
 

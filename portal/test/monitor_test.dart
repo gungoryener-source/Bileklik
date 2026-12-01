@@ -282,6 +282,92 @@ void main() {
       expect(reads.map((e) => e.description), contains(contains('(30 gün)')));
     });
 
+    test(
+      'raporun grafiği izlemdekiyle aynı (aynı aralık, aynı çizim)',
+      () async {
+        const id = '00000000-0000-4000-8000-000000000001';
+        String svgAfter(String html, String marker) {
+          final i = html.indexOf(marker);
+          expect(i, isNot(-1), reason: marker);
+          final a = html.indexOf('<svg class="chart"', i);
+          return html.substring(a, html.indexOf('</svg>', a));
+        }
+
+        for (final days in [7, 30]) {
+          final mon = await d.page(
+            '/panel/patients/$id?m=heartRate&days=$days',
+          );
+          // Rapor bağlantısı seçilen aralığı taşır.
+          final link = RegExp(
+            'href="(/panel/patients/$id/report\\?from=[0-9-]+&amp;to=[0-9-]+)"',
+          ).firstMatch(mon);
+          expect(link, isNotNull, reason: '$days gün');
+          final rep = await d.page(link!.group(1)!.replaceAll('&amp;', '&'));
+          expect(
+            svgAfter(rep, '<div class="m-heartRate">'),
+            svgAfter(mon, 'id="chart-h"'),
+            reason: '$days gün',
+          );
+        }
+      },
+    );
+
+    test('geniş grafik sayfası: aralık, tür ve yazdırma', () async {
+      const id = '00000000-0000-4000-8000-000000000001';
+      final mon = await d.page('/panel/patients/$id?m=spo2&days=30');
+      expect(mon, contains('/panel/patients/$id/chart/spo2?days=30'));
+      final wide = await d.page('/panel/patients/$id/chart/spo2?days=30');
+      expect(wide, contains('viewBox="0 0 1200 440"'));
+      expect(wide, contains('aria-current="true">30 gün'));
+      expect(wide, contains('id="print"'));
+      expect(wide, contains('class="print-only print-head"'));
+      final custom = await d.page(
+        '/panel/patients/$id/chart/heartRate?from=2026-11-20&to=2026-11-22',
+      );
+      expect(custom, contains('aria-current="true">Özel aralık'));
+      expect(custom, contains('value="2026-11-20"'));
+      // Üç günlük aralıkta her okuma ayrı nokta: ipucunda saat var.
+      expect(custom, matches(RegExp(r'<title>2[0-2]\.11\.2026 \d\d:\d\d: ')));
+      final reads = d.store
+          .auditForPatient(id)
+          .where((e) => e.actorId == d.doctorId)
+          .map((e) => e.description);
+      expect(
+        reads,
+        contains(contains('grafiği görüntülendi 2026-11-20–2026-11-22')),
+      );
+      for (final lang in ['en', 'ar', 'de']) {
+        final r = await d.api.handler(
+          Request(
+            'GET',
+            Uri.parse(
+              'http://portal.test/panel/patients/$id/chart/steps?days=7&lang=$lang',
+            ),
+            headers: {'cookie': d.cookie},
+          ),
+        );
+        expect(r.statusCode, 200, reason: lang);
+        expect(
+          await r.readAsString(),
+          contains(MonitorText.of(lang)['backToMonitor']),
+        );
+      }
+      Future<int> code(String path) async => (await d.api.handler(
+        Request(
+          'GET',
+          Uri.parse('http://portal.test$path'),
+          headers: {'cookie': d.cookie},
+        ),
+      )).statusCode;
+      expect(await code('/panel/patients/$id/chart/nope'), 403);
+      expect(
+        await code(
+          '/panel/patients/$id/chart/spo2?from=2026-11-22&to=2026-11-20',
+        ),
+        400,
+      );
+    });
+
     test('etkinlik sayfası türe göre süzer', () async {
       final all = await d.page('/panel/activity');
       expect(all, contains('Etkinlik'));

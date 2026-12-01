@@ -27,6 +27,7 @@ part 'panel_account.dart';
 part 'panel_admin.dart';
 part 'panel_alerts.dart';
 part 'panel_care.dart';
+part 'panel_chart.dart';
 part 'panel_family.dart';
 part 'panel_monitor.dart';
 part 'panel_overview.dart';
@@ -263,6 +264,10 @@ class PanelApi {
     ..get(
       '/panel/patients/<id>/report',
       (Request r, String id) => _report(r, id),
+    )
+    ..get(
+      '/panel/patients/<id>/chart/<metric>',
+      (Request r, String id, String metric) => _chartPage(r, id, metric),
     )
     ..get(
       '/panel/patients/<id>/report.csv',
