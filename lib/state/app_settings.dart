@@ -128,6 +128,8 @@ class AppSettings extends ChangeNotifier implements PortalCredentials {
   static const _communityReadKey = 'community_read_until';
   static const _communityNameKey = 'community_display_name';
   static const _aiConsentKey = 'ai_report_consent_at';
+  static const _signedOutPatientKey = 'signed_out_patient';
+  static const _signedOutEmailKey = 'signed_out_email';
   static const _nicknameKey = 'profile_nickname';
   static const _birthKey = 'profile_birth_date';
   static const _sexKey = 'profile_sex';
@@ -371,13 +373,103 @@ class AppSettings extends ChangeNotifier implements PortalCredentials {
 
   // ------------------------------------------------------- oturum ve silme
 
-  /// "Çıkış yap": hiçbir şey silinmez, uygulama ilk açılış ekranına döner.
-  /// Ölçümler, kişisel bilgiler ve portal hesabı telefonda kalır; dil yeniden
-  /// seçilince kaldığı yerden devam eder.
+  String? _signedOutPatient;
+  String? _signedOutEmail;
+
+  /// Çıkış yapılan hesabın e-postası; çıkış yapılmadıysa null. İlk açılış
+  /// ekranı buna göre "giriş yap" ya da "yeni hesap aç" sorar.
+  String? get signedOutEmail =>
+      _prefs?.getString(_signedOutEmailKey) ?? _signedOutEmail;
+
+  String? get _signedOutId =>
+      _prefs?.getString(_signedOutPatientKey) ?? _signedOutPatient;
+
+  /// Çıkış yapıldı ve henüz hiçbir hesaba girilmedi: portal istemcisi bu
+  /// sırada hesap açmaz, yükleyici veri göndermez.
+  @override
+  bool get signedOut => _signedOutId != null && _portalToken == null;
+
+  /// Çıkış yalnızca e-posta bağlıyken yapılır; yoksa hesaba geri dönülemez.
+  bool get canSignOut => accountEmail != null;
+
+  /// "Çıkış yap": hesap bağı kesilir. Portal oturum anahtarı, kurtarma kodu,
+  /// takma kimlik ve e-posta bu telefondan kalkar; aynı hesaba ancak
+  /// e-postayla girilerek dönülür. Ölçümler, kişisel bilgiler ve eşleşme
+  /// silinmez: aynı hesaba dönülürse kaldığı yerden sürer, başka hesaba
+  /// geçilirse [finishSignIn] ya da yeni hesapta [eraseAll] temizler.
   Future<void> signOut() async {
+    final email = accountEmail;
+    if (email == null) {
+      throw StateError('E-posta bağlı değilken çıkış yapılamaz');
+    }
+    final id = patientId;
+    _signedOutPatient = id;
+    _signedOutEmail = email;
+    _portalToken = null;
+    _recoveryCode = null;
+    _patientId = null;
+    _accountEmail = null;
     _chosen = false;
     notifyListeners();
-    await _prefs?.setBool(_chosenKey, false);
+    await _secrets?.write(_portalTokenKey, null);
+    await _secrets?.write(_recoveryKey, null);
+    final p = _prefs;
+    if (p == null) return;
+    await p.setString(_signedOutPatientKey, id);
+    await p.setString(_signedOutEmailKey, email);
+    await p.remove(_patientIdKey);
+    await p.remove(_emailKey);
+    await p.setBool(_chosenKey, false);
+  }
+
+  /// Çıkıştan sonra e-postayla girildi. Aynı hesapsa true döner, telefondaki
+  /// veriler kalır. Başka hesapsa önceki kişinin kişisel bilgileri ve
+  /// portal yükleme zamanı silinir ve false döner; çağıran ölçümleri ve
+  /// eşleşmeyi de siler. Çıkış yapılmamışsa bir şey yapmaz, true döner.
+  Future<bool> finishSignIn() async {
+    final previous = _signedOutId;
+    if (previous == null) return true;
+    // Portalsız (sahte) girişte kimlik gelmez; aynı e-posta aynı hesaptır.
+    if (_patientId == null && accountEmail == signedOutEmail) {
+      await setPatientId(previous);
+    }
+    final same = _patientId == previous;
+    if (!same) await _clearPersonal();
+    _signedOutPatient = null;
+    _signedOutEmail = null;
+    notifyListeners();
+    await _prefs?.remove(_signedOutPatientKey);
+    await _prefs?.remove(_signedOutEmailKey);
+    return same;
+  }
+
+  /// Kişiye ait tercihler (hesap ve oturum dışında).
+  Future<void> _clearPersonal() async {
+    _nickname = null;
+    _birthDate = null;
+    _sex = null;
+    _photo = null;
+    _heightCm = null;
+    _personalLoaded = true;
+    _lastPortalUpload = null;
+    _aiConsentAt = null;
+    _communityRead = null;
+    _communityName = null;
+    final p = _prefs;
+    if (p == null) return;
+    for (final k in [
+      _nicknameKey,
+      _birthKey,
+      _sexKey,
+      _photoKey,
+      _heightKey,
+      _portalUploadKey,
+      _aiConsentKey,
+      _communityReadKey,
+      _communityNameKey,
+    ]) {
+      await p.remove(k);
+    }
   }
 
   /// "Hesabı sil"in telefon tarafı: tüm tercihler, kişisel bilgiler, portal
@@ -401,6 +493,8 @@ class AppSettings extends ChangeNotifier implements PortalCredentials {
     _sex = null;
     _photo = null;
     _accountEmail = null;
+    _signedOutPatient = null;
+    _signedOutEmail = null;
     _personalLoaded = true;
     _clock = ClockFormat.system;
     _units = UnitSystem.metric;

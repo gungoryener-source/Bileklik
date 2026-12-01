@@ -33,6 +33,11 @@ abstract class PortalCredentials {
   /// Hesaba bağlı, teyitli e-posta; yoksa null.
   String? get accountEmail;
   Future<void> setAccountEmail(String? email);
+
+  /// Kullanıcı çıkış yaptı ve henüz bir hesaba girmedi. Bu sırada yeni
+  /// hesap açılmaz ve veri gönderilmez; yoksa telefondaki ölçümler adsız
+  /// yeni bir hesaba giderdi.
+  bool get signedOut;
 }
 
 /// Portal API'sinin HTTP istemcisi (`portal/` paketi).
@@ -61,6 +66,9 @@ class PortalClient {
   Future<String> _token() async {
     final saved = credentials.portalToken;
     if (saved != null) return saved;
+    if (credentials.signedOut) {
+      throw const ConnectionUnavailable('çıkış yapıldı');
+    }
     return _registering ??= _register().whenComplete(() => _registering = null);
   }
 
@@ -682,7 +690,7 @@ class PortalUploader extends ChangeNotifier {
   /// Yüklenen kayıt sayısını döndürür (hasta kaydı hariç).
   Future<int> uploadNow() async {
     final scopes = _scopes;
-    if (scopes.isEmpty || _busy) return 0;
+    if (scopes.isEmpty || _busy || client.credentials.signedOut) return 0;
     _busy = true;
     notifyListeners();
     try {

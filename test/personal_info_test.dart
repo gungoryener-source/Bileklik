@@ -10,6 +10,7 @@ import 'package:bileklik/device/fake_device.dart';
 import 'package:bileklik/main.dart';
 import 'package:bileklik/state/app_settings.dart';
 import 'package:bileklik/state/device_controller.dart';
+import 'package:bileklik/ui/screens/email_account_screen.dart';
 import 'package:bileklik/ui/screens/language_screen.dart';
 import 'package:bileklik/ui/screens/personal_info_screen.dart';
 import 'package:bileklik/ui/widgets/cam/cam.dart';
@@ -86,6 +87,38 @@ Future<_App> _open(
   await tester.pumpAndSettle();
   expect(find.byType(PersonalInfoScreen), findsOneWidget);
   return app;
+}
+
+/// Kişisel bilgiler > Çıkış yap > onay.
+Future<void> _signOut(WidgetTester tester) async {
+  await _scrollTo(tester, find.text('Çıkış yap'));
+  await tester.tap(find.text('Çıkış yap'));
+  await tester.pumpAndSettle();
+  expect(find.text('Çıkış yapılsın mı?'), findsOneWidget);
+  await tester.tap(find.widgetWithText(FilledButton, 'Çıkış yap'));
+  await tester.pumpAndSettle();
+}
+
+/// İlk açılış ekranında "Hesabım var" ile sahte servise (kod 123456) giriş.
+Future<void> _emailLogin(
+  WidgetTester tester, {
+  required String expectEmail,
+  String? email,
+}) async {
+  await tester.tap(find.widgetWithText(FilledButton, 'Giriş yap'));
+  await tester.pumpAndSettle();
+  expect(find.byType(EmailLoginScreen), findsOneWidget);
+  // Çıkış yapılan adres hazır gelir.
+  expect(find.widgetWithText(TextField, expectEmail), findsOneWidget);
+  if (email != null) await tester.enterText(find.byType(TextField), email);
+  await tester.tap(find.text('Kod gönder'));
+  await tester.pump(const Duration(seconds: 1));
+  await tester.pumpAndSettle();
+  await tester.enterText(find.byType(TextField), '123456');
+  await tester.pump();
+  await tester.tap(find.widgetWithText(GlowButton, 'Giriş yap'));
+  await tester.pump(const Duration(seconds: 1));
+  await tester.pumpAndSettle();
 }
 
 Future<void> _scrollTo(WidgetTester tester, Finder f) async {
@@ -202,23 +235,148 @@ void main() {
     await tester.pumpAndSettle();
   });
 
-  testWidgets('Çıkış yap: veriler kalır, ilk açılış ekranı gelir', (
+  testWidgets('Çıkış yap: e-posta bağlı değilse önce e-posta istenir', (
     tester,
   ) async {
     final app = await _open(tester);
-    await app.settings.setNickname('Yener');
     await _scrollTo(tester, find.text('Çıkış yap'));
     await tester.tap(find.text('Çıkış yap'));
     await tester.pumpAndSettle();
-    expect(find.text('Çıkış yapılsın mı?'), findsOneWidget);
-    await tester.tap(find.widgetWithText(FilledButton, 'Çıkış yap'));
+    expect(find.text('Önce e-posta bağlayın'), findsOneWidget);
+    await tester.tap(find.text('E-posta bağla'));
     await tester.pumpAndSettle();
+    expect(find.byType(EmailAccountScreen), findsOneWidget);
+    expect(app.settings.languageChosen, isTrue);
+    expect(app.settings.signedOutEmail, isNull);
+  });
 
+  testWidgets('Çıkış yap: hesap bağı kesilir, "Devam" eski hesaba dönmez, '
+      'yeni hesap önceki verileri siler', (tester) async {
+    final app = await _open(tester);
+    final s = app.settings;
+    await s.setNickname('Yener');
+    await s.setAccountEmail('yener@example.com');
+    await s.setPortalToken('eski-anahtar');
+    await s.setRecoveryCode('KURTARMA');
+    final oldId = s.patientId;
+
+    await _signOut(tester);
     expect(find.byType(LanguageScreen), findsOneWidget);
     expect(find.byType(PersonalInfoScreen), findsNothing);
-    expect(app.settings.languageChosen, isFalse);
-    expect(app.settings.nickname, 'Yener');
+    expect(s.languageChosen, isFalse);
+    // Oturum ve kimlik telefondan kalktı; veriler duruyor.
+    expect(s.portalToken, isNull);
+    expect(s.recoveryCode, isNull);
+    expect(s.accountEmail, isNull);
+    expect(s.signedOut, isTrue);
+    expect(s.signedOutEmail, 'yener@example.com');
+    expect(s.nickname, 'Yener');
     expect(app.controller.store.latest(MetricType.heartRate), isNotNull);
+    expect(
+      find.textContaining('yener@example.com hesabından çıkış yaptınız'),
+      findsOneWidget,
+    );
+
+    // "Devam" sessizce eski hesaba dönmez; önce sorar.
+    await tester.scrollUntilVisible(find.text('Devam'), 200);
+    await tester.tap(find.text('Devam'));
+    await tester.pumpAndSettle();
+    expect(find.text('Yeni hesap açılsın mı?'), findsOneWidget);
+    await tester.tap(find.text('Vazgeç'));
+    await tester.pumpAndSettle();
+    expect(find.byType(LanguageScreen), findsOneWidget);
+    expect(s.languageChosen, isFalse);
+
+    await tester.tap(find.text('Devam'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Yeni hesap aç'));
+    await tester.pumpAndSettle();
+    expect(find.byType(LanguageScreen), findsNothing);
+    expect(s.languageChosen, isTrue);
+    expect(s.signedOutEmail, isNull);
+    expect(s.signedOut, isFalse);
+    expect(s.nickname, isNull);
+    expect(s.accountEmail, isNull);
+    expect(s.patientId, isNot(oldId));
+    expect(app.controller.store.latest(MetricType.heartRate), isNull);
+  });
+
+  for (final lang in ['tr', 'ar', 'de']) {
+    testWidgets('$lang: çıkış sonrası ilk açılış ekranı küçük ekranda, büyük '
+        'yazıda taşmaz', (tester) async {
+      final settings = AppSettings.memory(language: lang);
+      await settings.setAccountEmail(
+        'cok.uzun.bir.eposta.adresi.ornegi@ornek-kurum-adi.example.com',
+      );
+      await settings.signOut();
+      // 360 x 640 dp.
+      tester.view.physicalSize = const Size(1080, 1920);
+      tester.view.devicePixelRatio = 3;
+      tester.platformDispatcher.textScaleFactorTestValue = 1.6;
+      addTearDown(tester.view.reset);
+      addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
+      await tester.pumpWidget(
+        BileklikApp(
+          controller: DeviceController(
+            FakeDevice(random: Random(5)),
+            store: MemoryHealthStore(),
+          ),
+          settings: settings,
+        ),
+      );
+      await tester.pumpAndSettle();
+      expect(find.byType(LanguageScreen), findsOneWidget);
+      expect(tester.takeException(), isNull);
+    });
+  }
+
+  testWidgets('Çıkıştan sonra aynı e-postayla giriş: kaldığı yerden sürer', (
+    tester,
+  ) async {
+    final app = await _open(tester);
+    final s = app.settings;
+    await s.setNickname('Yener');
+    await s.setAccountEmail('yener@example.com');
+    final oldId = s.patientId;
+
+    await _signOut(tester);
+    await _emailLogin(tester, expectEmail: 'yener@example.com');
+
+    expect(find.byType(LanguageScreen), findsNothing);
+    expect(find.text('Hesabınız bu telefona alındı.'), findsOneWidget);
+    expect(s.languageChosen, isTrue);
+    expect(s.signedOutEmail, isNull);
+    expect(s.accountEmail, 'yener@example.com');
+    expect(s.patientId, oldId);
+    expect(s.nickname, 'Yener');
+    expect(app.controller.store.latest(MetricType.heartRate), isNotNull);
+  });
+
+  testWidgets('Çıkıştan sonra başka hesaba giriş: önceki veriler silinir', (
+    tester,
+  ) async {
+    final app = await _open(tester);
+    final s = app.settings;
+    await s.setNickname('Yener');
+    await s.setAccountEmail('yener@example.com');
+    final oldId = s.patientId;
+
+    await _signOut(tester);
+    await _emailLogin(
+      tester,
+      expectEmail: 'yener@example.com',
+      email: 'baska@example.com',
+    );
+
+    expect(s.languageChosen, isTrue);
+    expect(s.accountEmail, 'baska@example.com');
+    expect(s.patientId, isNot(oldId));
+    expect(s.nickname, isNull);
+    expect(app.controller.store.latest(MetricType.heartRate), isNull);
+    expect(
+      find.textContaining('önceki hesabın bu telefondaki verileri silindi'),
+      findsOneWidget,
+    );
   });
 
   testWidgets('Hesabı sil: onay sözcüğü yazılmadan silinmez; sonra her şey '
@@ -406,7 +564,9 @@ void main() {
     await tester.tap(find.widgetWithText(GlowButton, 'Giriş yap'));
     await tester.pump(const Duration(seconds: 1));
     await tester.pumpAndSettle();
-    expect(find.byType(LanguageScreen), findsOneWidget);
+    // Giriş yapılınca seçilen dil kaydedilir, uygulama açılır.
+    expect(find.byType(LanguageScreen), findsNothing);
+    expect(settings.languageChosen, isTrue);
     expect(find.text('Hesabınız bu telefona alındı.'), findsOneWidget);
     expect(settings.accountEmail, 'yener@example.com');
   });

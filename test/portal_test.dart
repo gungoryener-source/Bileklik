@@ -783,4 +783,64 @@ void main() {
     expect(newPhone.accountEmail, isNull);
     expect(b.store.account(newPhone.patientId)!.email, isNull);
   });
+
+  test('çıkıştan sonra hesap açılmaz, veri gitmez; aynı e-postayla aynı '
+      'hesaba dönülür', () async {
+    final b = _Backend();
+    final settings = AppSettings.memory();
+    final client = _client(b, settings);
+    final connections = PortalConnectionService(client);
+    final now = DateTime(2026, 12, 1, 12);
+    final store = MemoryHealthStore()
+      ..addMeasurements([
+        Measurement(
+          MetricType.heartRate,
+          now.subtract(const Duration(hours: 1)),
+          70,
+        ),
+      ]);
+    final uploader = PortalUploader(
+      client: client,
+      connections: connections,
+      store: store,
+      clock: () => now,
+    );
+    addTearDown(uploader.dispose);
+    final code = await b.invite(['heartRate']);
+    await connections.connect((await connections.lookup(code))!, {
+      ShareScope.heartRate,
+    });
+    final email = PortalEmailAccountService(
+      client,
+      onLoggedIn: connections.refresh,
+    );
+    await email.requestLink('yener@example.com', lang: 'tr');
+    await email.confirmLink(b.lastCode());
+    final id = settings.patientId;
+    final accounts = b.store.accounts().length;
+
+    await settings.signOut();
+    expect(settings.signedOut, isTrue);
+    expect(settings.portalToken, isNull);
+    expect(settings.accountEmail, isNull);
+
+    // Önbellekte eski rıza dursa da yükleyici göndermez, istemci yeni hesap
+    // açmaz.
+    expect(await uploader.uploadNow(), 0);
+    await expectLater(
+      connections.refresh(),
+      throwsA(isA<ConnectionUnavailable>()),
+    );
+    expect(b.store.accounts(), hasLength(accounts));
+    expect(b.store.observations(id), isEmpty);
+
+    await email.requestLogin(settings.signedOutEmail!, lang: 'tr');
+    expect(await email.login('yener@example.com', b.lastCode()), isTrue);
+    expect(await settings.finishSignIn(), isTrue);
+    expect(settings.patientId, id);
+    expect(settings.signedOut, isFalse);
+    expect(settings.signedOutEmail, isNull);
+    expect(await uploader.uploadNow(), 1);
+    expect(b.store.observations(id), hasLength(1));
+  });
 }

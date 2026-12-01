@@ -7699,8 +7699,8 @@ abstract class AppLocalizations {
   /// No description provided for @signOutBody.
   ///
   /// In tr, this message translates to:
-  /// **'Ölçümleriniz, kişisel bilgileriniz ve portal hesabınız bu telefonda kalır; bileklik bağlantısı kesilir. Uygulama ilk açılış ekranına döner, dili seçince kaldığınız yerden devam edersiniz.'**
-  String get signOutBody;
+  /// **'Bu telefonda hesabınızdan çıkılır ve bileklik bağlantısı kesilir. Ölçümleriniz silinmez. Hesabınıza dönmek için ilk açılış ekranında {email} ile giriş yapın.'**
+  String signOutBody(String email);
 
   /// No description provided for @deleteAccountTitle.
   ///
@@ -7911,6 +7911,54 @@ abstract class AppLocalizations {
   /// In tr, this message translates to:
   /// **'Hesabım var: e-postayla giriş yap'**
   String get emailLoginLink;
+
+  /// No description provided for @signOutNeedsEmailTitle.
+  ///
+  /// In tr, this message translates to:
+  /// **'Önce e-posta bağlayın'**
+  String get signOutNeedsEmailTitle;
+
+  /// No description provided for @signOutNeedsEmailBody.
+  ///
+  /// In tr, this message translates to:
+  /// **'Çıkış yaptıktan sonra hesabınıza yalnızca e-postayla dönebilirsiniz. Hesabınıza henüz e-posta bağlı değil.'**
+  String get signOutNeedsEmailBody;
+
+  /// No description provided for @signOutLinkEmail.
+  ///
+  /// In tr, this message translates to:
+  /// **'E-posta bağla'**
+  String get signOutLinkEmail;
+
+  /// No description provided for @signedOutNote.
+  ///
+  /// In tr, this message translates to:
+  /// **'{email} hesabından çıkış yaptınız. Aynı hesaba dönmek için e-postayla giriş yapın. Başka bir hesaba girer ya da yeni hesap açarsanız önceki hesabın bu telefondaki verileri silinir.'**
+  String signedOutNote(String email);
+
+  /// No description provided for @newAccountTitle.
+  ///
+  /// In tr, this message translates to:
+  /// **'Yeni hesap açılsın mı?'**
+  String get newAccountTitle;
+
+  /// No description provided for @newAccountBody.
+  ///
+  /// In tr, this message translates to:
+  /// **'{email} hesabının bu telefondaki ölçümleri, kişisel bilgileri ve bileklik eşleşmesi silinir. Portaldaki hesap kalır; e-postayla yeniden girebilirsiniz.'**
+  String newAccountBody(String email);
+
+  /// No description provided for @newAccountConfirm.
+  ///
+  /// In tr, this message translates to:
+  /// **'Yeni hesap aç'**
+  String get newAccountConfirm;
+
+  /// No description provided for @emailLoginOtherAccount.
+  ///
+  /// In tr, this message translates to:
+  /// **'Başka bir hesaba girildi; önceki hesabın bu telefondaki verileri silindi.'**
+  String get emailLoginOtherAccount;
 }
 
 class _AppLocalizationsDelegate

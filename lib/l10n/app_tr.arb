@@ -2605,7 +2605,8 @@
   "personalSignOut": "Çıkış yap",
   "personalDeviceSaveFailed": "Telefona kaydedildi; bilekliğe yazılamadı.",
   "signOutTitle": "Çıkış yapılsın mı?",
-  "signOutBody": "Ölçümleriniz, kişisel bilgileriniz ve portal hesabınız bu telefonda kalır; bileklik bağlantısı kesilir. Uygulama ilk açılış ekranına döner, dili seçince kaldığınız yerden devam edersiniz.",
+  "signOutBody": "Bu telefonda hesabınızdan çıkılır ve bileklik bağlantısı kesilir. Ölçümleriniz silinmez. Hesabınıza dönmek için ilk açılış ekranında {email} ile giriş yapın.",
+  "@signOutBody": {"placeholders": {"email": {"type": "String"}}},
   "deleteAccountTitle": "Hesabınız silinsin mi?",
   "deleteAccountBody": "Bu telefondaki tüm ölçümler, EKG kayıtları, kişisel bilgiler ve ayarlar silinir, bileklik eşleşmesi kaldırılır. Hekim, kurum ve aile paylaşımlarınız biter; portaldaki hesabınız ve verileriniz silinir. Erişim kayıtları yasal yükümlülük nedeniyle tutulur. Bu işlem geri alınamaz.",
   "deleteAccountType": "Onaylamak için {word} yazın",
@@ -2644,5 +2645,15 @@
   "@emailLoginSent": {"placeholders": {"email": {"type": "String"}}},
   "emailLoginButton": "Giriş yap",
   "emailLoginDone": "Hesabınız bu telefona alındı.",
-  "emailLoginLink": "Hesabım var: e-postayla giriş yap"
+  "emailLoginLink": "Hesabım var: e-postayla giriş yap",
+  "signOutNeedsEmailTitle": "Önce e-posta bağlayın",
+  "signOutNeedsEmailBody": "Çıkış yaptıktan sonra hesabınıza yalnızca e-postayla dönebilirsiniz. Hesabınıza henüz e-posta bağlı değil.",
+  "signOutLinkEmail": "E-posta bağla",
+  "signedOutNote": "{email} hesabından çıkış yaptınız. Aynı hesaba dönmek için e-postayla giriş yapın. Başka bir hesaba girer ya da yeni hesap açarsanız önceki hesabın bu telefondaki verileri silinir.",
+  "@signedOutNote": {"placeholders": {"email": {"type": "String"}}},
+  "newAccountTitle": "Yeni hesap açılsın mı?",
+  "newAccountBody": "{email} hesabının bu telefondaki ölçümleri, kişisel bilgileri ve bileklik eşleşmesi silinir. Portaldaki hesap kalır; e-postayla yeniden girebilirsiniz.",
+  "@newAccountBody": {"placeholders": {"email": {"type": "String"}}},
+  "newAccountConfirm": "Yeni hesap aç",
+  "emailLoginOtherAccount": "Başka bir hesaba girildi; önceki hesabın bu telefondaki verileri silindi."
 }

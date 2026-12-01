@@ -4549,8 +4549,9 @@ class AppLocalizationsTr extends AppLocalizations {
   String get signOutTitle => 'Çıkış yapılsın mı?';
 
   @override
-  String get signOutBody =>
-      'Ölçümleriniz, kişisel bilgileriniz ve portal hesabınız bu telefonda kalır; bileklik bağlantısı kesilir. Uygulama ilk açılış ekranına döner, dili seçince kaldığınız yerden devam edersiniz.';
+  String signOutBody(String email) {
+    return 'Bu telefonda hesabınızdan çıkılır ve bileklik bağlantısı kesilir. Ölçümleriniz silinmez. Hesabınıza dönmek için ilk açılış ekranında $email ile giriş yapın.';
+  }
 
   @override
   String get deleteAccountTitle => 'Hesabınız silinsin mi?';
@@ -4671,4 +4672,34 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get emailLoginLink => 'Hesabım var: e-postayla giriş yap';
+
+  @override
+  String get signOutNeedsEmailTitle => 'Önce e-posta bağlayın';
+
+  @override
+  String get signOutNeedsEmailBody =>
+      'Çıkış yaptıktan sonra hesabınıza yalnızca e-postayla dönebilirsiniz. Hesabınıza henüz e-posta bağlı değil.';
+
+  @override
+  String get signOutLinkEmail => 'E-posta bağla';
+
+  @override
+  String signedOutNote(String email) {
+    return '$email hesabından çıkış yaptınız. Aynı hesaba dönmek için e-postayla giriş yapın. Başka bir hesaba girer ya da yeni hesap açarsanız önceki hesabın bu telefondaki verileri silinir.';
+  }
+
+  @override
+  String get newAccountTitle => 'Yeni hesap açılsın mı?';
+
+  @override
+  String newAccountBody(String email) {
+    return '$email hesabının bu telefondaki ölçümleri, kişisel bilgileri ve bileklik eşleşmesi silinir. Portaldaki hesap kalır; e-postayla yeniden girebilirsiniz.';
+  }
+
+  @override
+  String get newAccountConfirm => 'Yeni hesap aç';
+
+  @override
+  String get emailLoginOtherAccount =>
+      'Başka bir hesaba girildi; önceki hesabın bu telefondaki verileri silindi.';
 }
