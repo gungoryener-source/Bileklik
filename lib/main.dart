@@ -80,7 +80,8 @@ Future<Widget> _start() async {
   // görünsün. Telefonda eşleştirilmiş bileklik varsa ona bağlanılır, yoksa
   // kullanıcı eşleştirir; bağlantı koparsa kendiliğinden yeniden denenir.
   if (kIsWeb) {
-    unawaited(controller.connect());
+    // Çıkış yapılmışsa sahte bileklik hesaba girilince bağlanır.
+    if (settings.signedOutEmail == null) unawaited(controller.connect());
   } else if (real) {
     // Çıkış yapılmışsa bilekliğe hesaba yeniden girilince bağlanılır.
     if (settings.signedOutEmail == null) unawaited(controller.start());

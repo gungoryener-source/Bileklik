@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 
 import '../../l10n/l10n.dart';
@@ -65,8 +66,9 @@ class _LanguageScreenState extends State<LanguageScreen> {
     await settings.setLanguage(_code);
     if (widget.firstRun) {
       // Aynı hesaba girildiyse eşleştirilmiş bilekliğe yeniden bağlanılır;
-      // ilk kurulumda eşleşme yoktur, bir şey olmaz.
-      unawaited(device.start());
+      // ilk kurulumda eşleşme yoktur, bir şey olmaz. Tarayıcı demosunda
+      // eşleştirme yok, sahte bileklik açılıştaki gibi doğrudan bağlanır.
+      unawaited(kIsWeb ? device.connect() : device.start());
       return;
     }
     if (!mounted) return;
