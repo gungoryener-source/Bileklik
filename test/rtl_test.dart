@@ -37,6 +37,12 @@ void main() {
     await tester.tap(find.text('Weiter'));
     await tester.pumpAndSettle();
     expect(settings.language, 'de');
+    // Sonra kişisel bilgiler sorulur; atlanabilir.
+    expect(find.text('Lernen wir uns kennen'), findsOneWidget);
+    await tester.ensureVisible(find.text('Später'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Später'));
+    await tester.pumpAndSettle();
     expect(find.byType(AppShell), findsOneWidget);
     expect(find.text('Start'), findsOneWidget);
   });

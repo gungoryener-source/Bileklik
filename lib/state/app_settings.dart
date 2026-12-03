@@ -38,6 +38,7 @@ class AppSettings extends ChangeNotifier implements PortalCredentials {
     this._secrets,
     this._language,
     this._chosen, {
+    bool? profileAsked,
     this._clock = ClockFormat.system,
     this._units = UnitSystem.metric,
     this._wearDetection = true,
@@ -47,7 +48,7 @@ class AppSettings extends ChangeNotifier implements PortalCredentials {
     this._lastPortalUpload,
     this._recoveryCode,
     this._aiConsentAt,
-  });
+  }) : _profileAsked = profileAsked ?? _chosen;
 
   /// Kaydedilmiş tercihleri okur; yoksa telefonun dili.
   ///
@@ -69,6 +70,9 @@ class AppSettings extends ChangeNotifier implements PortalCredentials {
       s,
       prefs.getString(_languageKey),
       prefs.getBool(_chosenKey) ?? false,
+      // Eski sürümden gelen (dili zaten seçmiş) kullanıcıya sorulmaz.
+      profileAsked:
+          prefs.getBool(_profileAskedKey) ?? prefs.getBool(_chosenKey),
       clock:
           _byName(ClockFormat.values, prefs.getString(_clockKey)) ??
           ClockFormat.system,
@@ -102,6 +106,7 @@ class AppSettings extends ChangeNotifier implements PortalCredentials {
   AppSettings.memory({
     String? language = 'tr',
     bool languageChosen = true,
+    bool? profileAsked,
     ClockFormat clock = ClockFormat.system,
     UnitSystem units = UnitSystem.metric,
     int? heightCm,
@@ -110,6 +115,7 @@ class AppSettings extends ChangeNotifier implements PortalCredentials {
          null,
          language,
          languageChosen,
+         profileAsked: profileAsked,
          clock: clock,
          units: units,
          heightCm: heightCm,
@@ -117,6 +123,7 @@ class AppSettings extends ChangeNotifier implements PortalCredentials {
 
   static const _languageKey = 'language';
   static const _chosenKey = 'language_chosen';
+  static const _profileAskedKey = 'profile_setup_asked';
   static const _clockKey = 'clock_format';
   static const _unitsKey = 'unit_system';
   static const _wearKey = 'wear_detection';
@@ -455,8 +462,11 @@ class AppSettings extends ChangeNotifier implements PortalCredentials {
     _aiConsentAt = null;
     _communityRead = null;
     _communityName = null;
+    // Telefona yeni gelen kişiye kişisel bilgileri sorulur.
+    _profileAsked = false;
     final p = _prefs;
     if (p == null) return;
+    await p.setBool(_profileAskedKey, false);
     for (final k in [
       _nicknameKey,
       _birthKey,
@@ -501,6 +511,7 @@ class AppSettings extends ChangeNotifier implements PortalCredentials {
     _wearDetection = true;
     _language = null;
     _chosen = false;
+    _profileAsked = false;
     notifyListeners();
   }
 
@@ -550,6 +561,20 @@ class AppSettings extends ChangeNotifier implements PortalCredentials {
 
   /// İlk açılışta dil seçildi mi.
   bool get languageChosen => _chosen;
+
+  bool _profileAsked;
+
+  /// İlk açılışta kişisel bilgiler soruldu mu (kaydedildi ya da "Şimdi
+  /// değil" dendi). Hesap silinince ya da telefona başka bir hesap gelince
+  /// yeniden sorulur; aynı hesaba dönüşte sorulmaz.
+  bool get profileAsked => _profileAsked;
+
+  Future<void> setProfileAsked() async {
+    if (_profileAsked) return;
+    _profileAsked = true;
+    notifyListeners();
+    await _prefs?.setBool(_profileAskedKey, true);
+  }
 
   /// Dili değiştirir; null telefonun diline döner. Seçim yapılmış sayılır.
   Future<void> setLanguage(String? code) async {

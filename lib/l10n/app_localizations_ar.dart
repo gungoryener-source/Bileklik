@@ -4742,4 +4742,24 @@ class AppLocalizationsAr extends AppLocalizations {
   @override
   String get emailLoginOtherAccount =>
       'تم الدخول إلى حساب آخر؛ حُذفت بيانات الحساب السابق من هذا الهاتف.';
+
+  @override
+  String get setupTitle => 'لنتعرّف عليك';
+
+  @override
+  String get setupHint =>
+      'تُحسب السعرات الحرارية ومناطق نبض القلب والعمر البيولوجي لك من هذه المعلومات. كلها اختيارية وتُحفظ على هذا الهاتف فقط.';
+
+  @override
+  String get setupChooseDate => 'اختر التاريخ';
+
+  @override
+  String get setupLaterNote =>
+      'يمكنك تغييرها في أي وقت من الملف الشخصي > المعلومات الشخصية.';
+
+  @override
+  String get setupSave => 'احفظ وابدأ';
+
+  @override
+  String get setupSkip => 'ليس الآن';
 }

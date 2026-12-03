@@ -40,8 +40,8 @@ class PersonalInfoScreen extends StatefulWidget {
 }
 
 /// Doğum tarihi seçicinin sınırları; bilekliğin kabul ettiği yaş aralığı.
-const _minAge = 5;
-const _maxAge = 120;
+const personalMinAge = 5;
+const personalMaxAge = 120;
 
 class _PersonalInfoScreenState extends State<PersonalInfoScreen> {
   void _snack(String text) => ScaffoldMessenger.of(context)
@@ -114,8 +114,8 @@ class _PersonalInfoScreenState extends State<PersonalInfoScreen> {
   Future<void> _editBirthDate() async {
     final settings = SettingsScope.of(context);
     final now = DateTime.now();
-    final first = DateTime(now.year - _maxAge, now.month, now.day);
-    final last = DateTime(now.year - _minAge, now.month, now.day);
+    final first = DateTime(now.year - personalMaxAge, now.month, now.day);
+    final last = DateTime(now.year - personalMinAge, now.month, now.day);
     var initial = settings.birthDate ?? DateTime(now.year - 35, 1, 1);
     if (initial.isBefore(first)) initial = first;
     if (initial.isAfter(last)) initial = last;
@@ -177,31 +177,11 @@ class _PersonalInfoScreenState extends State<PersonalInfoScreen> {
   /// yapmaz: bilgiler telefonda durur.
   Future<void> _writeToDevice() async {
     if (!mounted) return;
-    final c = DeviceScope.of(context);
-    final settings = SettingsScope.of(context);
-    final p = c.profile;
-    if (!c.isConnected || p == null) return;
-    final birth = settings.birthDate;
-    final weight = c.store.latest(MetricType.weight)?.value;
-    await c.saveProfile(
-      PersonalInfo(
-        isMale: switch (settings.sex) {
-          Sex.male => true,
-          Sex.female => false,
-          null => p.isMale,
-        },
-        age: birth == null
-            ? p.age
-            : ageOn(birth, DateTime.now()).clamp(_minAge, _maxAge),
-        heightCm: settings.heightCm ?? p.heightCm,
-        weightKg: (weight?.round() ?? p.weightKg).clamp(1, 250),
-        stepLengthCm: p.stepLengthCm,
-        mac: p.mac,
-      ),
+    final ok = await writePersonalInfoToDevice(
+      DeviceScope.of(context),
+      SettingsScope.of(context),
     );
-    if (mounted && c.error != null) {
-      _snack(context.l10n.personalDeviceSaveFailed);
-    }
+    if (mounted && !ok) _snack(context.l10n.personalDeviceSaveFailed);
   }
 
   // ------------------------------------------------------------ hesap
@@ -820,4 +800,34 @@ class _DeleteAccountDialogState extends State<DeleteAccountDialog> {
       ],
     );
   }
+}
+
+/// Bileklik bağlıysa telefondaki kişisel bilgileri (yaş, cinsiyet, boy, son
+/// kilo) 0x02 ile ona yazar. Bağlı değilse bir şey yapmaz. Yazılamadıysa
+/// false döner; bilgiler telefonda yine durur.
+Future<bool> writePersonalInfoToDevice(
+  DeviceController c,
+  AppSettings settings,
+) async {
+  final p = c.profile;
+  if (!c.isConnected || p == null) return true;
+  final birth = settings.birthDate;
+  final weight = c.store.latest(MetricType.weight)?.value;
+  await c.saveProfile(
+    PersonalInfo(
+      isMale: switch (settings.sex) {
+        Sex.male => true,
+        Sex.female => false,
+        null => p.isMale,
+      },
+      age: birth == null
+          ? p.age
+          : ageOn(birth, DateTime.now()).clamp(personalMinAge, personalMaxAge),
+      heightCm: settings.heightCm ?? p.heightCm,
+      weightKg: (weight?.round() ?? p.weightKg).clamp(1, 250),
+      stepLengthCm: p.stepLengthCm,
+      mac: p.mac,
+    ),
+  );
+  return c.error == null;
 }

@@ -162,6 +162,12 @@ UI (lib/ui)  ->  DeviceController (lib/state)  ->  WristbandClient  ->  DeviceTr
   onay sözcüğünü (SİL/DELETE/حذف/LÖSCHEN) ister, önce portalda
   `DELETE /patients/<id>` (ulaşılamazsa telefonda hiçbir şey silinmez), sonra
   rızalar, gruplar, eşleşme, ölçümler ve tercihler silinir.
+  İlk açılışta dil seçiminden sonra `ProfileSetupScreen` ("Sizi tanıyalım")
+  takma ad, doğum tarihi, cinsiyet, boy ve kiloyu sorar; hepsi isteğe bağlı,
+  "Şimdi değil" ile geçilir. Aynı depoya yazar (kilo `saveBodyEntry`).
+  `AppSettings.profileAsked` bir kez sorulduğunu tutar; eski sürümden gelene
+  sorulmaz, hesap silinince / yeni hesapta / başka hesaba girişte yeniden
+  sorulur, aynı hesaba dönüşte sorulmaz.
   E-postayla kayıt (`EmailAccountScreen`, `lib/data/email_account.dart`):
   şifresiz, adrese giden 6 haneli kodla teyit (`POST /patients/email`,
   `/patients/email/verify`); yeni telefonda ilk açılıştaki "Hesabım var"

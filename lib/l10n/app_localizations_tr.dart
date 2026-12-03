@@ -4702,4 +4702,24 @@ class AppLocalizationsTr extends AppLocalizations {
   @override
   String get emailLoginOtherAccount =>
       'Başka bir hesaba girildi; önceki hesabın bu telefondaki verileri silindi.';
+
+  @override
+  String get setupTitle => 'Sizi tanıyalım';
+
+  @override
+  String get setupHint =>
+      'Kalori, nabız bölgeleri ve biyolojik yaş bu bilgilerle size göre hesaplanır. Hepsi isteğe bağlıdır ve yalnızca bu telefonda saklanır.';
+
+  @override
+  String get setupChooseDate => 'Tarih seç';
+
+  @override
+  String get setupLaterNote =>
+      'İstediğiniz zaman Profil > Kişisel bilgiler\'den değiştirebilirsiniz.';
+
+  @override
+  String get setupSave => 'Kaydet ve başla';
+
+  @override
+  String get setupSkip => 'Şimdi değil';
 }

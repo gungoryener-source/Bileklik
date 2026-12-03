@@ -1308,5 +1308,11 @@
   "newAccountTitle": "Neues Konto erstellen?",
   "newAccountBody": "Messwerte, persönliche Daten und Armband-Kopplung von {email} werden auf diesem Telefon gelöscht. Das Portalkonto bleibt; Sie können sich per E-Mail wieder anmelden.",
   "newAccountConfirm": "Neues Konto erstellen",
-  "emailLoginOtherAccount": "Bei einem anderen Konto angemeldet; die Daten des vorherigen Kontos auf diesem Telefon wurden gelöscht."
+  "emailLoginOtherAccount": "Bei einem anderen Konto angemeldet; die Daten des vorherigen Kontos auf diesem Telefon wurden gelöscht.",
+  "setupTitle": "Lernen wir uns kennen",
+  "setupHint": "Kalorien, Herzfrequenzzonen und biologisches Alter werden mit diesen Angaben für Sie berechnet. Alles ist freiwillig und bleibt nur auf diesem Telefon.",
+  "setupChooseDate": "Datum wählen",
+  "setupLaterNote": "Sie können das jederzeit unter Profil > Persönliche Daten ändern.",
+  "setupSave": "Speichern und starten",
+  "setupSkip": "Später"
 }
