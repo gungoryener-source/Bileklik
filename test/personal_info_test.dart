@@ -13,6 +13,7 @@ import 'package:bileklik/state/device_controller.dart';
 import 'package:bileklik/ui/screens/email_account_screen.dart';
 import 'package:bileklik/ui/screens/language_screen.dart';
 import 'package:bileklik/ui/screens/personal_info_screen.dart';
+import 'package:bileklik/ui/screens/profile_setup_screen.dart';
 import 'package:bileklik/ui/widgets/cam/cam.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -299,6 +300,9 @@ void main() {
     expect(s.accountEmail, isNull);
     expect(s.patientId, isNot(oldId));
     expect(app.controller.store.latest(MetricType.heartRate), isNull);
+    // Telefondaki yeni kişiye bilgileri yeniden sorulur.
+    expect(s.profileAsked, isFalse);
+    expect(find.byType(ProfileSetupScreen), findsOneWidget);
   });
 
   for (final lang in ['tr', 'ar', 'de']) {
@@ -349,6 +353,8 @@ void main() {
     expect(s.accountEmail, 'yener@example.com');
     expect(s.patientId, oldId);
     expect(s.nickname, 'Yener');
+    // Aynı hesaba dönüşte bilgiler yeniden sorulmaz.
+    expect(find.byType(ProfileSetupScreen), findsNothing);
     expect(app.controller.store.latest(MetricType.heartRate), isNotNull);
   });
 
@@ -373,6 +379,7 @@ void main() {
     expect(s.patientId, isNot(oldId));
     expect(s.nickname, isNull);
     expect(app.controller.store.latest(MetricType.heartRate), isNull);
+    expect(find.byType(ProfileSetupScreen), findsOneWidget);
     expect(
       find.textContaining('önceki hesabın bu telefondaki verileri silindi'),
       findsOneWidget,

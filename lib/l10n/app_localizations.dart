@@ -7959,6 +7959,42 @@ abstract class AppLocalizations {
   /// In tr, this message translates to:
   /// **'Başka bir hesaba girildi; önceki hesabın bu telefondaki verileri silindi.'**
   String get emailLoginOtherAccount;
+
+  /// No description provided for @setupTitle.
+  ///
+  /// In tr, this message translates to:
+  /// **'Sizi tanıyalım'**
+  String get setupTitle;
+
+  /// No description provided for @setupHint.
+  ///
+  /// In tr, this message translates to:
+  /// **'Kalori, nabız bölgeleri ve biyolojik yaş bu bilgilerle size göre hesaplanır. Hepsi isteğe bağlıdır ve yalnızca bu telefonda saklanır.'**
+  String get setupHint;
+
+  /// No description provided for @setupChooseDate.
+  ///
+  /// In tr, this message translates to:
+  /// **'Tarih seç'**
+  String get setupChooseDate;
+
+  /// No description provided for @setupLaterNote.
+  ///
+  /// In tr, this message translates to:
+  /// **'İstediğiniz zaman Profil > Kişisel bilgiler\'den değiştirebilirsiniz.'**
+  String get setupLaterNote;
+
+  /// No description provided for @setupSave.
+  ///
+  /// In tr, this message translates to:
+  /// **'Kaydet ve başla'**
+  String get setupSave;
+
+  /// No description provided for @setupSkip.
+  ///
+  /// In tr, this message translates to:
+  /// **'Şimdi değil'**
+  String get setupSkip;
 }
 
 class _AppLocalizationsDelegate

@@ -1308,5 +1308,11 @@
   "newAccountTitle": "Create a new account?",
   "newAccountBody": "The measurements, personal info and wristband pairing of {email} on this phone are deleted. The portal account stays; you can sign in again with email.",
   "newAccountConfirm": "Create new account",
-  "emailLoginOtherAccount": "Signed in to another account; the previous account's data on this phone was deleted."
+  "emailLoginOtherAccount": "Signed in to another account; the previous account's data on this phone was deleted.",
+  "setupTitle": "Let's get to know you",
+  "setupHint": "Calories, heart rate zones and biological age are calculated for you from these details. Everything is optional and stays on this phone.",
+  "setupChooseDate": "Choose a date",
+  "setupLaterNote": "You can change them any time in Profile > Personal info.",
+  "setupSave": "Save and start",
+  "setupSkip": "Not now"
 }

@@ -4796,4 +4796,24 @@ class AppLocalizationsDe extends AppLocalizations {
   @override
   String get emailLoginOtherAccount =>
       'Bei einem anderen Konto angemeldet; die Daten des vorherigen Kontos auf diesem Telefon wurden gelöscht.';
+
+  @override
+  String get setupTitle => 'Lernen wir uns kennen';
+
+  @override
+  String get setupHint =>
+      'Kalorien, Herzfrequenzzonen und biologisches Alter werden mit diesen Angaben für Sie berechnet. Alles ist freiwillig und bleibt nur auf diesem Telefon.';
+
+  @override
+  String get setupChooseDate => 'Datum wählen';
+
+  @override
+  String get setupLaterNote =>
+      'Sie können das jederzeit unter Profil > Persönliche Daten ändern.';
+
+  @override
+  String get setupSave => 'Speichern und starten';
+
+  @override
+  String get setupSkip => 'Später';
 }

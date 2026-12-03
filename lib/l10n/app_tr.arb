@@ -2655,5 +2655,11 @@
   "newAccountBody": "{email} hesabının bu telefondaki ölçümleri, kişisel bilgileri ve bileklik eşleşmesi silinir. Portaldaki hesap kalır; e-postayla yeniden girebilirsiniz.",
   "@newAccountBody": {"placeholders": {"email": {"type": "String"}}},
   "newAccountConfirm": "Yeni hesap aç",
-  "emailLoginOtherAccount": "Başka bir hesaba girildi; önceki hesabın bu telefondaki verileri silindi."
+  "emailLoginOtherAccount": "Başka bir hesaba girildi; önceki hesabın bu telefondaki verileri silindi.",
+  "setupTitle": "Sizi tanıyalım",
+  "setupHint": "Kalori, nabız bölgeleri ve biyolojik yaş bu bilgilerle size göre hesaplanır. Hepsi isteğe bağlıdır ve yalnızca bu telefonda saklanır.",
+  "setupChooseDate": "Tarih seç",
+  "setupLaterNote": "İstediğiniz zaman Profil > Kişisel bilgiler'den değiştirebilirsiniz.",
+  "setupSave": "Kaydet ve başla",
+  "setupSkip": "Şimdi değil"
 }

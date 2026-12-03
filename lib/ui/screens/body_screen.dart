@@ -7,6 +7,8 @@ import 'package:flutter/services.dart';
 import '../../data/health_store.dart';
 import '../../data/models.dart';
 import '../../l10n/l10n.dart';
+import '../../state/app_settings.dart';
+import '../../state/device_controller.dart';
 import '../app_shell.dart';
 import '../format.dart';
 import '../theme.dart';
@@ -706,6 +708,16 @@ Future<void> addBodyEntry(BuildContext context) async {
     ),
   );
   if (result == null) return;
+  await saveBodyEntry(c, settings, result);
+}
+
+/// Elle girilen kilo ölçümünü kaydeder (Vücut geçmişi, VKİ, boy) ve en
+/// yenisiyse bilekliğe yazar. İlk açılıştaki bilgi sayfası da bunu kullanır.
+Future<void> saveBodyEntry(
+  DeviceController c,
+  AppSettings settings,
+  BodyInput result,
+) async {
   final t = result.time;
   final height = result.heightCm;
   c.store.addMeasurements([

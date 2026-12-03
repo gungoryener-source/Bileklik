@@ -4779,4 +4779,24 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get emailLoginOtherAccount =>
       'Signed in to another account; the previous account\'s data on this phone was deleted.';
+
+  @override
+  String get setupTitle => 'Let\'s get to know you';
+
+  @override
+  String get setupHint =>
+      'Calories, heart rate zones and biological age are calculated for you from these details. Everything is optional and stays on this phone.';
+
+  @override
+  String get setupChooseDate => 'Choose a date';
+
+  @override
+  String get setupLaterNote =>
+      'You can change them any time in Profile > Personal info.';
+
+  @override
+  String get setupSave => 'Save and start';
+
+  @override
+  String get setupSkip => 'Not now';
 }
