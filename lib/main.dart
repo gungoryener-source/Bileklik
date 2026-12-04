@@ -28,9 +28,9 @@ import 'state/app_settings.dart';
 import 'state/device_controller.dart';
 import 'ui/app_shell.dart';
 import 'ui/format.dart';
-import 'ui/screens/language_screen.dart';
 import 'ui/screens/privacy_screen.dart';
 import 'ui/screens/profile_setup_screen.dart';
+import 'ui/screens/welcome_screen.dart';
 import 'ui/theme.dart';
 
 Future<void> main() async {
@@ -381,10 +381,10 @@ class BileklikApp extends StatelessWidget {
                             PrivacyScreen.routeName: (_) =>
                                 const PrivacyScreen(),
                           },
-                          // İlk açılışta dil seçilir, sonra kişisel bilgiler
+                          // İlk açılışta giriş ekranından dil seçilir, sonra kişisel bilgiler
                           // sorulur (atlanabilir); ikisi de Profil'den değişir.
                           home: !settings.languageChosen
-                              ? const LanguageScreen(firstRun: true)
+                              ? const WelcomeScreen()
                               : !settings.profileAsked
                               ? const ProfileSetupScreen()
                               : const AppShell(),

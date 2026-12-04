@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:image_picker/image_picker.dart';
@@ -34,6 +35,10 @@ class PersonalInfoScreen extends StatefulWidget {
   /// Testlerde galeri/kamera yerine sahte resim verir.
   @visibleForTesting
   static Future<Uint8List?> Function(ImageSource source)? photoPickerOverride;
+
+  /// Testlerde çıkıştan sonra uygulamayı kapatmak yerine çağrılır.
+  @visibleForTesting
+  static Future<void> Function()? closeAppOverride;
 
   @override
   State<PersonalInfoScreen> createState() => _PersonalInfoScreenState();
@@ -238,10 +243,16 @@ class _PersonalInfoScreenState extends State<PersonalInfoScreen> {
       ),
     );
     if (ok != true || !mounted) return;
-    // Önce üstteki sayfalar kapanır; ilk açılış ekranı ana sayfanın yerine
-    // geçer.
+    // Önce üstteki sayfalar kapanır; giriş ekranı (amblemli) ana sayfanın
+    // yerine geçer.
     Navigator.of(context).popUntil((r) => r.isFirst);
     await signOut(settings: settings, device: device);
+    // Android'de uygulama kapanır, telefonun ana ekranı gelir; yeniden
+    // açılınca giriş ekranı karşılar. iOS uygulamanın kendini kapatmasına
+    // izin vermez, tarayıcıda da kapanmaz: giriş ekranı hemen görünür.
+    if (!kIsWeb && defaultTargetPlatform == TargetPlatform.android) {
+      await (PersonalInfoScreen.closeAppOverride ?? SystemNavigator.pop)();
+    }
   }
 
   Future<void> _deleteAccount() async {
