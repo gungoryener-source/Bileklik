@@ -576,11 +576,13 @@ class AppSettings extends ChangeNotifier implements PortalCredentials {
     await _prefs?.setBool(_profileAskedKey, true);
   }
 
-  /// Dili değiştirir; null telefonun diline döner. Seçim yapılmış sayılır.
-  Future<void> setLanguage(String? code) async {
-    if (code == _language && _chosen) return;
+  /// Dili değiştirir; null telefonun diline döner. Seçim yapılmış sayılır;
+  /// [choose] false ise yalnızca dil uygulanır (ilk açılışta e-postayla
+  /// giriş sürerken), giriş ekranı açık kalır.
+  Future<void> setLanguage(String? code, {bool choose = true}) async {
+    if (code == _language && (_chosen || !choose)) return;
     _language = code;
-    _chosen = true;
+    if (choose) _chosen = true;
     notifyListeners();
     final p = _prefs;
     if (p == null) return;
@@ -589,6 +591,6 @@ class AppSettings extends ChangeNotifier implements PortalCredentials {
     } else {
       await p.setString(_languageKey, code);
     }
-    await p.setBool(_chosenKey, true);
+    if (choose) await p.setBool(_chosenKey, true);
   }
 }

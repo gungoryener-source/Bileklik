@@ -4778,9 +4778,16 @@ class AppLocalizationsDe extends AppLocalizations {
   String get signOutLinkEmail => 'E-Mail verknüpfen';
 
   @override
-  String signedOutNote(String email) {
-    return 'Sie haben sich von $email abgemeldet. Melden Sie sich per E-Mail an, um zum selben Konto zurückzukehren. Wenn Sie sich bei einem anderen Konto anmelden oder ein neues erstellen, werden die Daten des vorherigen Kontos auf diesem Telefon gelöscht.';
+  String welcomeSignedOut(String email) {
+    return 'Sie haben sich von $email abgemeldet. Melden Sie sich an, um zum selben Konto zurückzukehren.';
   }
+
+  @override
+  String get welcomeTagline =>
+      'Ihre Armband-Gesundheitsdaten an einem sicheren Ort.';
+
+  @override
+  String get welcomeStart => 'Los geht’s';
 
   @override
   String get newAccountTitle => 'Neues Konto erstellen?';

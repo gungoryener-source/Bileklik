@@ -27,6 +27,8 @@ void main() {
       BileklikApp(controller: _controller(), settings: settings),
     );
     await tester.pumpAndSettle();
+    await tester.tap(find.text('Get started'));
+    await tester.pumpAndSettle();
     expect(find.text('Choose your language'), findsOneWidget);
 
     await tester.tap(find.text('Deutsch'));

@@ -9,6 +9,7 @@ import 'package:bileklik/state/device_controller.dart';
 import 'package:bileklik/ui/app_shell.dart';
 import 'package:bileklik/ui/screens/language_screen.dart';
 import 'package:bileklik/ui/screens/profile_setup_screen.dart';
+import 'package:bileklik/ui/screens/welcome_screen.dart';
 import 'package:bileklik/ui/widgets/cam/cam.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -43,6 +44,10 @@ void main() {
       'Kişisel bilgilerle aynı yere yazılır', (tester) async {
     final settings = AppSettings.memory(languageChosen: false);
     final c = await _pump(tester, settings);
+    // Amblemli giriş ekranı, "Başla", sonra dil.
+    expect(find.byType(WelcomeScreen), findsOneWidget);
+    await tester.tap(find.text('Başla'));
+    await tester.pumpAndSettle();
     expect(find.byType(LanguageScreen), findsOneWidget);
     await tester.tap(find.text('Türkçe'));
     await tester.pumpAndSettle();
