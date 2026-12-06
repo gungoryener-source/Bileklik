@@ -176,6 +176,9 @@ Future<void> main(List<String> args) async {
     mailer: mailer,
     // Geçici: gerçek e-posta yokken uygulamanın e-posta kodu sabit 123456.
     fixedEmailCode: fixedEmailCode(mailer, Platform.environment),
+    // Hekim "Şifremi unuttum" kodu: varsayılan rastgele (günlük + /admin);
+    // PORTAL_FIXED_RESET_CODE verilirse sabit (yalnızca deneme).
+    fixedResetCode: fixedResetCode(mailer, Platform.environment),
     // Yönetici sayfası (/admin): anahtar verilmezse kapalı.
     adminToken: Platform.environment['PORTAL_ADMIN_TOKEN'],
     publicUrl: Platform.environment['PORTAL_PUBLIC_URL'],

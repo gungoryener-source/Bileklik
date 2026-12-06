@@ -169,6 +169,12 @@ bağlanılan ülke > tarayıcı dili (`Accept-Language`) > İngilizce.
   anahtarları bellekte tutulur; sunucu yeniden başlarsa yenisi istenir.
   Render adımları `docs/hekim-canli.md`.
 
+- **Şifremi unuttum** (`/panel/forgot`, `panel_reset.dart`): e-postaya 6
+  haneli kod ([EmailCodes] kuralları: 15 dk, 5 deneme, 30 sn; ayrıca adres
+  başına saatte 5 istek), her adrese aynı yanıt. Şifre değişince oturumlar
+  kapanır. E-posta yokken kod günlükte ve `/admin` hesap sayfasında;
+  `PORTAL_FIXED_RESET_CODE` (6 hane, varsayılan kapalı) sabit kod verir.
+
 - **Giriş:** e-posta ve şifreyle. Aynı e-postaya 15 dakikada 5 hatalı
   denemeden sonra giriş geçici olarak kapanır. Eski oturum anahtarıyla giriş
   de sürer; anahtarla açılan hesap "Hesabım" sayfasından e-posta ve şifre

@@ -14,7 +14,10 @@ extension _PanelOverview on PanelApi {
     final c = PanelApi._c(r);
     final m = PanelApi._m(r);
     final auth = _auth(r);
-    if (auth == null) return _html(200, _loginPage(t));
+    if (auth == null) {
+      final reset = r.url.queryParameters['reset'] == '1';
+      return _html(200, _loginPage(t, notice: reset ? c['forgotDone'] : null));
+    }
     final (s, me) = auth;
     // Eski arama adresi: hasta listesine taşındı.
     final q = r.url.queryParameters['q'];

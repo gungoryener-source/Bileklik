@@ -19,6 +19,7 @@ import 'monitor_text.dart';
 import 'panel_style.dart';
 import 'panel_text.dart';
 import 'passwords.dart';
+import 'patient_email.dart';
 import 'qr_svg.dart';
 import 'report.dart';
 import 'store.dart';
@@ -33,6 +34,7 @@ part 'panel_monitor.dart';
 part 'panel_overview.dart';
 part 'panel_records.dart';
 part 'panel_report.dart';
+part 'panel_reset.dart';
 part 'panel_ui.dart';
 
 /// Hekim, araştırmacı ve aile için tarayıcı paneli (`/panel`).
@@ -64,8 +66,14 @@ class PanelApi {
     this.mailer = const LogMailer(),
     String? adminToken,
     this.publicUrl,
+    this.fixedResetCode,
   }) : _now = clock ?? DateTime.now,
        _random = random ?? Random.secure(),
+       _resetCodes = EmailCodes(
+         now: clock ?? DateTime.now,
+         random: random ?? Random.secure(),
+         fixedCode: fixedResetCode,
+       ),
        adminToken = (adminToken?.trim().length ?? 0) >= 16
            ? adminToken!.trim()
            : null;
@@ -110,6 +118,21 @@ class PanelApi {
   /// Uyarı kuralları; panel açıldığında hekimin hastaları taranır.
   late final AlertEngine _engine = AlertEngine(store);
 
+  /// Geçici sabit şifre sıfırlama kodu (`PORTAL_FIXED_RESET_CODE`); verilirse
+  /// kod sayfada da yazılır. Yalnızca deneme portalı: açıkken e-posta
+  /// adresini bilen herkes o hesabın şifresini değiştirebilir.
+  final String? fixedResetCode;
+
+  /// "Şifremi unuttum" kodları (e-posta başına).
+  final EmailCodes _resetCodes;
+
+  /// E-posta başına son sıfırlama istekleri (saatlik sınır).
+  final _resetRequests = <String, List<DateTime>>{};
+
+  /// E-posta gönderilemeyen portalda yönetici sayfasında gösterilen
+  /// sıfırlama kodları: hesap -> (kod, son geçerlilik).
+  final _resetShown = <String, (String, DateTime)>{};
+
   /// E-posta başına son hatalı giriş zamanları.
   final _loginFailures = <String, List<DateTime>>{};
 
@@ -141,7 +164,9 @@ class PanelApi {
   static bool _familyMayOpen(String path) =>
       path == 'panel/login' ||
       path == 'panel/logout' ||
-      path == 'panel/confirm-email';
+      path == 'panel/confirm-email' ||
+      path == 'panel/forgot' ||
+      path == 'panel/forgot/reset';
 
   /// Sayfanın dili: `?lang=`, elle seçim (çerez), bağlanılan ülke, tarayıcı
   /// dili, İngilizce ([PortalLocale]).
@@ -155,6 +180,9 @@ class PanelApi {
     ..get('/panel', (Request r) => _home(r))
     ..post('/panel/login', _login)
     ..post('/panel/logout', _logout)
+    ..get('/panel/forgot', (Request r) => _forgotPage(r))
+    ..post('/panel/forgot', (Request r) => _forgot(r))
+    ..post('/panel/forgot/reset', (Request r) => _resetPassword(r))
     ..get('/panel/register', (Request r) => _registerPage(r))
     ..post('/panel/register', (Request r) => _register(r))
     ..get('/panel/family', (Request r) => _familyHome(r))
@@ -580,7 +608,12 @@ class PanelApi {
     Map<String, String> query = const {},
   ]) => PortalLocale.switcher(t.lang, query: query);
 
-  String _loginPage(PanelText t, {String? error, String email = ''}) {
+  String _loginPage(
+    PanelText t, {
+    String? error,
+    String? notice,
+    String email = '',
+  }) {
     final c = ClinicText.of(t.lang);
     final m = MonitorText.of(t.lang);
     return _document(t, t.signIn, """
@@ -605,10 +638,12 @@ ${_brand(large: true)}
 <div>${_languages(t)}</div>
 <h2>${_h(t.signIn)}</h2>
 <p class="muted small" style="margin-top:0">${_h(m['loginSub'])}</p>
+${notice == null ? '' : '<p class="notice" role="status">${_h(notice)}</p>'}
 ${error == null ? '' : '<p class="error" role="alert">${_h(error)}</p>'}
 <form method="post" action="/panel/login" class="card">
 <label>${_h(c['email'])}<input type="email" name="email" value="${_h(email)}" autocomplete="username" required maxlength="120"></label>
 <label>${_h(c['password'])}<input type="password" name="password" autocomplete="current-password" required></label>
+<p class="forgot small"><a href="/panel/forgot${email.isEmpty ? '' : '?email=${Uri.encodeQueryComponent(email)}'}">${_h(c['forgotLink'])}</a></p>
 <button type="submit" class="wide">${_h(t.signIn)}</button>
 </form>
 <p class="small">${_h(c['noAccount'])} <a href="/panel/register">${_h(c['register'])}</a></p>

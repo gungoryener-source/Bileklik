@@ -38,6 +38,10 @@ extension _PanelFamily on PanelApi {
     final c = ClinicText.of(t.lang);
     final f = FamilyText.of(t.lang);
     final m = MonitorText.of(t.lang);
+    final reset = error == null && r.url.queryParameters['reset'] == '1';
+    final forgot =
+        '/panel/forgot?as=family'
+        '${email.isEmpty ? '' : '&amp;email=${Uri.encodeQueryComponent(email)}'}';
     return _html(
       status,
       PanelApi._document(t, f['loginTitle'], """
@@ -56,11 +60,13 @@ ${PanelApi._brand(large: true, sub: f['brandSub'])}
 <div>${PanelApi._languages(t)}</div>
 <h2>${_h(f['loginTitle'])}</h2>
 <p class="muted small" style="margin-top:0">${_h(f['loginSub'])}</p>
+${reset ? '<p class="notice" role="status">${_h(c['forgotDone'])}</p>' : ''}
 ${error == null ? '' : '<p class="error" role="alert">${_h(error)}</p>'}
 <form method="post" action="/panel/login" class="card">
 <input type="hidden" name="as" value="family">
 <label>${_h(c['email'])}<input type="email" name="email" value="${_h(email)}" autocomplete="username" required maxlength="120" dir="ltr"></label>
 <label>${_h(c['password'])}<input type="password" name="password" autocomplete="current-password" required></label>
+<p class="forgot small"><a href="$forgot">${_h(c['forgotLink'])}</a></p>
 <button type="submit" class="wide">${_h(f['signIn'])}</button>
 </form>
 <p class="small">${_h(f['noAccount'])} <a href="/panel/family/register">${_h(f['register'])}</a></p>

@@ -472,6 +472,9 @@ details.modal > .dialog { position: fixed; z-index: 41; top: 50%; left: 50%; tra
 /* ---------- Eski sayfaların parçaları (kayıt, hesap, rapor) ---------- */
 .warn { background: var(--st-attn-bg); color: #FFE3A6; border: 1px solid rgba(242,184,75,.4); border-radius: var(--r); padding: 10px 14px; font-weight: 650; margin: 0 0 16px; }
 .notice { background: var(--st-stable-bg); border: 1px solid rgba(63,212,162,.35); color: var(--st-stable); border-radius: var(--r); padding: 10px 14px; font-weight: 650; }
+.forgot { margin: -4px 0 12px; text-align: end; }
+.code-input { font-size: 1.4rem; letter-spacing: .3em; font-variant-numeric: tabular-nums; text-align: center; }
+.reset-code { font-size: 2rem; font-weight: 750; letter-spacing: .25em; font-variant-numeric: tabular-nums; margin: 0 0 6px; }
 .big { font-size: 2rem; font-weight: 800; letter-spacing: -.02em; margin: 4px 0; font-variant-numeric: tabular-nums; }
 .codebox { display: flex; flex-wrap: wrap; align-items: center; gap: 20px; }
 .qr { display: block; width: 168px; height: 168px; border-radius: 10px; }

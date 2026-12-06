@@ -149,6 +149,29 @@ e-postanın teyitli olup olmadığı görünür; doğrulamadan önce bakın.
   sekmesine `[e-posta]` satırıyla yazılır. Deneme için oradan kopyalanıp
   hekime iletilebilir.
 
+### Şifremi unuttum
+
+Hekim ve aile giriş sayfalarında **Şifremi unuttum** bağlantısı var
+(`/panel/forgot`). E-posta yazılır, adrese 6 haneli kod gider; kod ve yeni
+şifreyle şifre değişir, açık oturumlar kapanır, hesaba "şifreniz değişti"
+e-postası gider.
+
+- Hesap olup olmadığı belli edilmez: her e-postaya aynı sayfa döner.
+- Kod 15 dakika geçerli, 5 yanlış denemede düşer; aynı adrese 30 saniyede
+  bir ve saatte en çok 5 istek.
+- **E-posta gönderilmezken (RESEND_API_KEY yok):** kod Render **Logs**'a
+  `[e-posta]` satırıyla düşer ve `/admin` > hesabın sayfasında
+  "Şifre sıfırlama kodu" kutusunda 15 dakika görünür. Sayfa kişiye
+  "kodu portal yöneticisinden isteyin" der. Kişiyi tanıdıktan sonra kodu
+  ona iletin.
+- **Sabit kod yok (bilerek):** uygulamanın e-posta kodundaki gibi
+  kendiliğinden 123456 olmaz, çünkü hekim hesabı hastaların sağlık verisini
+  açar ve demo hekim adresi herkesçe bilinir. İsterseniz Render'da
+  `PORTAL_FIXED_RESET_CODE=123456` verin: kod sabitlenir ve sayfada yazar.
+  Açıkken e-posta adresini bilen herkes o hekimin şifresini değiştirip
+  panele girebilir; gerçek hastalarla kullanmadan önce silin. Resend
+  eklenince kendiliğinden kapanır.
+
 ### Dikkat
 
 Ücretsiz Render'daki test portalı verileri bellekte tutar: servis uyuyup

@@ -356,6 +356,22 @@ ${current == 'clinicians' ? '<p class="muted small panel-body">${h(c['adminRevok
     ];
   }
 
+  /// E-posta gönderilemeyen portalda hesabın bekleyen "Şifremi unuttum"
+  /// kodu; yönetici hekime güvenli bir yoldan iletir.
+  String _adminResetCode(ClinicText c, String accountId) {
+    final v = _shownResetCode(accountId);
+    if (v == null) return '';
+    final (code, until) = v;
+    final u = until.toUtc();
+    final hm =
+        '${u.hour.toString().padLeft(2, '0')}:${u.minute.toString().padLeft(2, '0')}';
+    return '<section class="panel"><div class="panel-head"><h2>'
+        '${PanelApi._h(c['adminResetCode'])}</h2></div><div class="panel-body">'
+        '<p class="reset-code" dir="ltr">${PanelApi._h(code)}</p>'
+        '<p class="muted small">${PanelApi._h(c.f('adminResetCodeNote', {'time': hm}))}</p>'
+        '</div></section>';
+  }
+
   /// Hesap yönetimi: bilgiler, düzenleme, doğrulama, askıya alma ve silme
   /// bağlantısı.
   Response _adminAccount(Request r, String id, {String? error}) {
@@ -415,6 +431,7 @@ ${_actionForm(s, '/admin/accounts/$enc/${a.suspended ? 'unsuspend' : 'suspend'}'
 </div>
 <p class="muted small">${h(c['adminSuspendNote'])}</p>
 </div></section>
+${_adminResetCode(c, a.id)}
 ''');
   }
 
