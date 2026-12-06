@@ -4761,9 +4761,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get signOutLinkEmail => 'Link email';
 
   @override
-  String signedOutNote(String email) {
-    return 'You signed out of $email. Sign in with email to return to the same account. If you sign in to another account or create a new one, the previous account\'s data on this phone is deleted.';
-  }
+  String get welcomeTagline => 'Your wristband health data, in one safe place.';
+
+  @override
+  String get welcomeStart => 'Get started';
 
   @override
   String get newAccountTitle => 'Create a new account?';

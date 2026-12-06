@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:image_picker/image_picker.dart';
@@ -21,7 +22,8 @@ import 'email_account_screen.dart';
 import 'portal_account_screen.dart';
 
 /// Kişisel bilgiler: profil resmi, takma ad, doğum tarihi, cinsiyet, boy,
-/// kilo, hesap, "Hesabı sil" ve "Çıkış yap".
+/// kilo, hesap ve "Hesabı sil". "Çıkış yap" Profil'in en altındadır
+/// ([confirmSignOut]).
 ///
 /// Bilgiler telefonda saklanır (`AppSettings`), bileklik bağlı değilken de
 /// girilebilir. Bağlıyken doğum tarihi (yaş olarak), cinsiyet, boy ve kilo
@@ -34,6 +36,10 @@ class PersonalInfoScreen extends StatefulWidget {
   /// Testlerde galeri/kamera yerine sahte resim verir.
   @visibleForTesting
   static Future<Uint8List?> Function(ImageSource source)? photoPickerOverride;
+
+  /// Testlerde çıkıştan sonra uygulamayı kapatmak yerine çağrılır.
+  @visibleForTesting
+  static Future<void> Function()? closeAppOverride;
 
   @override
   State<PersonalInfoScreen> createState() => _PersonalInfoScreenState();
@@ -190,60 +196,6 @@ class _PersonalInfoScreenState extends State<PersonalInfoScreen> {
     context,
   ).push(MaterialPageRoute<void>(builder: (_) => const PortalAccountScreen()));
 
-  Future<void> _signOut() async {
-    final l = context.l10n;
-    final settings = SettingsScope.of(context);
-    final device = DeviceScope.of(context);
-    final email = settings.accountEmail;
-    if (email == null) {
-      // E-posta yoksa çıkıştan sonra hesaba dönülemez; önce bağlansın.
-      final link = await showCamDialog<bool>(
-        context: context,
-        builder: (ctx) => AlertDialog(
-          title: Text(l.signOutNeedsEmailTitle),
-          content: Text(l.signOutNeedsEmailBody),
-          actions: [
-            TextButton(
-              onPressed: () => Navigator.pop(ctx, false),
-              child: Text(l.actionCancel),
-            ),
-            FilledButton(
-              onPressed: () => Navigator.pop(ctx, true),
-              child: Text(l.signOutLinkEmail),
-            ),
-          ],
-        ),
-      );
-      if (link != true || !mounted) return;
-      await Navigator.of(context).push(
-        MaterialPageRoute<void>(builder: (_) => const EmailAccountScreen()),
-      );
-      return;
-    }
-    final ok = await showCamDialog<bool>(
-      context: context,
-      builder: (ctx) => AlertDialog(
-        title: Text(l.signOutTitle),
-        content: Text(l.signOutBody(email)),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(ctx, false),
-            child: Text(l.actionCancel),
-          ),
-          FilledButton(
-            onPressed: () => Navigator.pop(ctx, true),
-            child: Text(l.personalSignOut),
-          ),
-        ],
-      ),
-    );
-    if (ok != true || !mounted) return;
-    // Önce üstteki sayfalar kapanır; ilk açılış ekranı ana sayfanın yerine
-    // geçer.
-    Navigator.of(context).popUntil((r) => r.isFirst);
-    await signOut(settings: settings, device: device);
-  }
-
   Future<void> _deleteAccount() async {
     final deleted = await showCamDialog<bool>(
       context: context,
@@ -370,15 +322,71 @@ class _PersonalInfoScreenState extends State<PersonalInfoScreen> {
               ),
             ],
           ),
-          const SizedBox(height: 32),
-          GlowButton(
-            label: l.personalSignOut,
-            icon: Icons.logout,
-            onTap: _signOut,
+        ],
+      ),
+    );
+  }
+}
+
+/// "Çıkış yap" (Profil'in en altında): e-posta bağlı değilse önce
+/// bağlanmasını önerir; bağlıysa onay ister, çıkar ve giriş ekranına döner.
+Future<void> confirmSignOut(BuildContext context) async {
+  final l = context.l10n;
+  final settings = SettingsScope.of(context);
+  final device = DeviceScope.of(context);
+  final email = settings.accountEmail;
+  if (email == null) {
+    // E-posta yoksa çıkıştan sonra hesaba dönülemez; önce bağlansın.
+    final link = await showCamDialog<bool>(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        title: Text(l.signOutNeedsEmailTitle),
+        content: Text(l.signOutNeedsEmailBody),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(ctx, false),
+            child: Text(l.actionCancel),
+          ),
+          FilledButton(
+            onPressed: () => Navigator.pop(ctx, true),
+            child: Text(l.signOutLinkEmail),
           ),
         ],
       ),
     );
+    if (link != true || !context.mounted) return;
+    await Navigator.of(
+      context,
+    ).push(MaterialPageRoute<void>(builder: (_) => const EmailAccountScreen()));
+    return;
+  }
+  final ok = await showCamDialog<bool>(
+    context: context,
+    builder: (ctx) => AlertDialog(
+      title: Text(l.signOutTitle),
+      content: Text(l.signOutBody(email)),
+      actions: [
+        TextButton(
+          onPressed: () => Navigator.pop(ctx, false),
+          child: Text(l.actionCancel),
+        ),
+        FilledButton(
+          onPressed: () => Navigator.pop(ctx, true),
+          child: Text(l.personalSignOut),
+        ),
+      ],
+    ),
+  );
+  if (ok != true || !context.mounted) return;
+  // Önce üstteki sayfalar kapanır; giriş ekranı (amblemli) ana sayfanın
+  // yerine geçer.
+  Navigator.of(context).popUntil((r) => r.isFirst);
+  await signOut(settings: settings, device: device);
+  // Android'de uygulama kapanır, telefonun ana ekranı gelir; yeniden
+  // açılınca giriş ekranı karşılar. iOS uygulamanın kendini kapatmasına
+  // izin vermez, tarayıcıda da kapanmaz: giriş ekranı hemen görünür.
+  if (!kIsWeb && defaultTargetPlatform == TargetPlatform.android) {
+    await (PersonalInfoScreen.closeAppOverride ?? SystemNavigator.pop)();
   }
 }
 

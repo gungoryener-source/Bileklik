@@ -174,6 +174,12 @@ class ProfileScreen extends StatelessWidget {
             ),
           ],
         ),
+        const SizedBox(height: 32),
+        GlowButton(
+          label: l.personalSignOut,
+          icon: Icons.logout,
+          onTap: () => confirmSignOut(context),
+        ),
       ],
     );
   }

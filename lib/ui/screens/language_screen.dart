@@ -10,15 +10,32 @@ import '../theme.dart';
 import '../widgets/cam/cam.dart';
 import 'email_account_screen.dart';
 
-/// Dil seçimi. İlk açılışta tam ekran gelir; sonra Profil'den açılır.
+/// İlk açılışta dil seçiminden sonra nereye gidilir (bkz. `WelcomeScreen`).
+enum LanguageNext {
+  /// İlk kurulum: dil kaydedilir, "Sizi tanıyalım" gelir.
+  start,
+
+  /// E-postayla giriş: dil uygulanır, sonra e-posta ekranı gelir; giriş
+  /// bitince dil kaydedilir ve uygulama açılır.
+  signIn,
+
+  /// Çıkıştan sonra yeni hesap: onay, sonra önceki hesabın telefondaki
+  /// verileri silinir.
+  newAccount,
+}
+
+/// Dil seçimi. İlk açılışta giriş ekranından (`WelcomeScreen`) açılır;
+/// sonra Profil'den.
 ///
 /// Seçim hemen önizlenir (Arapça seçilince ekran sağdan sola döner) ama
 /// "Devam" ile kaydedilir.
 class LanguageScreen extends StatefulWidget {
-  const LanguageScreen({super.key, this.firstRun = false});
+  const LanguageScreen({super.key, this.next});
 
-  /// İlk açılış mı; değilse ekranın geri düğmesi olur.
-  final bool firstRun;
+  /// İlk açılışta seçimden sonraki adım; null ise Profil'den açılmıştır.
+  final LanguageNext? next;
+
+  bool get firstRun => next != null;
 
   @override
   State<LanguageScreen> createState() => _LanguageScreenState();
@@ -29,6 +46,7 @@ const _system = 'system';
 
 class _LanguageScreenState extends State<LanguageScreen> {
   String? _selected;
+  bool _busy = false;
 
   @override
   void didChangeDependencies() {
@@ -36,9 +54,12 @@ class _LanguageScreenState extends State<LanguageScreen> {
     if (_selected != null) return;
     final settings = SettingsScope.of(context);
     if (widget.firstRun) {
-      // İlk açılışta telefonun dili (destekleniyorsa) seçili gelir.
+      // İlk açılışta daha önce seçilen dil (çıkıştan sonra), yoksa
+      // telefonun dili (destekleniyorsa) seçili gelir.
       final device = Localizations.localeOf(context).languageCode;
-      _selected = supportedLanguages.contains(device) ? device : 'en';
+      _selected =
+          settings.language ??
+          (supportedLanguages.contains(device) ? device : 'en');
     } else {
       _selected = settings.language ?? _system;
     }
@@ -47,12 +68,44 @@ class _LanguageScreenState extends State<LanguageScreen> {
   String? get _code => _selected == _system ? null : _selected;
 
   Future<void> _done() async {
+    if (_busy) return;
+    setState(() => _busy = true);
+    try {
+      switch (widget.next) {
+        case null:
+          await SettingsScope.of(context).setLanguage(_code);
+          if (mounted) Navigator.of(context).pop();
+        case LanguageNext.start:
+          await _enter();
+        case LanguageNext.signIn:
+          await _signIn();
+        case LanguageNext.newAccount:
+          await _newAccount();
+      }
+    } finally {
+      if (mounted) setState(() => _busy = false);
+    }
+  }
+
+  /// Dil kaydedilir ve uygulamaya girilir: giriş ekranı ana sayfanın (ya da
+  /// "Sizi tanıyalım"ın) yerine geçer, üstündeki sayfalar kapanır.
+  Future<void> _enter() async {
     final settings = SettingsScope.of(context);
     final device = DeviceScope.of(context);
-    final previous = widget.firstRun ? settings.signedOutEmail : null;
+    Navigator.of(context).popUntil((r) => r.isFirst);
+    await settings.setLanguage(_code);
+    // Aynı hesaba girildiyse eşleştirilmiş bilekliğe yeniden bağlanılır;
+    // ilk kurulumda eşleşme yoktur, bir şey olmaz. Tarayıcı demosunda
+    // eşleştirme yok, sahte bileklik açılıştaki gibi doğrudan bağlanır.
+    unawaited(kIsWeb ? device.connect() : device.start());
+  }
+
+  /// Çıkıştan sonra yeni hesap; önceki hesaba sessizce dönülmez.
+  Future<void> _newAccount() async {
+    final settings = SettingsScope.of(context);
+    final previous = settings.signedOutEmail;
     if (previous != null) {
-      // Çıkış yapıldı ve giriş yapılmadan devam ediliyor: yeni hesap.
-      // Önceki hesaba sessizce dönülmez.
+      final device = DeviceScope.of(context);
       final connections = ConnectionScope.of(context);
       final community = CommunityScope.of(context);
       if (!await _confirmNewAccount(previous) || !mounted) return;
@@ -62,17 +115,9 @@ class _LanguageScreenState extends State<LanguageScreen> {
         connections: connections,
         community: community,
       );
+      if (!mounted) return;
     }
-    await settings.setLanguage(_code);
-    if (widget.firstRun) {
-      // Aynı hesaba girildiyse eşleştirilmiş bilekliğe yeniden bağlanılır;
-      // ilk kurulumda eşleşme yoktur, bir şey olmaz. Tarayıcı demosunda
-      // eşleştirme yok, sahte bileklik açılıştaki gibi doğrudan bağlanır.
-      unawaited(kIsWeb ? device.connect() : device.start());
-      return;
-    }
-    if (!mounted) return;
-    Navigator.of(context).pop();
+    await _enter();
   }
 
   Future<bool> _confirmNewAccount(String email) async {
@@ -97,11 +142,14 @@ class _LanguageScreenState extends State<LanguageScreen> {
     return ok == true;
   }
 
-  /// E-postayla giriş (yeni telefonda ya da çıkıştan sonra); başarılıysa
-  /// seçilen dil kaydedilir ve uygulama açılır.
-  Future<void> _login() async {
+  /// Önce dil, sonra e-postayla giriş (yeni telefonda ya da çıkıştan sonra).
+  /// Seçilen dil e-posta ekranı da o dilde açılsın diye hemen uygulanır;
+  /// seçim yapılmış sayılması girişle olur. Başarılıysa uygulama açılır.
+  Future<void> _signIn() async {
     final settings = SettingsScope.of(context);
     final device = DeviceScope.of(context);
+    await settings.setLanguage(_code, choose: false);
+    if (!mounted) return;
     final ok = await Navigator.of(
       context,
     ).push<bool>(MaterialPageRoute(builder: (_) => const EmailLoginScreen()));
@@ -115,7 +163,7 @@ class _LanguageScreenState extends State<LanguageScreen> {
       ),
     );
     if (!mounted) return;
-    await _done();
+    await _enter();
   }
 
   @override
@@ -133,45 +181,13 @@ class _LanguageScreenState extends State<LanguageScreen> {
   Widget _page(BuildContext context) {
     final l = context.l10n;
     final options = [if (!widget.firstRun) _system, ...supportedLanguages];
-    final signedOut = SettingsScope.of(context).signedOutEmail;
     return CamScaffold(
-      appBar: widget.firstRun ? null : AppBar(title: Text(l.languageTitle)),
+      appBar: AppBar(title: widget.firstRun ? null : Text(l.languageTitle)),
       body: SafeArea(
+        top: false,
         child: ListView(
-          padding: const EdgeInsets.fromLTRB(16, 24, 16, 24),
+          padding: const EdgeInsets.fromLTRB(16, 8, 16, 24),
           children: [
-            if (widget.firstRun && signedOut != null) ...[
-              GlassCard(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  children: [
-                    Row(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Icon(Icons.logout, color: context.colors.accent),
-                        const SizedBox(width: 12),
-                        Expanded(child: Text(l.signedOutNote(signedOut))),
-                      ],
-                    ),
-                    const SizedBox(height: 8),
-                    // Aynı hesaba dönüş, dil listesinin altına kaydırmadan
-                    // da bulunsun.
-                    Align(
-                      alignment: AlignmentDirectional.centerEnd,
-                      child: FilledButton.icon(
-                        style: FilledButton.styleFrom(
-                          minimumSize: const Size(48, 48),
-                        ),
-                        onPressed: _login,
-                        icon: const Icon(Icons.mail_outline),
-                        label: Text(l.emailLoginButton),
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-              const SizedBox(height: 24),
-            ],
             if (widget.firstRun) ...[
               Icon(Icons.translate, size: 40, color: context.colors.accent),
               const SizedBox(height: 16),
@@ -206,17 +222,8 @@ class _LanguageScreenState extends State<LanguageScreen> {
               ),
             ),
             const SizedBox(height: 24),
-            GlowButton(onTap: _done, label: l.continueButton),
-            if (widget.firstRun) ...[
-              const SizedBox(height: 8),
-              TextButton(
-                style: TextButton.styleFrom(
-                  minimumSize: const Size.fromHeight(48),
-                ),
-                onPressed: _login,
-                child: Text(l.emailLoginLink, textAlign: TextAlign.center),
-              ),
-            ],
+            // Çift dokunma iki kez ilerlemesin diye sürerken tepki vermez.
+            GlowButton(onTap: _busy ? null : _done, label: l.continueButton),
           ],
         ),
       ),

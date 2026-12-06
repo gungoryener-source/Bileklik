@@ -4724,9 +4724,10 @@ class AppLocalizationsAr extends AppLocalizations {
   String get signOutLinkEmail => 'ربط البريد الإلكتروني';
 
   @override
-  String signedOutNote(String email) {
-    return 'سجّلت الخروج من $email. سجّل الدخول بالبريد الإلكتروني للعودة إلى الحساب نفسه. إذا دخلت إلى حساب آخر أو أنشأت حسابًا جديدًا، تُحذف بيانات الحساب السابق من هذا الهاتف.';
-  }
+  String get welcomeTagline => 'بيانات سوارك الصحية في مكان واحد آمن.';
+
+  @override
+  String get welcomeStart => 'ابدأ';
 
   @override
   String get newAccountTitle => 'إنشاء حساب جديد؟';

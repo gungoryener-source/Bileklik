@@ -4684,9 +4684,10 @@ class AppLocalizationsTr extends AppLocalizations {
   String get signOutLinkEmail => 'E-posta bağla';
 
   @override
-  String signedOutNote(String email) {
-    return '$email hesabından çıkış yaptınız. Aynı hesaba dönmek için e-postayla giriş yapın. Başka bir hesaba girer ya da yeni hesap açarsanız önceki hesabın bu telefondaki verileri silinir.';
-  }
+  String get welcomeTagline => 'Bileklik verileriniz tek yerde, güvende.';
+
+  @override
+  String get welcomeStart => 'Başla';
 
   @override
   String get newAccountTitle => 'Yeni hesap açılsın mı?';
