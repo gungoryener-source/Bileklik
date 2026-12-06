@@ -31,6 +31,34 @@ class ClinicText {
   }
 
   static const tr = ClinicText._('tr', {
+    // Şifremi unuttum
+    "forgotLink": "Şifremi unuttum",
+    "forgotTitle": "Şifrenizi sıfırlayın",
+    "forgotIntro":
+        "Hesabınızın e-posta adresini yazın. Bu adrese 6 haneli bir kod göndereceğiz; kodla yeni şifre belirlersiniz.",
+    "forgotSend": "Kod gönder",
+    "forgotBack": "Girişe dön",
+    "forgotSentTitle": "E-postanızı kontrol edin",
+    "forgotSent":
+        "{email} bir hesaba kayıtlıysa bu adrese 6 haneli bir kod gönderdik. Kod 15 dakika geçerli.",
+    "forgotCode": "E-postadaki kod",
+    "forgotSave": "Şifreyi değiştir",
+    "forgotResend": "Kod gelmedi mi? Yeniden gönder",
+    "forgotBadCode":
+        "Kod hatalı ya da süresi dolmuş. Yeniden deneyin ya da yeni kod isteyin.",
+    "forgotDone": "Şifreniz değişti. Yeni şifrenizle giriş yapın.",
+    "forgotDemoHint": "Deneme portalı: e-posta gönderilmiyor, kod {code}.",
+    "forgotNoMailHint":
+        "Bu portal şu an e-posta göndermiyor. Kodu portal yöneticisinden isteyin.",
+    "resetMailSubject": "Bileklik Klinik şifre sıfırlama kodu",
+    "resetMailBody":
+        "Merhaba {name},\n\nŞifrenizi sıfırlamak için kodunuz: {code}\n\nKod 15 dakika geçerli. Bu isteği siz yapmadıysanız bu e-postayı yok sayın; şifreniz değişmez.",
+    "resetDoneMailSubject": "Bileklik Klinik şifreniz değişti",
+    "resetDoneMailBody":
+        "Merhaba {name},\n\nHesabınızın şifresi az önce değiştirildi ve açık oturumlar kapatıldı. Bunu siz yapmadıysanız hemen portal yöneticisine yazın.",
+    "adminResetCode": "Şifre sıfırlama kodu",
+    "adminResetCodeNote":
+        "{time} UTC saatine kadar geçerli. Portal e-posta göndermediği için kod burada görünür; kişiye kimliğini doğruladıktan sonra güvenli bir yoldan iletin.",
     // Hesap
     'email': 'E-posta',
     'password': 'Şifre',
@@ -462,6 +490,35 @@ class ClinicText {
   });
 
   static const en = ClinicText._('en', {
+    // Şifremi unuttum
+    "forgotLink": "Forgot password?",
+    "forgotTitle": "Reset your password",
+    "forgotIntro":
+        "Enter the email address of your account. We will send a 6-digit code to it; use the code to set a new password.",
+    "forgotSend": "Send code",
+    "forgotBack": "Back to sign in",
+    "forgotSentTitle": "Check your email",
+    "forgotSent":
+        "If {email} belongs to an account, we have sent a 6-digit code to it. The code is valid for 15 minutes.",
+    "forgotCode": "Code from the email",
+    "forgotSave": "Change password",
+    "forgotResend": "No code? Send again",
+    "forgotBadCode":
+        "The code is wrong or has expired. Try again or request a new code.",
+    "forgotDone":
+        "Your password has been changed. Sign in with your new password.",
+    "forgotDemoHint": "Test portal: no email is sent, the code is {code}.",
+    "forgotNoMailHint":
+        "This portal is not sending email right now. Ask the portal administrator for the code.",
+    "resetMailSubject": "Your Bileklik Clinic password reset code",
+    "resetMailBody":
+        "Hello {name},\n\nYour code to reset your password: {code}\n\nThe code is valid for 15 minutes. If you did not request it, ignore this email; your password stays the same.",
+    "resetDoneMailSubject": "Your Bileklik Clinic password was changed",
+    "resetDoneMailBody":
+        "Hello {name},\n\nThe password of your account was just changed and open sessions were signed out. If this was not you, contact the portal administrator right away.",
+    "adminResetCode": "Password reset code",
+    "adminResetCodeNote":
+        "Valid until {time} UTC. The portal is not sending email, so the code is shown here; pass it on securely after confirming the person's identity.",
     'email': 'Email',
     'password': 'Password',
     'signInWithKey': 'Sign in with a session key',
@@ -886,6 +943,34 @@ class ClinicText {
   });
 
   static const ar = ClinicText._('ar', {
+    // Şifremi unuttum
+    "forgotLink": "نسيت كلمة المرور؟",
+    "forgotTitle": "إعادة تعيين كلمة المرور",
+    "forgotIntro":
+        "أدخل البريد الإلكتروني لحسابك. سنرسل إليه رمزًا من 6 أرقام تستخدمه لتعيين كلمة مرور جديدة.",
+    "forgotSend": "إرسال الرمز",
+    "forgotBack": "العودة إلى تسجيل الدخول",
+    "forgotSentTitle": "تحقق من بريدك الإلكتروني",
+    "forgotSent":
+        "إذا كان {email} مسجلًا لحساب، فقد أرسلنا إليه رمزًا من 6 أرقام. الرمز صالح لمدة 15 دقيقة.",
+    "forgotCode": "الرمز من البريد",
+    "forgotSave": "تغيير كلمة المرور",
+    "forgotResend": "لم يصلك الرمز؟ أعد الإرسال",
+    "forgotBadCode":
+        "الرمز غير صحيح أو انتهت صلاحيته. حاول مجددًا أو اطلب رمزًا جديدًا.",
+    "forgotDone": "تم تغيير كلمة المرور. سجّل الدخول بكلمة المرور الجديدة.",
+    "forgotDemoHint": "بوابة تجريبية: لا يُرسل بريد، والرمز {code}.",
+    "forgotNoMailHint":
+        "هذه البوابة لا ترسل البريد الإلكتروني حاليًا. اطلب الرمز من مسؤول البوابة.",
+    "resetMailSubject": "رمز إعادة تعيين كلمة المرور في Bileklik Klinik",
+    "resetMailBody":
+        "مرحبًا {name}،\n\nرمز إعادة تعيين كلمة المرور: {code}\n\nالرمز صالح لمدة 15 دقيقة. إذا لم تطلبه فتجاهل هذه الرسالة؛ لن تتغير كلمة المرور.",
+    "resetDoneMailSubject": "تم تغيير كلمة المرور في Bileklik Klinik",
+    "resetDoneMailBody":
+        "مرحبًا {name}،\n\nتم تغيير كلمة مرور حسابك للتو وأُغلقت الجلسات المفتوحة. إذا لم تقم بذلك فراسل مسؤول البوابة فورًا.",
+    "adminResetCode": "رمز إعادة تعيين كلمة المرور",
+    "adminResetCodeNote":
+        "صالح حتى {time} UTC. البوابة لا ترسل البريد، لذا يظهر الرمز هنا؛ أرسله بطريقة آمنة بعد التحقق من هوية الشخص.",
     'email': 'البريد الإلكتروني',
     'password': 'كلمة المرور',
     'signInWithKey': 'تسجيل الدخول بمفتاح الجلسة',
@@ -1304,6 +1389,37 @@ class ClinicText {
   });
 
   static const de = ClinicText._('de', {
+    // Şifremi unuttum
+    "forgotLink": "Passwort vergessen?",
+    "forgotTitle": "Passwort zurücksetzen",
+    "forgotIntro":
+        "Geben Sie die E-Mail-Adresse Ihres Kontos ein. Wir senden einen 6-stelligen Code an diese Adresse; damit legen Sie ein neues Passwort fest.",
+    "forgotSend": "Code senden",
+    "forgotBack": "Zurück zur Anmeldung",
+    "forgotSentTitle": "Prüfen Sie Ihre E-Mails",
+    "forgotSent":
+        "Falls {email} zu einem Konto gehört, haben wir einen 6-stelligen Code an diese Adresse gesendet. Der Code ist 15 Minuten gültig.",
+    "forgotCode": "Code aus der E-Mail",
+    "forgotSave": "Passwort ändern",
+    "forgotResend": "Kein Code? Erneut senden",
+    "forgotBadCode":
+        "Der Code ist falsch oder abgelaufen. Versuchen Sie es erneut oder fordern Sie einen neuen Code an.",
+    "forgotDone":
+        "Ihr Passwort wurde geändert. Melden Sie sich mit dem neuen Passwort an.",
+    "forgotDemoHint":
+        "Testportal: Es wird keine E-Mail gesendet, der Code ist {code}.",
+    "forgotNoMailHint":
+        "Dieses Portal sendet derzeit keine E-Mails. Fragen Sie den Portaladministrator nach dem Code.",
+    "resetMailSubject":
+        "Ihr Code zum Zurücksetzen des Passworts für Bileklik Klinik",
+    "resetMailBody":
+        "Hallo {name},\n\nIhr Code zum Zurücksetzen des Passworts: {code}\n\nDer Code ist 15 Minuten gültig. Wenn Sie ihn nicht angefordert haben, ignorieren Sie diese E-Mail; Ihr Passwort bleibt unverändert.",
+    "resetDoneMailSubject": "Ihr Passwort für Bileklik Klinik wurde geändert",
+    "resetDoneMailBody":
+        "Hallo {name},\n\nDas Passwort Ihres Kontos wurde soeben geändert und offene Sitzungen wurden beendet. Falls Sie das nicht waren, wenden Sie sich sofort an den Portaladministrator.",
+    "adminResetCode": "Code zum Zurücksetzen des Passworts",
+    "adminResetCodeNote":
+        "Gültig bis {time} UTC. Das Portal sendet keine E-Mails, daher wird der Code hier angezeigt; geben Sie ihn nach Prüfung der Identität sicher weiter.",
     'email': 'E-Mail',
     'password': 'Passwort',
     'signInWithKey': 'Mit Sitzungsschlüssel anmelden',

@@ -58,3 +58,17 @@ String? fixedEmailCode(Mailer mailer, Map<String, String> env) {
   if (RegExp(r'^\d{6}$').hasMatch(v)) return v;
   return null;
 }
+
+/// Hekim panelinin "Şifremi unuttum" kodu için geçici sabit değer
+/// (`PORTAL_FIXED_RESET_CODE`, 6 hane). Varsayılan kapalı: hekim hesabı
+/// hastaların sağlık verisini açtığı için e-posta kodundan farklı olarak
+/// kendiliğinden açılmaz. Yalnızca gerçek e-posta gönderilmiyorken
+/// ([LogMailer]) geçerli; Resend verilince kendiliğinden kapanır.
+///
+/// Uyarı: açıkken hekimin e-posta adresini bilen herkes şifresini
+/// değiştirip panele girebilir. Yalnızca deneme portalı için.
+String? fixedResetCode(Mailer mailer, Map<String, String> env) {
+  if (mailer is! LogMailer) return null;
+  final v = env['PORTAL_FIXED_RESET_CODE']?.trim() ?? '';
+  return RegExp(r'^\d{6}$').hasMatch(v) ? v : null;
+}

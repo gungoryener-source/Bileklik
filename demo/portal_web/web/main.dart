@@ -44,8 +44,7 @@ void _seedLanguage() {
   try {
     zone = _DateTimeFormat().resolvedOptions().timeZone;
   } catch (_) {}
-  _cookies[PortalLocale.geoCookie] =
-      PortalLocale.timeZoneCountry[zone] ?? 'ZZ';
+  _cookies[PortalLocale.geoCookie] = PortalLocale.timeZoneCountry[zone] ?? 'ZZ';
   String? saved;
   try {
     saved = web.window.localStorage.getItem(_langKey);
@@ -58,6 +57,9 @@ Future<void> main() async {
   _api = PortalApi(
     MemoryPortalStore(),
     passwords: const PasswordHasher(iterations: 2000),
+    // Tarayıcı demosu e-posta göndermez: "Şifremi unuttum" kodu sabit ve
+    // sayfada yazar.
+    fixedResetCode: '123456',
   );
   await seedDemo(_api);
   _seedLanguage();
@@ -87,8 +89,9 @@ Future<void> _go(String method, String path, {String? form}) async {
       for (final l in web.window.navigator.languages.toDart) l.toDart,
     ].join(', '),
     if (_cookies.isNotEmpty)
-      'cookie': [for (final e in _cookies.entries) '${e.key}=${e.value}']
-          .join('; '),
+      'cookie': [
+        for (final e in _cookies.entries) '${e.key}=${e.value}',
+      ].join('; '),
     if (form != null) 'content-type': 'application/x-www-form-urlencoded',
   };
   final res = await _api.handler(
@@ -239,10 +242,9 @@ void _onClick(web.Event e) {
   e.preventDefault();
   _go(
     'GET',
-    Uri.parse('http://demo$_path')
-        .resolve(href)
-        .toString()
-        .substring('http://demo'.length),
+    Uri.parse(
+      'http://demo$_path',
+    ).resolve(href).toString().substring('http://demo'.length),
   );
 }
 

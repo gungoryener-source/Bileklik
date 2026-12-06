@@ -68,6 +68,7 @@ class PortalApi {
     String? adminToken,
     String? publicUrl,
     this.fixedEmailCode,
+    String? fixedResetCode,
   }) : _now = clock ?? DateTime.now,
        _started = (clock ?? DateTime.now)(),
        assistant = assistant ?? AssistantEndpoint(),
@@ -81,6 +82,7 @@ class PortalApi {
          mailer: mailer,
          adminToken: adminToken,
          publicUrl: publicUrl,
+         fixedResetCode: fixedResetCode,
        );
 
   final PortalStore store;
