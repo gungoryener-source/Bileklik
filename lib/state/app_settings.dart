@@ -396,8 +396,18 @@ class AppSettings extends ChangeNotifier implements PortalCredentials {
   @override
   bool get signedOut => _signedOutId != null && _portalToken == null;
 
-  /// Çıkış yalnızca e-posta bağlıyken yapılır; yoksa hesaba geri dönülemez.
+  /// Gerçek çıkış yalnızca e-posta bağlıyken yapılır; yoksa hesaba geri
+  /// dönülemezdi. E-posta yokken çıkış [leave] olur.
   bool get canSignOut => accountEmail != null;
+
+  /// E-posta bağlı değilken "Çıkış": hesap bu telefonda kalır (anahtar,
+  /// kurtarma kodu, takma kimlik silinmez), yalnızca giriş ekranına
+  /// dönülür. Yeniden açılınca "Başla" ile aynı hesap sürer.
+  Future<void> leave() async {
+    _chosen = false;
+    notifyListeners();
+    await _prefs?.setBool(_chosenKey, false);
+  }
 
   /// "Çıkış yap": hesap bağı kesilir. Portal oturum anahtarı, kurtarma kodu,
   /// takma kimlik ve e-posta bu telefondan kalkar; aynı hesaba ancak

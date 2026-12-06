@@ -42,3 +42,19 @@ class MemoryMailer implements Mailer {
     return true;
   }
 }
+
+/// Geçici sabit e-posta kodu (`123456`): yalnızca gerçek e-posta
+/// gönderilmiyorken ([LogMailer]) açık. `RESEND_API_KEY` +
+/// `PORTAL_MAIL_FROM` verilince kendiliğinden kapanır.
+/// `PORTAL_FIXED_EMAIL_CODE=off` ile elle kapatılır; altı haneli başka bir
+/// değer verilirse o kullanılır.
+///
+/// Uyarı: açıkken e-posta adresini bilen herkes o hastanın hesabına
+/// girebilir. Yalnızca deneme portalı için.
+String? fixedEmailCode(Mailer mailer, Map<String, String> env) {
+  if (mailer is! LogMailer) return null;
+  final v = env['PORTAL_FIXED_EMAIL_CODE']?.trim();
+  if (v == null || v.isEmpty) return '123456';
+  if (RegExp(r'^\d{6}$').hasMatch(v)) return v;
+  return null;
+}

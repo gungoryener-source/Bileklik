@@ -67,6 +67,7 @@ class PortalApi {
     Mailer mailer = const LogMailer(),
     String? adminToken,
     String? publicUrl,
+    this.fixedEmailCode,
   }) : _now = clock ?? DateTime.now,
        _started = (clock ?? DateTime.now)(),
        assistant = assistant ?? AssistantEndpoint(),
@@ -83,6 +84,11 @@ class PortalApi {
        );
 
   final PortalStore store;
+
+  /// Geçici: e-posta gönderilemezken (RESEND_API_KEY yok) uygulamanın
+  /// e-posta kodu her zaman bu. Yanıtlarda `demoCode` olarak da döner ki
+  /// uygulama ekranda söyleyebilsin. Null = gerçek rastgele kod.
+  final String? fixedEmailCode;
   final DateTime Function() _now;
   final Random _random;
 
@@ -1179,7 +1185,13 @@ class PortalApi {
   // ------------------------------------------------------- e-postayla kayıt
 
   /// E-posta kodları (kayıt teyidi ve giriş); bellekte.
-  late final _emailCodes = EmailCodes(now: _now, random: _random);
+  late final _emailCodes = EmailCodes(
+    now: _now,
+    random: _random,
+    fixedCode: fixedEmailCode,
+  );
+
+  Map<String, Object?> get _sent => {'sent': true, 'demoCode': ?fixedEmailCode};
 
   static String? _lang(Map<String, Object?>? body) => switch (body?['lang']) {
     final String l when const {'tr', 'en', 'ar', 'de'}.contains(l) => l,
@@ -1214,7 +1226,7 @@ class PortalApi {
     await panel.mailer.send(
       emailCodeMail(to: email, code: code, login: false, lang: _lang(body)),
     );
-    return _json(202, {'sent': true});
+    return _json(202, _sent);
   }
 
   /// Kod doğruysa e-posta hesaba teyitli olarak yazılır.
@@ -1273,7 +1285,7 @@ class PortalApi {
         );
       }
     }
-    return _json(202, {'sent': true});
+    return _json(202, _sent);
   }
 
   /// Kod doğruysa hesap bu telefona geçer: kurtarma koduyla girişte olduğu

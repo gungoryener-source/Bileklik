@@ -13,10 +13,15 @@ import 'mailer.dart';
 /// tutulur (sunucu yeniden başlarsa yenisi istenir), 15 dakika geçerlidir,
 /// 5 yanlış denemede düşer, aynı adrese 30 saniyede bir gönderilir.
 class EmailCodes {
-  EmailCodes({required this.now, required this.random});
+  EmailCodes({required this.now, required this.random, this.fixedCode});
 
   final DateTime Function() now;
   final Random random;
+
+  /// Verilirse her kod budur (gerçek e-posta gönderilemeyen test portalı
+  /// için geçici). Süre, deneme hakkı ve gönderim aralığı kuralları aynen
+  /// geçerli; ama adresi bilen herkes hesaba girebilir.
+  final String? fixedCode;
 
   static const validity = Duration(minutes: 15);
   static const resendAfter = Duration(seconds: 30);
@@ -38,7 +43,8 @@ class EmailCodes {
     final t = now();
     final old = _codes[key];
     if (old != null && t.difference(old.sentAt) < resendAfter) return null;
-    final code = List.generate(6, (_) => random.nextInt(10)).join();
+    final code =
+        fixedCode ?? List.generate(6, (_) => random.nextInt(10)).join();
     _codes[key] = _Code(
       hash: _hash(code),
       email: email,

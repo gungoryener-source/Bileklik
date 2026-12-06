@@ -57,6 +57,22 @@ class PortalEmailAccountService extends EmailAccountService {
 
   PortalCredentials get _c => client.credentials;
 
+  /// Test portalı e-posta gönderemezken kodu yanıtta söyler (geçici sabit
+  /// kod); ekranda gösterilir.
+  String? _demoCode;
+
+  @override
+  String? get demoCode => _demoCode;
+
+  void _readDemoCode(String body) {
+    try {
+      final c = (jsonDecode(body) as Map)['demoCode'];
+      _demoCode = c is String ? c : null;
+    } on FormatException {
+      _demoCode = null;
+    }
+  }
+
   @override
   Future<void> requestLink(String email, {String? lang}) async {
     final r = await client.request(
@@ -73,6 +89,7 @@ class PortalEmailAccountService extends EmailAccountService {
       case 429:
         throw const EmailTooSoon();
     }
+    _readDemoCode(r.body);
   }
 
   @override
@@ -106,6 +123,7 @@ class PortalEmailAccountService extends EmailAccountService {
       ok: const {202, 400},
     );
     if (r.statusCode == 400) throw const EmailInvalid();
+    _readDemoCode(r.body);
   }
 
   /// Kurtarma koduyla girişte olduğu gibi: bu telefonda açılmış (boş) hesap

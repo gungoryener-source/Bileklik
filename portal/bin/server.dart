@@ -154,6 +154,14 @@ Future<void> main(List<String> args) async {
     return;
   }
 
+  final mailer = switch ((
+    Platform.environment['RESEND_API_KEY'],
+    Platform.environment['PORTAL_MAIL_FROM'],
+  )) {
+    (final String k, final String f) when k.isNotEmpty && f.isNotEmpty =>
+      ResendMailer(k, f),
+    _ => const LogMailer(),
+  };
   final api = PortalApi(
     store,
     // HTTPS arkasında: panel çerezi yalnızca şifreli bağlantıda gider.
@@ -165,14 +173,9 @@ Future<void> main(List<String> args) async {
     ),
     // E-posta teyidi: Resend anahtarı ve gönderen adres verilirse gerçek
     // e-posta, yoksa bağlantı sunucu günlüğüne yazılır.
-    mailer: switch ((
-      Platform.environment['RESEND_API_KEY'],
-      Platform.environment['PORTAL_MAIL_FROM'],
-    )) {
-      (final String k, final String f) when k.isNotEmpty && f.isNotEmpty =>
-        ResendMailer(k, f),
-      _ => const LogMailer(),
-    },
+    mailer: mailer,
+    // Geçici: gerçek e-posta yokken uygulamanın e-posta kodu sabit 123456.
+    fixedEmailCode: fixedEmailCode(mailer, Platform.environment),
     // Yönetici sayfası (/admin): anahtar verilmezse kapalı.
     adminToken: Platform.environment['PORTAL_ADMIN_TOKEN'],
     publicUrl: Platform.environment['PORTAL_PUBLIC_URL'],
