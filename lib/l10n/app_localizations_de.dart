@@ -1697,6 +1697,27 @@ class AppLocalizationsDe extends AppLocalizations {
   String get metricCalories => 'Kalorien';
 
   @override
+  String get measurementListTitle => 'Detaillierte Messwerte';
+
+  @override
+  String get measurementListOpen => 'Detaillierte Messwerte';
+
+  @override
+  String measurementListCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count Messwerte',
+      one: '1 Messwert',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get measurementListEmpty =>
+      'Keine Messwerte in diesem Zeitraum. Trage das Armband; neue Werte erscheinen hier, die neuesten oben.';
+
+  @override
   String metricDetailAbove(Object value) {
     return '> $value';
   }
@@ -2401,6 +2422,12 @@ class AppLocalizationsDe extends AppLocalizations {
   String statPercent(Object value) {
     return '$value %';
   }
+
+  @override
+  String get unitBeatsPerMinute => 'Schläge/Min.';
+
+  @override
+  String get unitBreathsPerMinute => 'Atemzüge/Min.';
 
   @override
   String get unitPerMinute => '/Min.';

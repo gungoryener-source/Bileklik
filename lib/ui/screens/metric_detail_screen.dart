@@ -10,6 +10,7 @@ import '../widgets/metric_chart.dart';
 import '../widgets/cam/cam.dart';
 import '../widgets/hrv_insights.dart';
 import '../widgets/insights.dart';
+import 'measurement_list_screen.dart';
 
 /// Bir metriğin gün, hafta ve ay grafiği ile özet değerleri.
 ///
@@ -151,6 +152,24 @@ class _MetricDetailScreenState extends State<MetricDetailScreen> {
                     _StatBox(l.statMin, _withUnit(l, type, stats.min)),
                   ],
                 ),
+              if (!type.isTotal && items.isNotEmpty) ...[
+                const SizedBox(height: 12),
+                _ListLink(
+                  type: type,
+                  count: items.length,
+                  onTap: () => Navigator.of(context).push(
+                    MaterialPageRoute<void>(
+                      builder: (_) => MeasurementListScreen(
+                        type: type,
+                        secondary: second,
+                        start: _range.start,
+                        end: _range.end,
+                        rangeText: _rangeText,
+                      ),
+                    ),
+                  ),
+                ),
+              ],
               if (bandsFor(type) case final bands?) ...[
                 const SizedBox(height: 20),
                 _BandLegend(type: type, bands: bands, items: items),
@@ -369,4 +388,38 @@ String _withUnit(AppLocalizations l, MetricType type, double v) {
   if (type.symbol == '%') return l.statPercent(text);
   final unit = type.unit;
   return unit.isEmpty ? text : '$text $unit';
+}
+
+/// "Ayrıntılı ölçüm verileri" satırı: dönemdeki tek tek ölçümleri açar.
+class _ListLink extends StatelessWidget {
+  const _ListLink({
+    required this.type,
+    required this.count,
+    required this.onTap,
+  });
+
+  final MetricType type;
+  final int count;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final l = context.l10n;
+    return GlassCard(
+      padding: EdgeInsets.zero,
+      radius: CamRadius.tile,
+      child: ListTile(
+        minTileHeight: 56,
+        contentPadding: const EdgeInsetsDirectional.only(start: 16, end: 8),
+        leading: Icon(Icons.format_list_bulleted, color: type.color),
+        title: Text(l.measurementListOpen),
+        subtitle: Text(
+          l.measurementListCount(count),
+          style: TextStyle(color: context.colors.muted),
+        ),
+        trailing: const Icon(Icons.chevron_right),
+        onTap: onTap,
+      ),
+    );
+  }
 }

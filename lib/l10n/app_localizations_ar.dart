@@ -1691,6 +1691,27 @@ class AppLocalizationsAr extends AppLocalizations {
   String get metricCalories => 'السعرات';
 
   @override
+  String get measurementListTitle => 'بيانات القياس المفصلة';
+
+  @override
+  String get measurementListOpen => 'بيانات القياس المفصلة';
+
+  @override
+  String measurementListCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count قياسات',
+      one: 'قياس واحد',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get measurementListEmpty =>
+      'لا توجد قياسات لهذه الفترة. ارتدِ السوار؛ تظهر القراءات الجديدة هنا، الأحدث أولاً.';
+
+  @override
   String metricDetailAbove(Object value) {
     return '> $value';
   }
@@ -2389,6 +2410,12 @@ class AppLocalizationsAr extends AppLocalizations {
   String statPercent(Object value) {
     return '$value٪';
   }
+
+  @override
+  String get unitBeatsPerMinute => 'نبضة/دقيقة';
+
+  @override
+  String get unitBreathsPerMinute => 'نفَس/دقيقة';
 
   @override
   String get unitPerMinute => '/د';

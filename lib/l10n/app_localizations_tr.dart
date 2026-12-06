@@ -1661,6 +1661,27 @@ class AppLocalizationsTr extends AppLocalizations {
   String get metricCalories => 'Kalori';
 
   @override
+  String get measurementListTitle => 'Ayrıntılı Ölçüm Verileri';
+
+  @override
+  String get measurementListOpen => 'Ayrıntılı ölçüm verileri';
+
+  @override
+  String measurementListCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count ölçüm',
+      one: '1 ölçüm',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get measurementListEmpty =>
+      'Bu dönem için ölçüm yok. Bilekliği takın; ölçümler geldikçe burada en yenisi üstte listelenir.';
+
+  @override
   String metricDetailAbove(Object value) {
     return '> $value';
   }
@@ -2363,6 +2384,12 @@ class AppLocalizationsTr extends AppLocalizations {
   String statPercent(Object value) {
     return '%$value';
   }
+
+  @override
+  String get unitBeatsPerMinute => 'atım/dakika';
+
+  @override
+  String get unitBreathsPerMinute => 'nefes/dakika';
 
   @override
   String get unitPerMinute => '/dk';
