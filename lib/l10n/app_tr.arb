@@ -787,6 +787,11 @@
   "metricBmi": "VKİ",
   "metricBodyFat": "Vücut yağ oranı",
   "metricCalories": "Kalori",
+  "measurementListTitle": "Ayrıntılı Ölçüm Verileri",
+  "measurementListOpen": "Ayrıntılı ölçüm verileri",
+  "measurementListCount": "{count, plural, =1{1 ölçüm} other{{count} ölçüm}}",
+  "@measurementListCount": {"placeholders": {"count": {"type": "int"}}},
+  "measurementListEmpty": "Bu dönem için ölçüm yok. Bilekliği takın; ölçümler geldikçe burada en yenisi üstte listelenir.",
   "metricDetailAbove": "> {value}",
   "metricDetailBands": "Aralıklar",
   "metricDetailBpEstimate": "Bileklik tansiyonu tahmini olarak hesaplar. Tanı ve tedavi için onaylı bir tansiyon aleti kullanın.",
@@ -1054,6 +1059,8 @@
   "@statPercent": {
     "description": "Yüzde değeri; dile göre % işaretinin yeri değişir."
   },
+  "unitBeatsPerMinute": "atım/dakika",
+  "unitBreathsPerMinute": "nefes/dakika",
   "unitPerMinute": "/dk",
   "unitSteps": "adım",
   "unitsImperial": "ABD (mil, °F)",

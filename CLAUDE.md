@@ -113,6 +113,11 @@ UI (lib/ui)  ->  DeviceController (lib/state)  ->  WristbandClient  ->  DeviceTr
   `BedtimeScreen`'i açar: haftalık yatma saati grafiği `BedtimeWeek`
   (`lib/data/bedtime.dart`; akşamın ilk uyku oturumu, şekerleme sayılmaz,
   ideal 23:00 ±30 dk, şimdilik sabit).
+- Ayrıntılı ölçüm verileri (`MeasurementListScreen`): metrik ayrıntı
+  ekranındaki "Ayrıntılı ölçüm verileri" satırı seçili dönemin tek tek
+  ölçümlerini tek cam kartta, en yenisi üstte listeler ("79 atım/dakika
+  12:45"); tansiyon aynı zamanlı sistolik/diastolik çiftidir, çok günlü
+  dönemde gün başlıkları çıkar. Toplanan türlerde (adım, kalori, mesafe) yok.
 - Günlük yük `DayStrain` (`lib/data/strain.dart`), 0–21: uyanıkken nabzın
   dinlenik nabız üstündeki payı (TRIMP benzeri), egzersizler ve adımlar;
   ideal aralık toparlanma skoruna göre. Ana Sayfa "Günlük yük" göstergesi

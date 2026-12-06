@@ -2818,6 +2818,30 @@ abstract class AppLocalizations {
   /// **'Kalori'**
   String get metricCalories;
 
+  /// No description provided for @measurementListTitle.
+  ///
+  /// In tr, this message translates to:
+  /// **'Ayrıntılı Ölçüm Verileri'**
+  String get measurementListTitle;
+
+  /// No description provided for @measurementListOpen.
+  ///
+  /// In tr, this message translates to:
+  /// **'Ayrıntılı ölçüm verileri'**
+  String get measurementListOpen;
+
+  /// No description provided for @measurementListCount.
+  ///
+  /// In tr, this message translates to:
+  /// **'{count, plural, =1{1 ölçüm} other{{count} ölçüm}}'**
+  String measurementListCount(int count);
+
+  /// No description provided for @measurementListEmpty.
+  ///
+  /// In tr, this message translates to:
+  /// **'Bu dönem için ölçüm yok. Bilekliği takın; ölçümler geldikçe burada en yenisi üstte listelenir.'**
+  String get measurementListEmpty;
+
   /// No description provided for @metricDetailAbove.
   ///
   /// In tr, this message translates to:
@@ -4077,6 +4101,18 @@ abstract class AppLocalizations {
   /// In tr, this message translates to:
   /// **'%{value}'**
   String statPercent(Object value);
+
+  /// No description provided for @unitBeatsPerMinute.
+  ///
+  /// In tr, this message translates to:
+  /// **'atım/dakika'**
+  String get unitBeatsPerMinute;
+
+  /// No description provided for @unitBreathsPerMinute.
+  ///
+  /// In tr, this message translates to:
+  /// **'nefes/dakika'**
+  String get unitBreathsPerMinute;
 
   /// No description provided for @unitPerMinute.
   ///
