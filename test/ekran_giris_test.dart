@@ -7,6 +7,7 @@ import 'package:bileklik/main.dart';
 import 'package:bileklik/state/app_settings.dart';
 import 'package:bileklik/state/device_controller.dart';
 import 'package:bileklik/ui/screens/welcome_screen.dart';
+import 'package:bileklik/ui/widgets/cam/cam.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -110,4 +111,38 @@ void main() {
     await _open(tester, 'ar', size: const Size(1080, 1920));
     await _shot(tester, '4-kucuk-ekran-ar');
   });
+
+  for (final lang in ['tr', 'ar']) {
+    testWidgets('profil-cikis-$lang', skip: !_enabled, (tester) async {
+      tester.view.physicalSize = const Size(1170, 2532);
+      tester.view.devicePixelRatio = 3;
+      addTearDown(tester.view.reset);
+      final settings = AppSettings.memory(language: lang);
+      await settings.setAccountEmail('yener@example.com');
+      await tester.pumpWidget(
+        BileklikApp(
+          controller: DeviceController(
+            FakeDevice(random: Random(7)),
+            store: MemoryHealthStore(),
+          ),
+          settings: settings,
+        ),
+      );
+      await tester.pumpAndSettle();
+      await tester.tap(
+        find
+            .descendant(
+              of: find.byType(GlassNavBar),
+              matching: find.byType(Pressable),
+            )
+            .at(3),
+      );
+      await tester.pumpAndSettle();
+      await tester.scrollUntilVisible(find.byIcon(Icons.logout), 300);
+      await tester.drag(find.byType(Scrollable).last, const Offset(0, -600));
+      await _shot(tester, '5-profil-cikis-$lang');
+      await tester.tap(find.byIcon(Icons.logout));
+      await _shot(tester, '6-cikis-onayi-$lang');
+    });
+  }
 }

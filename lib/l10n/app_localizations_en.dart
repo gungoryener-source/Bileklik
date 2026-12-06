@@ -4761,11 +4761,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get signOutLinkEmail => 'Link email';
 
   @override
-  String welcomeSignedOut(String email) {
-    return 'You signed out of $email. Sign in to return to the same account.';
-  }
-
-  @override
   String get welcomeTagline => 'Your wristband health data, in one safe place.';
 
   @override

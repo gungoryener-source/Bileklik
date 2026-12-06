@@ -91,9 +91,14 @@ Future<_App> _open(
   return app;
 }
 
-/// Kişisel bilgiler > Çıkış yap > onay.
+/// Profil'in en altındaki Çıkış yap > onay. Kişisel bilgilerde çıkış yok.
 Future<void> _signOut(WidgetTester tester) async {
-  await _scrollTo(tester, find.text('Çıkış yap'));
+  await _scrollTo(tester, find.text('Hesabı sil'));
+  expect(find.text('Çıkış yap'), findsNothing);
+  tester.state<NavigatorState>(find.byType(Navigator).first).pop();
+  await tester.pumpAndSettle();
+  await tester.scrollUntilVisible(find.text('Çıkış yap'), 200);
+  await tester.pumpAndSettle();
   await tester.tap(find.text('Çıkış yap'));
   await tester.pumpAndSettle();
   expect(find.text('Çıkış yapılsın mı?'), findsOneWidget);
@@ -252,7 +257,10 @@ void main() {
     tester,
   ) async {
     final app = await _open(tester);
-    await _scrollTo(tester, find.text('Çıkış yap'));
+    tester.state<NavigatorState>(find.byType(Navigator).first).pop();
+    await tester.pumpAndSettle();
+    await tester.scrollUntilVisible(find.text('Çıkış yap'), 200);
+    await tester.pumpAndSettle();
     await tester.tap(find.text('Çıkış yap'));
     await tester.pumpAndSettle();
     expect(find.text('Önce e-posta bağlayın'), findsOneWidget);
@@ -292,10 +300,8 @@ void main() {
     expect(s.signedOutEmail, 'yener@example.com');
     expect(s.nickname, 'Yener');
     expect(app.controller.store.latest(MetricType.heartRate), isNotNull);
-    expect(
-      find.textContaining('yener@example.com\u2069 hesabından çıkış yaptınız'),
-      findsOneWidget,
-    );
+    // Ayrı "çıkış yaptınız" kartı yok.
+    expect(find.textContaining('hesabından çıkış yaptınız'), findsNothing);
 
     // "Yeni hesap aç": önce dil, sonra onay; sessizce eski hesaba dönmez.
     await tester.tap(find.widgetWithText(TextButton, 'Yeni hesap aç'));
@@ -494,7 +500,7 @@ void main() {
         );
         await AppSettingsTestHook.longName(tester);
         expect(tester.takeException(), isNull);
-        await _scrollTo(tester, find.byIcon(Icons.logout));
+        await _scrollTo(tester, find.text(deleteLabel));
         expect(tester.takeException(), isNull);
 
         // Onay sözcüğü dile göre; küçük harfle de olur.

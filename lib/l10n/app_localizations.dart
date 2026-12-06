@@ -7930,12 +7930,6 @@ abstract class AppLocalizations {
   /// **'E-posta bağla'**
   String get signOutLinkEmail;
 
-  /// No description provided for @welcomeSignedOut.
-  ///
-  /// In tr, this message translates to:
-  /// **'{email} hesabından çıkış yaptınız. Aynı hesaba dönmek için giriş yapın.'**
-  String welcomeSignedOut(String email);
-
   /// No description provided for @welcomeTagline.
   ///
   /// In tr, this message translates to:

@@ -151,7 +151,8 @@ UI (lib/ui)  ->  DeviceController (lib/state)  ->  WristbandClient  ->  DeviceTr
   profil resmi (image_picker, 512 px, tercihlerde base64), takma ad, doğum
   tarihi, cinsiyet, boy `AppSettings` içinde telefonda durur; bileklik
   bağlıyken yaş/cinsiyet/boy/kilo 0x02 ile yazılır. Kilo satırı
-  `addBodyEntry`'yi açar. "Çıkış yap" (`signOut`, `lib/state/account_actions.dart`)
+  `addBodyEntry`'yi açar. "Çıkış yap" Profil sekmesinin en altındadır
+  (`confirmSignOut`; `signOut`, `lib/state/account_actions.dart`)
   yalnızca e-posta bağlıyken yapılır; portal anahtarı, kurtarma kodu, takma
   kimlik ve e-posta telefondan kalkar (`AppSettings.signedOutEmail` işareti
   kalır), ölçümler ve kişisel bilgiler silinmez. Android'de çıkıştan sonra
@@ -163,7 +164,7 @@ UI (lib/ui)  ->  DeviceController (lib/state)  ->  WristbandClient  ->  DeviceTr
   hesap silme) önce amblemli giriş ekranı `WelcomeScreen` gelir: "Başla" /
   "Hesabım var" ya da çıkıştan sonra "Giriş yap" / "Yeni hesap aç"; her yol
   önce dil seçimine (`LanguageScreen(next: LanguageNext…)`), sonra e-postaya
-  ya da "Sizi tanıyalım"a gider. Amblem `BrandMark`
+  ya da "Sizi tanıyalım"a gider; ayrı "çıkış yaptınız" kartı yoktur. Amblem `BrandMark`
   (`lib/ui/widgets/cam/brand_mark.dart`, site favicon'uyla aynı çizim);
   Android/iOS simgeleri ve web favicon'u ondan
   `AMBLEM=1 flutter test test/ekran_amblem_test.dart` ile üretilir. "Hesabı sil" (`deleteAccount`) dilin

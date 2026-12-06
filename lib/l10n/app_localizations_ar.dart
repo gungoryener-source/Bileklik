@@ -4724,11 +4724,6 @@ class AppLocalizationsAr extends AppLocalizations {
   String get signOutLinkEmail => 'ربط البريد الإلكتروني';
 
   @override
-  String welcomeSignedOut(String email) {
-    return 'سجّلت الخروج من $email. سجّل الدخول للعودة إلى الحساب نفسه.';
-  }
-
-  @override
   String get welcomeTagline => 'بيانات سوارك الصحية في مكان واحد آمن.';
 
   @override

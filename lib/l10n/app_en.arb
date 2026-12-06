@@ -1304,7 +1304,6 @@
   "signOutNeedsEmailTitle": "Link an email first",
   "signOutNeedsEmailBody": "After signing out, you can only return to your account with your email. No email is linked to your account yet.",
   "signOutLinkEmail": "Link email",
-  "welcomeSignedOut": "You signed out of {email}. Sign in to return to the same account.",
   "welcomeTagline": "Your wristband health data, in one safe place.",
   "welcomeStart": "Get started",
   "newAccountTitle": "Create a new account?",

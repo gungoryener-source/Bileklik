@@ -4778,11 +4778,6 @@ class AppLocalizationsDe extends AppLocalizations {
   String get signOutLinkEmail => 'E-Mail verknüpfen';
 
   @override
-  String welcomeSignedOut(String email) {
-    return 'Sie haben sich von $email abgemeldet. Melden Sie sich an, um zum selben Konto zurückzukehren.';
-  }
-
-  @override
   String get welcomeTagline =>
       'Ihre Armband-Gesundheitsdaten an einem sicheren Ort.';
 

@@ -1297,7 +1297,6 @@ wearDetectionFailed,,"Takma algılama ayarı bilekliğe yazılamadı.","Couldn't
 wearDetectionSubtitle,,"Ölçüm sırasında bileklik çıkarılırsa ya da kolunuz hareket ederse uyarır.","Warns you during a measurement if the band is off your wrist or your arm moves.","ينبّهك أثناء القياس إذا نُزع السوار أو تحرّكت ذراعك.","Warnt während einer Messung, wenn das Armband nicht getragen wird oder sich der Arm bewegt.",
 wearDetectionTitle,,"Takma algılama","Wear detection","كشف الارتداء","Trageerkennung",
 weeklyReportTitle,,"Haftalık rapor","Weekly report","التقرير الأسبوعي","Wochenbericht",
-welcomeSignedOut,,"{email} hesabından çıkış yaptınız. Aynı hesaba dönmek için giriş yapın.","You signed out of {email}. Sign in to return to the same account.","سجّلت الخروج من {email}. سجّل الدخول للعودة إلى الحساب نفسه.","Sie haben sich von {email} abgemeldet. Melden Sie sich an, um zum selben Konto zurückzukehren.",
 welcomeStart,,"Başla","Get started","ابدأ","Los geht’s",
 welcomeTagline,,"Bileklik verileriniz tek yerde, güvende.","Your wristband health data, in one safe place.","بيانات سوارك الصحية في مكان واحد آمن.","Ihre Armband-Gesundheitsdaten an einem sicheren Ort.",
 workoutCongrats,,"Tebrikler, egzersiz kaydedildi","Nice work! Workout saved","أحسنت! تم حفظ التمرين","Gut gemacht! Training gespeichert",

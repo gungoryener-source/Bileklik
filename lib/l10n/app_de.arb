@@ -1304,7 +1304,6 @@
   "signOutNeedsEmailTitle": "Zuerst E-Mail verknüpfen",
   "signOutNeedsEmailBody": "Nach dem Abmelden kommen Sie nur per E-Mail zu Ihrem Konto zurück. Mit Ihrem Konto ist noch keine E-Mail verknüpft.",
   "signOutLinkEmail": "E-Mail verknüpfen",
-  "welcomeSignedOut": "Sie haben sich von {email} abgemeldet. Melden Sie sich an, um zum selben Konto zurückzukehren.",
   "welcomeTagline": "Ihre Armband-Gesundheitsdaten an einem sicheren Ort.",
   "welcomeStart": "Los geht’s",
   "newAccountTitle": "Neues Konto erstellen?",

@@ -93,11 +93,6 @@ void main() {
       await settings.setHeight(172);
       await _shot(tester, 'dolu-$lang');
 
-      await tester.tap(find.byIcon(Icons.logout));
-      await _shot(tester, 'cikis-$lang');
-      await tester.tap(find.byType(TextButton));
-      await tester.pumpAndSettle();
-
       await tester.tap(find.text(lang == 'ar' ? 'حذف الحساب' : 'Hesabı sil'));
       await tester.pumpAndSettle();
       await tester.enterText(

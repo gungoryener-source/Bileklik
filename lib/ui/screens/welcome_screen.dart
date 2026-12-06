@@ -7,7 +7,8 @@ import '../widgets/cam/cam.dart';
 import 'language_screen.dart';
 
 /// Uygulamanın giriş ekranı: Bileklik amblemi ve adı. İlk kurulumda,
-/// hesap silinince ve çıkış yapılınca gelir.
+/// hesap silinince ve çıkış yapılınca gelir. Çıkıştan sonra ayrıca
+/// "çıkış yaptınız" kartı gösterilmez; adres e-posta ekranında hazır gelir.
 ///
 /// Her yol önce dil seçimine, sonra hedefine gider:
 /// - İlk kurulum: "Başla" (dil, sonra "Sizi tanıyalım") ya da "Hesabım var"
@@ -67,22 +68,6 @@ class WelcomeScreen extends StatelessWidget {
                     crossAxisAlignment: CrossAxisAlignment.stretch,
                     children: [
                       if (signedOut != null) ...[
-                        GlassCard(
-                          child: Row(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              Icon(Icons.logout, color: context.colors.accent),
-                              const SizedBox(width: 12),
-                              // Adres yön yalıtımıyla verilir; Arapçada nokta yerinde kalır.
-                              Expanded(
-                                child: Text(
-                                  l.welcomeSignedOut('\u2068$signedOut\u2069'),
-                                ),
-                              ),
-                            ],
-                          ),
-                        ),
-                        const SizedBox(height: 16),
                         GlowButton(
                           label: l.emailLoginButton,
                           icon: Icons.mail_outline,
