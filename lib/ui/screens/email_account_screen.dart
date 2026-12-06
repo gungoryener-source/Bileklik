@@ -141,7 +141,7 @@ class _EmailAccountScreenState extends State<EmailAccountScreen> {
             Text(l.emailIntro, style: TextStyle(color: colors.muted)),
             const SizedBox(height: 20),
             EmailCodeFlow(
-              demoCode: service.demoCode,
+              demoCode: () => service.demoCode,
               actionLabel: l.emailVerify,
               sentText: l.emailCodeSent,
               initialEmail: _changing ? null : linked,
@@ -186,7 +186,7 @@ class EmailLoginScreen extends StatelessWidget {
           ),
           const SizedBox(height: 20),
           EmailCodeFlow(
-            demoCode: service.demoCode,
+            demoCode: () => service.demoCode,
             actionLabel: l.emailLoginButton,
             sentText: l.emailLoginSent,
             // Çıkış yapıldıysa aynı hesabın adresi hazır gelir.
@@ -222,7 +222,9 @@ class EmailCodeFlow extends StatefulWidget {
   final Future<bool> Function(String email, String code) verify;
   final VoidCallback onDone;
   final String? initialEmail;
-  final String? demoCode;
+
+  /// Kod gönderildikten sonra okunur (portal yanıtta söyleyebilir).
+  final String? Function()? demoCode;
 
   @override
   State<EmailCodeFlow> createState() => _EmailCodeFlowState();
@@ -343,7 +345,7 @@ class _EmailCodeFlowState extends State<EmailCodeFlow> {
               ],
             ),
           ),
-          if (widget.demoCode case final code?) ...[
+          if (widget.demoCode?.call() case final code?) ...[
             const SizedBox(height: 8),
             Text(
               l.emailDemoHint(code),

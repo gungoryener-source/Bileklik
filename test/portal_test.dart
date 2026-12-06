@@ -747,6 +747,8 @@ void main() {
     );
     await email.requestLink('Yener@Example.com', lang: 'tr');
     expect(b.mailer.sent.last.to, 'yener@example.com');
+    // Sabit kod kapalıyken ekranda kod söylenmez.
+    expect(email.demoCode, isNull);
     await expectLater(
       email.requestLink('yener@example.com'),
       throwsA(isA<EmailTooSoon>()),

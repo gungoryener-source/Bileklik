@@ -133,6 +133,13 @@ Kayıtta hekime 48 saat geçerli, tek kullanımlık bir teyit bağlantısı
 gider; **Hesabım** sayfasından yeniden istenebilir. Yönetici listesinde
 e-postanın teyitli olup olmadığı görünür; doğrulamadan önce bakın.
 
+- **Geçici sabit kod (2026-12-06):** `RESEND_API_KEY` yokken uygulamanın
+  e-posta kodu (Kişisel bilgiler > E-posta ve "Hesabım var: e-postayla giriş
+  yap") her zaman **123456**; uygulama da ekranda bunu söyler. Anahtar
+  eklenince kendiliğinden gerçek koda döner. Elle kapatmak için Render'da
+  `PORTAL_FIXED_EMAIL_CODE=off` (6 haneli başka bir değer o kodu yapar).
+  Uyarı: açıkken e-posta adresini bilen herkes o hastanın hesabına girebilir;
+  gerçek hastalarla kullanmadan önce kapatın.
 - **Gerçek e-posta için** Render'da iki değişken daha: `RESEND_API_KEY`
   (resend.com hesabından) ve `PORTAL_MAIL_FROM` (ör.
   `Bileklik <portal@alanadiniz.com>`; Resend'de doğrulanmış alan adından

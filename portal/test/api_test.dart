@@ -48,7 +48,7 @@ Map<String, Object?> _bundle({String patientId = _patientId, List<Object?>? extr
 };
 
 class _Portal {
-  _Portal() {
+  _Portal({String? fixedEmailCode}) {
     store
       ..addAccount(
         const Account(id: _patientId, role: Role.patient, name: '-'),
@@ -67,6 +67,7 @@ class _Portal {
       clock: () => now,
       random: Random(7),
       mailer: mailer,
+      fixedEmailCode: fixedEmailCode,
     );
   }
 
@@ -520,6 +521,59 @@ void main() {
       expect(p.mailer.sent, hasLength(n));
     },
   );
+
+  test('sabit e-posta kodu: 123456 ile bağlanır ve girilir', () async {
+    final p = _Portal(fixedEmailCode: '123456');
+    final (s1, sent) = await p.call(
+      'POST',
+      '/patients/email',
+      token: 'patient',
+      body: {'email': 'a@b.co'},
+    );
+    expect(s1, 202);
+    expect(sent['demoCode'], '123456');
+    expect(
+      (await p.call(
+        'POST',
+        '/patients/email/verify',
+        token: 'patient',
+        body: {'code': '123456'},
+      )).$1,
+      200,
+    );
+    final (s2, sent2) = await p.call(
+      'POST',
+      '/login/email',
+      body: {'email': 'a@b.co'},
+    );
+    expect(s2, 202);
+    expect(sent2['demoCode'], '123456');
+    final (s3, moved) = await p.call(
+      'POST',
+      '/login/email/verify',
+      body: {'email': 'a@b.co', 'code': '123456'},
+    );
+    expect(s3, 200);
+    expect(moved['patientId'], _patientId);
+    // Sabit kod yokken yanıtta demoCode olmaz.
+    final (_, real) = await _Portal().call(
+      'POST',
+      '/patients/email',
+      token: 'patient',
+      body: {'email': 'a@b.co'},
+    );
+    expect(real.containsKey('demoCode'), isFalse);
+  });
+
+  test('sabit kod yalnızca gerçek e-posta yokken açık', () {
+    const log = LogMailer();
+    const key = 'PORTAL_FIXED_EMAIL_CODE';
+    expect(fixedEmailCode(log, {}), '123456');
+    expect(fixedEmailCode(log, {key: ''}), '123456');
+    expect(fixedEmailCode(log, {key: 'off'}), isNull);
+    expect(fixedEmailCode(log, {key: '654321'}), '654321');
+    expect(fixedEmailCode(MemoryMailer(), {}), isNull);
+  });
 
   test('e-posta kodu 15 dakika geçerli, 5 yanlışta düşer', () async {
     final p = _Portal();
