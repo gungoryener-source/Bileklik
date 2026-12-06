@@ -328,60 +328,23 @@ class _PersonalInfoScreenState extends State<PersonalInfoScreen> {
   }
 }
 
-/// "Çıkış yap" (Profil'in en altında): e-posta bağlı değilse önce
-/// bağlanmasını önerir; bağlıysa onay ister, çıkar ve giriş ekranına döner.
+/// "Çıkış yap" (Ana Sayfa'nın sağ üstü ve Profil'in en altı): soru
+/// sormadan çıkar ve Android'de uygulamayı kapatır. E-posta bağlıysa hesap
+/// bağı kesilir ([signOut]); değilse hesap telefonda kalır, yalnızca giriş
+/// ekranına dönülür ([AppSettings.leave]), çünkü e-postasız çıkışta hesaba
+/// geri dönülemezdi.
 Future<void> confirmSignOut(BuildContext context) async {
-  final l = context.l10n;
   final settings = SettingsScope.of(context);
   final device = DeviceScope.of(context);
-  final email = settings.accountEmail;
-  if (email == null) {
-    // E-posta yoksa çıkıştan sonra hesaba dönülemez; önce bağlansın.
-    final link = await showCamDialog<bool>(
-      context: context,
-      builder: (ctx) => AlertDialog(
-        title: Text(l.signOutNeedsEmailTitle),
-        content: Text(l.signOutNeedsEmailBody),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(ctx, false),
-            child: Text(l.actionCancel),
-          ),
-          FilledButton(
-            onPressed: () => Navigator.pop(ctx, true),
-            child: Text(l.signOutLinkEmail),
-          ),
-        ],
-      ),
-    );
-    if (link != true || !context.mounted) return;
-    await Navigator.of(
-      context,
-    ).push(MaterialPageRoute<void>(builder: (_) => const EmailAccountScreen()));
-    return;
-  }
-  final ok = await showCamDialog<bool>(
-    context: context,
-    builder: (ctx) => AlertDialog(
-      title: Text(l.signOutTitle),
-      content: Text(l.signOutBody(email)),
-      actions: [
-        TextButton(
-          onPressed: () => Navigator.pop(ctx, false),
-          child: Text(l.actionCancel),
-        ),
-        FilledButton(
-          onPressed: () => Navigator.pop(ctx, true),
-          child: Text(l.personalSignOut),
-        ),
-      ],
-    ),
-  );
-  if (ok != true || !context.mounted) return;
   // Önce üstteki sayfalar kapanır; giriş ekranı (amblemli) ana sayfanın
   // yerine geçer.
   Navigator.of(context).popUntil((r) => r.isFirst);
-  await signOut(settings: settings, device: device);
+  if (settings.canSignOut) {
+    await signOut(settings: settings, device: device);
+  } else {
+    await device.disconnect();
+    await settings.leave();
+  }
   // Android'de uygulama kapanır, telefonun ana ekranı gelir; yeniden
   // açılınca giriş ekranı karşılar. iOS uygulamanın kendini kapatmasına
   // izin vermez, tarayıcıda da kapanmaz: giriş ekranı hemen görünür.

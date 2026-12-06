@@ -38,6 +38,7 @@ import 'metric_detail_screen.dart';
 import 'progress_screen.dart';
 import 'recovery_screen.dart';
 import 'training_plan.dart';
+import 'personal_info_screen.dart';
 import 'sleep_screen.dart';
 import 'spot_measure_screen.dart';
 import 'workout_detail_screen.dart';
@@ -394,6 +395,12 @@ class _Header extends StatelessWidget {
                     child: _BandChip(
                       compact: MediaQuery.sizeOf(context).width < 400,
                     ),
+                  ),
+                  // Çıkış: soru sormadan çıkar, Android'de uygulamayı kapatır.
+                  IconButton(
+                    tooltip: l.personalSignOut,
+                    onPressed: () => confirmSignOut(context),
+                    icon: const Icon(Icons.logout),
                   ),
                 ],
               ),

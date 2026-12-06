@@ -151,9 +151,11 @@ UI (lib/ui)  ->  DeviceController (lib/state)  ->  WristbandClient  ->  DeviceTr
   profil resmi (image_picker, 512 px, tercihlerde base64), takma ad, doğum
   tarihi, cinsiyet, boy `AppSettings` içinde telefonda durur; bileklik
   bağlıyken yaş/cinsiyet/boy/kilo 0x02 ile yazılır. Kilo satırı
-  `addBodyEntry`'yi açar. "Çıkış yap" Profil sekmesinin en altındadır
-  (`confirmSignOut`; `signOut`, `lib/state/account_actions.dart`)
-  yalnızca e-posta bağlıyken yapılır; portal anahtarı, kurtarma kodu, takma
+  `addBodyEntry`'yi açar. "Çıkış yap" Ana Sayfa'nın sağ üstünde ve Profil
+  sekmesinin en altındadır (`confirmSignOut`; soru sormaz). E-posta bağlı
+  değilse hesap telefonda kalır, yalnızca giriş ekranına dönülür
+  (`AppSettings.leave`). E-posta bağlıyken gerçek çıkış (`signOut`,
+  `lib/state/account_actions.dart`): portal anahtarı, kurtarma kodu, takma
   kimlik ve e-posta telefondan kalkar (`AppSettings.signedOutEmail` işareti
   kalır), ölçümler ve kişisel bilgiler silinmez. Android'de çıkıştan sonra
   uygulama kapanır (`SystemNavigator.pop`; iOS ve web'de kapanmaz). Çıkıştayken `PortalClient`

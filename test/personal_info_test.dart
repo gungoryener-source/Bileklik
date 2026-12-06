@@ -91,7 +91,8 @@ Future<_App> _open(
   return app;
 }
 
-/// Profil'in en altındaki Çıkış yap > onay. Kişisel bilgilerde çıkış yok.
+/// Profil'in en altındaki Çıkış yap; soru sorulmaz. Kişisel bilgilerde
+/// çıkış yok.
 Future<void> _signOut(WidgetTester tester) async {
   await _scrollTo(tester, find.text('Hesabı sil'));
   expect(find.text('Çıkış yap'), findsNothing);
@@ -101,9 +102,7 @@ Future<void> _signOut(WidgetTester tester) async {
   await tester.pumpAndSettle();
   await tester.tap(find.text('Çıkış yap'));
   await tester.pumpAndSettle();
-  expect(find.text('Çıkış yapılsın mı?'), findsOneWidget);
-  await tester.tap(find.widgetWithText(FilledButton, 'Çıkış yap'));
-  await tester.pumpAndSettle();
+  expect(find.byType(AlertDialog), findsNothing);
 }
 
 /// Çıkıştan sonraki giriş ekranında "Giriş yap": önce dil, sonra sahte
@@ -253,22 +252,35 @@ void main() {
     await tester.pumpAndSettle();
   });
 
-  testWidgets('Çıkış yap: e-posta bağlı değilse önce e-posta istenir', (
-    tester,
-  ) async {
+  testWidgets('Ana Sayfa sağ üstteki çıkış: e-posta yoksa soru sormadan '
+      'çıkar, hesap telefonda kalır', (tester) async {
     final app = await _open(tester);
+    final s = app.settings;
+    await s.setPortalToken('anahtar');
+    final id = s.patientId;
+    var closed = 0;
+    PersonalInfoScreen.closeAppOverride = () async => closed++;
     tester.state<NavigatorState>(find.byType(Navigator).first).pop();
     await tester.pumpAndSettle();
-    await tester.scrollUntilVisible(find.text('Çıkış yap'), 200);
+    final tabs = find.descendant(
+      of: find.byType(GlassNavBar),
+      matching: find.byType(Pressable),
+    );
+    await tester.tap(tabs.at(0));
     await tester.pumpAndSettle();
-    await tester.tap(find.text('Çıkış yap'));
+    await tester.tap(find.byTooltip('Çıkış yap'));
     await tester.pumpAndSettle();
-    expect(find.text('Önce e-posta bağlayın'), findsOneWidget);
-    await tester.tap(find.text('E-posta bağla'));
-    await tester.pumpAndSettle();
-    expect(find.byType(EmailAccountScreen), findsOneWidget);
-    expect(app.settings.languageChosen, isTrue);
-    expect(app.settings.signedOutEmail, isNull);
+    // E-posta uyarısı ya da onay yok; Android'de uygulama kapanır.
+    expect(find.byType(AlertDialog), findsNothing);
+    expect(find.byType(EmailAccountScreen), findsNothing);
+    expect(closed, 1);
+    expect(find.byType(WelcomeScreen), findsOneWidget);
+    expect(s.languageChosen, isFalse);
+    // Hesap silinmedi: aynı kimlik ve anahtar; "Başla" ile sürer.
+    expect(s.signedOut, isFalse);
+    expect(s.signedOutEmail, isNull);
+    expect(s.patientId, id);
+    expect(s.portalToken, 'anahtar');
   });
 
   testWidgets('Çıkış yap: hesap bağı kesilir, "Devam" eski hesaba dönmez, '
